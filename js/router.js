@@ -17,11 +17,31 @@ const cache = {};
 let seq = 0;
 const REDIR = { alur: "preview-sppd", mockup: "preview-sppd" };
 
-async function fragments(p, onStep) {
-  if (cache[p.slug]) return cache[p.slug];
-  let n = 0;
-  const parts = await Promise.all(p.fragmen.map((f) => getText(`halaman/${p.slug}/${f}`).then((h) => { onStep?.(++n / p.fragmen.length); return h; })));
-  return (cache[p.slug] = parts);
+const maju = {}; // slug -> { n, fn }: kemajuan muat dan penerimanya, supaya bilah progres ikut meski halaman sudah dimuat lebih dulu di latar
+function fragments(p, onStep) {
+  const m = (maju[p.slug] ||= { n: 0, fn: null });
+  m.fn = onStep || null; onStep?.(m.n / p.fragmen.length);
+  if (!cache[p.slug]) {
+    cache[p.slug] = Promise.all(p.fragmen.map((f) => getText(`halaman/${p.slug}/${f}`).then((h) => { m.fn?.(++m.n / p.fragmen.length); return h; })))
+      .catch((e) => { delete cache[p.slug]; m.n = 0; throw e; });
+  }
+  return cache[p.slug];
+}
+
+/** Muat fragmen sebuah halaman di latar (saat kursor mendekati menu atau saat browser menganggur), supaya klik berikutnya langsung siap. */
+function prefetch(slug) {
+  const p = pageOf(slug);
+  if (p?.fragmen && !cache[p.slug]) fragments(p).catch(() => {});
+}
+document.addEventListener("pointerover", (e) => { const a = e.target.closest?.('a[href^="#/"]'); if (a) prefetch(a.getAttribute("href").slice(2).split("/")[0]); }, { passive: true });
+document.addEventListener("focusin", (e) => { const a = e.target.closest?.('a[href^="#/"]'); if (a) prefetch(a.getAttribute("href").slice(2).split("/")[0]); });
+let hangat = false;
+/** Setelah halaman pertama tampil, muat sisa halaman satu per satu ketika browser menganggur. */
+function panaskan() {
+  if (hangat) return; hangat = true;
+  const antre = state.halaman.filter((p) => p.fragmen && !cache[p.slug]).map((p) => p.slug);
+  const lanjut = () => { const s = antre.shift(); if (!s) return; prefetch(s); setTimeout(() => (window.requestIdleCallback || setTimeout)(lanjut), 400); };
+  (window.requestIdleCallback || setTimeout)(lanjut);
 }
 
 let glass;
@@ -116,5 +136,6 @@ export async function route() {
   }
   if (batal()) return;
   hideGlass();
+  panaskan();
   if (anchor) goAnchor(anchor); else scrollTo({ top: 0 });
 }
