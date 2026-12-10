@@ -35,9 +35,10 @@
 
 .ly-screen {
   position: relative;
-  overflow: hidden;
+  overflow: auto;
+  scrollbar-width: none;
   padding: 14px 16px 16px;
-  height: 392px;
+  height: 510px;
   font-size: 13px;
   display: flex;
   flex-direction: column;
@@ -46,7 +47,7 @@
 }
 
 .ly-dev.phone .ly-screen {
-  height: 540px;
+  height: 560px;
   padding-top: 10px;
 }
 
