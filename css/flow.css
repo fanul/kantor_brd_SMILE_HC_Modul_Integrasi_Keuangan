@@ -35,6 +35,7 @@ figure.diagram figcaption {
 }
 
 figure.diagram.play .node,
+figure.diagram.play [id^="entity-"],
 figure.diagram.play .stateGroup,
 figure.diagram.play .actor {
   opacity: .28;
@@ -42,13 +43,14 @@ figure.diagram.play .actor {
 }
 
 figure.diagram.play .node.lit,
+figure.diagram.play [id^="entity-"].lit,
 figure.diagram.play .stateGroup.lit,
 figure.diagram.play .actor.lit {
   opacity: 1;
   filter: drop-shadow(0 0 7px #8b74e8);
 }
 
-figure.diagram.play .node.lit :is(rect,polygon,circle,path) {
+figure.diagram.play :is(.node,[id^="entity-"]).lit :is(rect,polygon,circle,path) {
   stroke: #6f59d4 !important;
   stroke-width: 3px !important;
 }

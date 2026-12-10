@@ -20,7 +20,7 @@ const THEME = { primaryColor: "#ece6ff", primaryBorderColor: "#8b74e8", primaryT
   secondaryColor: "#dcf5e6", tertiaryColor: "#fff1cf", fontFamily: "Nunito, system-ui, sans-serif", noteBkgColor: "#fff1cf" };
 
 function order(svg) {
-  const els = [...svg.querySelectorAll("g.node, g.statediagram-state, g.stateGroup")];
+  const els = [...svg.querySelectorAll("g.node, g.statediagram-state, g.stateGroup, g[id^='entity-']")];
   const r = svg.getBoundingClientRect();
   const wide = r.width > r.height * 1.25;
   return els.map((e) => ({ e, b: e.getBoundingClientRect() }))
@@ -28,7 +28,7 @@ function order(svg) {
 }
 
 function play(fig) {
-  const svg = fig.querySelector("svg");
+  const svg = fig.querySelector("pre.mermaid svg");
   const els = svg ? order(svg) : [];
   clearInterval(fig._t);
   els.forEach((e) => e.classList.remove("lit"));
@@ -43,7 +43,7 @@ function play(fig) {
 }
 
 function zoom(fig) {
-  const svg = fig.querySelector("svg")?.cloneNode(true);
+  const svg = fig.querySelector("pre.mermaid svg")?.cloneNode(true);
   if (!svg) return;
   svg.removeAttribute("height");
   svg.style.width = "1400px";
