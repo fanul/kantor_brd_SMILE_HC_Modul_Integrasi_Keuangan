@@ -23,6 +23,17 @@ python3 -m http.server 8000
 
 Lalu buka http://localhost:8000. Halaman tidak bisa dibuka langsung dari file karena memuat isinya lewat `fetch`.
 
+## Komentar
+
+Klik kanan pada bagian, kebutuhan, atau pertanyaan, lalu pilih **Tambah komentar di sini**. Formulir membuka GitHub Issue (perlu akun GitHub) berjudul `[komentar] sppd/SPD-14: ...`. Isi issue publik, jadi pembaca diminta tidak menulis nominal atau data pegawai. Teks yang diblok hanya ikut bila pembaca mencentangnya. Untuk membaca komentar:
+
+```bash
+python3 scripts/komentar.py               # semua yang terbuka
+python3 scripts/komentar.py sppd/SPD-14   # satu bagian
+```
+
+Tutup issue di GitHub setelah komentarnya ditindaklanjuti.
+
 ## Mengubah isi
 
 Teks asli tidak ikut git. Tarik dulu dari versi terenkripsi, sunting, lalu kunci lagi:

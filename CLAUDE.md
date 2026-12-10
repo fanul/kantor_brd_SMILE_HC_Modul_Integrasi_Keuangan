@@ -8,4 +8,5 @@ Situs statis tanpa build step. Baca `docs/ARSITEKTUR.md` sebelum mengubah apa pu
 - Setiap file `.html`, `.css`, `.js`, `.py`, `.yml` paling banyak 200 baris (`python3 scripts/check_loc.py`). Data divalidasi dengan `python3 scripts/validate_data.py` (membaca `sumber/`).
 - Dokumen sumber (PDF Perdir, BRD Human Capital) tidak ikut ke repo. Jangan menambahkannya.
 - Jalankan lokal dengan `python3 -m http.server` di akar repo, lalu buka http://localhost:8000.
+- Komentar pembaca ada di GitHub Issues (judul `[komentar] <halaman>/<bagian>: ...`). Ambil dengan `python3 scripts/komentar.py [halaman/bagian]`, perbaiki di `sumber/`, kunci ulang, dan tutup issue-nya.
 - Repo ini publik. Jangan commit `sumber/` atau PDF, dan jangan menaruh kata sandi, nominal, atau tarif dalam bentuk terbuka di file yang dilacak.

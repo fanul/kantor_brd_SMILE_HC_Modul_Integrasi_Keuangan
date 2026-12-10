@@ -22,7 +22,6 @@
   background: var(--card);
   color: var(--ink);
   box-shadow: 0 24px 60px rgba(40,20,110,.4),inset 0 2px 0 var(--hi);
-  animation: pop .45s cubic-bezier(.16,1,.3,1) both;
 }
 
 .gbox h1 {

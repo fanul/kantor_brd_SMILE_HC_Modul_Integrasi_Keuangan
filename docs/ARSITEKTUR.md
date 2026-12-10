@@ -22,13 +22,13 @@ js/
   state.js              keadaan bersama dan bantuan kecil
   router.js             #/halaman/jangkar, memuat fragmen, memasang komponen
   pages.js              halaman buatan kode (Beranda, Alur, Mockup) dan urutan kelompok menu
-  ui/                   gate (layar kata sandi), sidebar, search, req, pert, toc, home, flow, alur, dialog, icons, wheelpick
+  ui/                   gate (layar kata sandi), komentar (klik kanan), sidebar, search, req, pert, toc, home, flow, alur, dialog, icons, wheelpick
   mock/                 kit dan enam mockup (satu file per layar)
 sumber/                 teks asli (TIDAK ikut git): halaman/<halaman>/NN-judul.html (satu <h2> per fragmen)
                         dan data/ (halaman, kebutuhan, pertanyaan, alur, mockdata JSON dan CSV tabel Perdir)
 terkunci/               hasil enkripsi sumber/ (*.enc) dan kunci.json (salt, jumlah putaran, tanda uji sandi)
 vendor/mermaid.min.js   pustaka diagram
-scripts/                check_loc.py, validate_data.py (membaca sumber/), kunci.mjs (kunci dan buka)
+scripts/                check_loc.py, validate_data.py (membaca sumber/), kunci.mjs (kunci dan buka), komentar.py (baca komentar)
 docs/ARSITEKTUR.md      dokumen ini
 .github/workflows/      cek.yml (Data dan kode), pages.yml (Terbitkan situs)
 ```
@@ -70,11 +70,16 @@ Tema mengikuti dasbor Sumber Data (clay pastel ungu, tema terang tetap).
 4. **Dropdown memakai pemilih roda** `js/ui/wheelpick.js`, bukan `<select>`. Filter halaman ada di bar atas dengan tombol "Atur ulang" dan kalimat "Menampilkan X dari Y".
 5. **Tulisan** memakai bahasa Indonesia yang lugas: kalimat aktif, angka dan nama yang konkret, tanpa pembuka basa-basi, tanpa tanda pisah panjang berulang, dan tanpa kalimat penutup yang mengulang. Yang tidak diketahui ditulis tidak diketahui, lalu dimasukkan ke Pertanyaan.
 
+## Komentar pembaca
+
+`js/ui/komentar.js` menangkap klik kanan di area isi. Elemen terdekat dicari dari yang paling spesifik: kebutuhan (`.rq`), pertanyaan (`.pq`), bagian (`.sec`), lalu halaman. Id-nya menjadi rujukan `halaman/bagian`, misalnya `sppd/SPD-14`. Menu menawarkan tambah komentar (formulir lalu GitHub Issue baru di tab baru dengan label `komentar`) dan lihat komentar bagian itu (pencarian Issue). Shift + klik kanan tetap membuka menu bawaan browser. Alasan memakai Issue: situs statis tanpa server, dan komentar tetap terlacak, bisa ditutup, dan bisa dibaca mesin lewat `scripts/komentar.py`. Konsekuensinya komentar publik dan butuh akun GitHub. Teks yang diblok pembaca tidak pernah ikut otomatis, karena isinya hasil dekripsi.
+
 ## Enkripsi
 
 - Format file: 12 byte IV acak, cipherteks AES-256-GCM, lalu 16 byte tag. Kunci diturunkan dari kata sandi dengan PBKDF2-SHA256, 600.000 putaran, salt 16 byte di `kunci.json`. `kunci.json` juga memuat satu string tetap yang dienkripsi, dipakai untuk menguji sandi tanpa mendekripsi seluruh isi.
 - Setelah sandi benar, kunci turunan diekspor dan disimpan di `localStorage` (`brd.kunci.v1`). Kata sandi tidak disimpan. Pada kunjungan berikutnya kunci itu dicoba lebih dulu, jadi layar sandi tidak muncul.
-- Ganti sandi: jalankan `buka` dengan sandi lama, lalu `kunci` dengan sandi baru. Perangkat yang sudah menyimpan kunci lama akan gagal memverifikasi dan diminta sandi lagi.
+- `kunci` memakai ulang salt lama supaya kunci yang sudah tersimpan di perangkat pembaca tetap berlaku (`BRD_SALT_BARU=1` memaksa salt baru).
+- Ganti sandi: jalankan `buka` dengan sandi lama, lalu `kunci` dengan sandi baru dan `BRD_SALT_BARU=1`. Perangkat yang sudah menyimpan kunci lama akan gagal memverifikasi dan diminta sandi lagi.
 - Batas: isi terenkripsi bisa diunduh siapa pun, jadi kekuatannya sama dengan kekuatan kata sandi. Judul halaman, nama file, dan ukuran file tetap terlihat. Menjadikan repo private lebih kuat dari ini.
 - Kata sandi tidak boleh ada di file yang dilacak git. Teks asli (`sumber/`) di-gitignore, dan `cek.yml` menolak push yang memuat `sumber/` atau file tidak terenkripsi di `terkunci/`.
 

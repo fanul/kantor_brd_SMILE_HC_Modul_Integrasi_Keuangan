@@ -1,0 +1,86 @@
+/* Menu klik kanan dan formulir komentar */
+
+.ctx {
+  position: fixed;
+  z-index: 90;
+  min-width: 230px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 14px 36px var(--sh),inset 0 2px 0 var(--hi);
+  border: 1px solid var(--line);
+}
+
+.ctx-h {
+  padding: 4px 10px 6px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--mut);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 300px;
+}
+
+.ctx button,
+.ctx a {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  padding: 9px 12px;
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.ctx button:hover,
+.ctx a:hover,
+.ctx button:focus-visible,
+.ctx a:focus-visible {
+  background: var(--t);
+  outline: none;
+}
+
+.kom {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kom label {
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.kom textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 14px;
+  font: 600 15px/1.5 Nunito,system-ui,sans-serif;
+  background: var(--main);
+  color: var(--ink);
+  resize: vertical;
+}
+
+.kom textarea:focus-visible {
+  outline: 3px solid #8b74e8;
+  border-color: transparent;
+}
+
+.kom-ref,
+.kom-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--mut);
+}
+
+.kom-act {
+  display: flex;
+  justify-content: flex-end;
+}

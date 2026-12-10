@@ -6,6 +6,7 @@ import { initDialog } from "./ui/dialog.js";
 import { route } from "./router.js";
 import { loadMeta, tryCached, getBytes, forget } from "./secure.js";
 import { promptUnlock } from "./ui/gate.js";
+import { initKomentar } from "./ui/komentar.js";
 
 async function init() {
   await loadMeta();
@@ -17,6 +18,7 @@ async function init() {
   initSidebar();
   initSearch();
   initDialog();
+  initKomentar();
   addEventListener("hashchange", route);
   document.addEventListener("click", async (e) => {
     const a = e.target.closest('a[href^="data/"]');

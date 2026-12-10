@@ -32,7 +32,10 @@ const open = (key, buf) => {
 const write = (p, data) => { mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, data); };
 
 function kunci() {
-  const salt = randomBytes(16), key = pbkdf2Sync(sandi, salt, ITER, 32, "sha256");
+  // Salt lama dipakai ulang agar kunci yang sudah tersimpan di perangkat pembaca tetap cocok.
+  // Ganti kata sandi atau paksa salt baru dengan BRD_SALT_BARU=1.
+  const lama = existsSync(join(KUNCI, "kunci.json")) && !process.env.BRD_SALT_BARU ? JSON.parse(readFileSync(join(KUNCI, "kunci.json"), "utf8")) : null;
+  const salt = lama ? Buffer.from(lama.salt, "base64") : randomBytes(16), key = pbkdf2Sync(sandi, salt, ITER, 32, "sha256");
   rmSync(KUNCI, { recursive: true, force: true });
   let n = 0;
   for (const f of walk(SUMBER)) {
