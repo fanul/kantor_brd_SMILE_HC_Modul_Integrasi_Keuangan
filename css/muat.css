@@ -1,0 +1,79 @@
+/* Layar muat saat berpindah halaman */
+
+.ld {
+  display: grid;
+  gap: 14px;
+  max-width: 760px;
+  padding: 8px 0;
+}
+
+.ld-t {
+  font-weight: 900;
+  color: var(--mut);
+}
+
+.ld-bar {
+  height: 8px;
+  border-radius: 8px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.ld-bar i {
+  display: block;
+  height: 100%;
+  width: 12%;
+  border-radius: 8px;
+  background: linear-gradient(90deg,var(--a),color-mix(in srgb,var(--a) 60%,#fff));
+  transition: width .35s ease-out;
+  animation: ld-creep 4s cubic-bezier(.1,.7,.2,1) forwards;
+}
+
+@keyframes ld-creep {
+  from {
+    width: 12%;
+  }
+
+  to {
+    width: 88%;
+  }
+}
+
+.ld-sk {
+  display: grid;
+  gap: 10px;
+}
+
+.ld-sk b {
+  display: block;
+  height: 16px;
+  border-radius: 10px;
+  background: linear-gradient(90deg,var(--line),color-mix(in srgb,var(--line) 40%,#fff),var(--line));
+  background-size: 200% 100%;
+  animation: ld-sh 1.2s linear infinite;
+}
+
+.ld-sk b:nth-child(2) {
+  width: 86%;
+}
+
+.ld-sk b:nth-child(3) {
+  width: 64%;
+}
+
+.ld-sk b:nth-child(4) {
+  width: 78%;
+}
+
+@keyframes ld-sh {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ld-bar i,
+  .ld-sk b {
+    animation: none;
+  }
+}

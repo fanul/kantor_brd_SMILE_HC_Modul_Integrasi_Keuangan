@@ -14,12 +14,22 @@ import { renderPreview } from "./preview/index.js";
 import { renderAudit } from "./ui/audit.js";
 
 const cache = {};
+let seq = 0;
 const REDIR = { alur: "preview-sppd", mockup: "preview-sppd" };
 
-async function fragments(p) {
+async function fragments(p, onStep) {
   if (cache[p.slug]) return cache[p.slug];
-  const parts = await Promise.all(p.fragmen.map((f) => getText(`halaman/${p.slug}/${f}`)));
+  let n = 0;
+  const parts = await Promise.all(p.fragmen.map((f) => getText(`halaman/${p.slug}/${f}`).then((h) => { onStep?.(++n / p.fragmen.length); return h; })));
   return (cache[p.slug] = parts);
+}
+
+/** Layar muat yang tampil seketika saat menu diklik, supaya pengguna tidak mengira halaman sebelumnya masih aktif. */
+function loading(view, p) {
+  view.innerHTML = `<div class="ld" role="status" aria-live="polite"><div class="ld-t">Memuat ${esc(p.judul)}</div><div class="ld-bar"><i></i></div>` +
+    '<div class="ld-sk"><b></b><b></b><b></b><b></b></div></div>';
+  const bar = view.querySelector(".ld-bar i");
+  return (f) => { bar.style.animation = "none"; bar.style.width = `${Math.round(12 + 84 * f)}%`; };
 }
 
 const wrap = (parts) => parts.map((h, i) => {
@@ -52,15 +62,19 @@ export async function route() {
   const view = $("view");
   if (!p) { view.innerHTML = '<div class="callout q">Halaman tidak ditemukan. Pakai menu di samping.</div>'; return; }
   state.cur = slug;
+  const mine = ++seq;
   $("bfil").innerHTML = "";
   $("chips").hidden = true;
   header(p);
+  const step = slug !== "beranda" && !cache[slug] ? loading(view, p) : null;
   try {
     if (slug === "beranda") renderHome(view);
-    else if (slug.startsWith("preview-")) await renderPreview(view, slug.slice(8));
-    else if (slug === "audit") await renderAudit(view);
+    else if (slug.startsWith("preview-")) { await renderPreview(view, slug.slice(8)); if (mine !== seq) return; }
+    else if (slug === "audit") { await renderAudit(view); if (mine !== seq) return; }
     else {
-      view.innerHTML = wrap(await fragments(p));
+      const parts = await fragments(p, step);
+      if (mine !== seq) return;
+      view.innerHTML = wrap(parts);
       makeSections(view);
       renderReqSlots(view);
       renderPertanyaan(view);
@@ -70,6 +84,7 @@ export async function route() {
       await renderFlows(view);
     }
   } catch (e) {
+    if (mine !== seq) return;
     view.innerHTML = `<div class="callout q">Halaman gagal dimuat: ${esc(e.message)}</div>`;
   }
   if (anchor) goAnchor(anchor); else scrollTo({ top: 0 });
