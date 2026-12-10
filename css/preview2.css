@@ -1,0 +1,183 @@
+/* Preview: prototipe CRUD, pop-up, tur otomatis (bagian 2) */
+
+.pv-t .strong,
+.pv-t .num {
+  font-weight: 900;
+  text-align: right;
+}
+
+.pv-t .mut {
+  color: var(--mut);
+}
+
+.pv-t .mc {
+  margin: 1px 3px 1px 0;
+  white-space: normal;
+}
+
+.pv-empty {
+  text-align: center;
+  color: var(--mut);
+  padding: 22px !important;
+}
+
+.pv-cnt,
+.pv-note {
+  font-size: 12.5px;
+  color: var(--mut);
+  margin: 8px 0;
+}
+
+.pv-x {
+  all: unset;
+  cursor: pointer;
+  width: 28px;
+  height: 28px;
+  line-height: 26px;
+  text-align: center;
+  border-radius: 50%;
+  font-size: 20px;
+  color: var(--mut);
+}
+
+.pv-x:hover {
+  background: var(--t);
+}
+
+.pv-wiz h3,
+.pv-modal h3 {
+  margin: 10px 0 12px;
+}
+
+.pv-stp {
+  display: flex;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  flex-wrap: wrap;
+}
+
+.pv-stp li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--mut);
+}
+
+.pv-stp li i {
+  font-style: normal;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--line);
+  color: var(--ink);
+}
+
+.pv-stp li.on {
+  color: var(--ink);
+}
+
+.pv-stp li.on i,
+.pv-stp li.done i {
+  background: var(--a);
+  color: #fff;
+}
+
+.pv-kartu-g {
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(210px,1fr));
+  gap: 10px;
+}
+
+.pv-kartu {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 12px;
+  border-radius: 16px;
+  border: 2px solid var(--line);
+  background: var(--card);
+}
+
+.pv-kartu:hover {
+  border-color: color-mix(in srgb,var(--a) 50%,var(--line));
+}
+
+.pv-kartu:focus-visible {
+  outline: 3px solid var(--a);
+}
+
+.pv-kartu[aria-pressed=true] {
+  border-color: var(--a);
+  background: var(--t);
+  box-shadow: 0 8px 18px color-mix(in srgb,var(--a) 26%,transparent);
+}
+
+.pv-kartu .pv-ic {
+  color: var(--a);
+}
+
+.pv-kartu span:not(.pv-ic, .pv-chips) {
+  font-size: 12.5px;
+  color: var(--mut);
+}
+
+.pv-kartu small {
+  font-size: 11.5px;
+  color: var(--mut);
+}
+
+.pv-chips {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.pv-chips em {
+  font-style: normal;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--t);
+}
+
+.pv-fg {
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(250px,1fr));
+  gap: 12px;
+}
+
+.pv-f.wide {
+  grid-column: 1 / -1;
+}
+
+.pv-f small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--mut);
+}
+
+.pv-req {
+  font-size: 10.5px;
+  color: var(--a);
+}
+
+.pv-auto {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: var(--line);
+  font-weight: 800;
+}

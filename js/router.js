@@ -9,10 +9,11 @@ import { renderReqSlots, mountReqFilters } from "./ui/req.js";
 import { renderPertanyaan } from "./ui/pert.js";
 import { renderHome } from "./ui/home.js";
 import { renderFlows } from "./ui/flow.js";
-import { renderAlur } from "./ui/alur.js";
-import { renderMock, mountMockSlots } from "./mock/index.js";
+import { mountMockSlots } from "./mock/index.js";
+import { renderPreview } from "./preview/index.js";
 
 const cache = {};
+const REDIR = { alur: "preview-sppd", mockup: "preview-sppd" };
 
 async function fragments(p) {
   if (cache[p.slug]) return cache[p.slug];
@@ -44,6 +45,7 @@ function header(p) {
 export async function route() {
   const parts = location.hash.replace(/^#\/?/, "").split("/");
   const slug = parts[0] || "beranda", anchor = parts.slice(1).join("/");
+  if (REDIR[slug]) { location.replace(`#/${REDIR[slug]}`); return; }
   if (slug === state.cur) { if (anchor) goAnchor(anchor); else scrollTo({ top: 0 }); return; }
   const p = SPECIAL.find((x) => x.slug === slug) || pageOf(slug);
   const view = $("view");
@@ -54,8 +56,7 @@ export async function route() {
   header(p);
   try {
     if (slug === "beranda") renderHome(view);
-    else if (slug === "alur") renderAlur(view);
-    else if (slug === "mockup") renderMock(view);
+    else if (slug.startsWith("preview-")) await renderPreview(view, slug.slice(8));
     else {
       view.innerHTML = wrap(await fragments(p));
       makeSections(view);

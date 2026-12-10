@@ -31,6 +31,6 @@ export function renderHome(view) {
     `<section class="clay"><h2>Urutan rilis</h2><ol class="tl">${rilis}</ol></section></div>` +
     `<section class="clay"><h2>Menunggu HCP</h2><p>Dua tabel belum bisa diisi dari dokumen yang ada. HCP perlu melengkapinya sebelum rilis pertama.</p>` +
     `<div class="wait"><a class="nb" href="#/template">Buka template tabel</a><a class="nb" href="#/remunerasi">Baca aturan remunerasi</a></div></section>` +
-    `<section class="clay"><h2>Mulai dari mana?</h2><div class="wait"><a class="nb" href="#/alur">Lihat alur proses</a><a class="nb" href="#/mockup">Coba mockup layar</a>` +
+    `<section class="clay"><h2>Mulai dari mana?</h2><div class="wait"><a class="nb" href="#/preview-remunerasi">Preview Remunerasi</a><a class="nb" href="#/preview-sppd">Preview SPPD</a><a class="nb" href="#/preview-pelatihan">Preview Pelatihan</a>` +
     `<a class="nb" href="#/sppd">Baca kebutuhan SPPD</a><a class="nb" href="#/dokumen">Riwayat perubahan</a></div></section>`;
 }

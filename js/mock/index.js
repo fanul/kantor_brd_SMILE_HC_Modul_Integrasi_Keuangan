@@ -32,11 +32,11 @@ export const MOCKS = [
   { k: "induk-anak", m: "pel", t: "SPPD induk dan anak", ik: "link", d: "LND menerbitkan induk, kantor cabang menerbitkan anak bila memakai anggarannya.", fn: mountIndukAnak },
 ];
 
-export function renderMock(view) {
-  let mod = "rem", cur = "remun", mode = "anim"; // anim: skenario beranimasi, coba: layar yang bisa dicoba
+export function renderMock(view, fixed) {
+  let mod = fixed || "rem", cur = fixed ? MOCKS.find((x) => x.m === fixed).k : "remun", mode = "anim"; // anim: skenario beranimasi, coba: layar yang bisa dicoba
   const draw = () => {
     const m = MODUL.find((x) => x.k === mod), items = MOCKS.filter((x) => x.m === mod), it = MOCKS.find((x) => x.k === cur);
-    const tiles = `<div class="tiles mocktabs">${MODUL.map((x, i) => `<button class="tile" data-mod="${x.k}" style="--n:${i};--a:${x.a};--t:${x.t}" aria-pressed="${x.k === mod}"><div class="ico">${iconSvg(x.ik)}</div><div class="lb">${esc(x.l)}</div><span class="ch">${esc(x.d)}</span></button>`).join("")}</div>`;
+    const tiles = fixed ? "" : `<div class="tiles mocktabs">${MODUL.map((x, i) => `<button class="tile" data-mod="${x.k}" style="--n:${i};--a:${x.a};--t:${x.t}" aria-pressed="${x.k === mod}"><div class="ico">${iconSvg(x.ik)}</div><div class="lb">${esc(x.l)}</div><span class="ch">${esc(x.d)}</span></button>`).join("")}</div>`;
     const seg = `<div class="ctrl" style="--a:${m.a};--t:${m.t}"><button class="nb" data-mode="anim" aria-pressed="${mode === "anim"}">Skenario beranimasi</button><button class="nb" data-mode="coba" aria-pressed="${mode === "coba"}">Coba sendiri (${items.length} layar)</button></div>`;
     if (mode === "anim") {
       view.innerHTML = tiles + seg + `<div id="ah" data-ref="skenario-${mod}" data-label="Skenario beranimasi ${esc(m.l)}"></div>`;

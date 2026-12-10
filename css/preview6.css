@@ -1,0 +1,52 @@
+/* Preview: prototipe CRUD, pop-up, tur otomatis (bagian 6) */
+
+.pv-leg {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.pv-n {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--a);
+  color: #fff;
+  font-weight: 900;
+  font-size: 12px;
+}
+
+.pv-add {
+  justify-self: start;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 99px;
+  border: 2px dashed var(--a);
+  background: transparent;
+  color: var(--ink);
+}
+
+@keyframes pvtap {
+  from { opacity: 1; transform: scale(.4); }
+  to { opacity: 0; transform: scale(2.2); }
+}
+
+@keyframes pvglow {
+  from { outline-color: transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-cursor,
+  .pv-ov,
+  .pv-modal,
+  .pv-hl {
+    animation: none;
+    transition: none;
+  }
+}

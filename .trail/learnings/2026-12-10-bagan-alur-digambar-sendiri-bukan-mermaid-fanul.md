@@ -3,7 +3,7 @@ title: "Bagan alur digambar sendiri, bukan mermaid"
 author: Fanul
 date: 2026-12-10
 branch: main
-cost: { minutes: 1, tokens: 1706 }
+cost: { minutes: 9, tokens: 13959 }
 id: l-0b321d78
 scope: repo
 status: active
@@ -13,6 +13,12 @@ touches:
   - js/bagan/kamera.js
   - js/bagan/tata.js
   - js/ui/flow.js
+  - js/preview/index.js
+  - js/preview/fe/app.js
+  - js/preview/fe/tour.js
+  - js/preview/be/player.js
+  - js/pages.js
 ---
 
 Mermaid dibuang because tidak punya kamera: Putar alur hanya mewarnai simpul, tidak bisa fokus atau zoom ke simpul yang sedang diputar, dan tata letaknya tidak bisa dikendalikan. Sekarang `js/bagan/parse.js` membaca sintaks mermaid yang sama (flowchart, state, ER) dari blok pre.mermaid, sehingga sumber diagram di sumber/halaman tidak diubah. `js/bagan/tata.js` dan `js/bagan/susun.js` menata simpul berlapis atau per kelompok, `js/bagan/kamera.js` mengatur geser, zoom dan perpindahan kamera, `js/bagan/panel.js` memutar langkah. Fungsi `sumberTeks` di `js/bagan/panel.js` wajib ada because pengurai HTML mengubah <br/> di dalam pre menjadi elemen; otherwise judul dan keterangan simpul menyatu jadi satu kata. Keterangan langkah melayang di dalam kanvas because di bawah kanvas ia keluar layar saat halaman digulir, dan kamera memusatkan simpul di area yang tidak tertutup keterangan.
+Alur proses dan Mockup digabung menjadi grup Preview (Remunerasi, SPPD, Pelatihan) because isinya hampir sama dan pemilik BRD ingin satu halaman per modul dengan tab Frontend dan Backend. Frontend adalah prototipe CRUD yang bisa dipakai di `js/preview/fe/app.js`: semua klik pengguna dan tur otomatis lewat act() yang sama, jadi tur tidak punya jalur khusus yang bisa menyimpang dari UI. Rumus hitung ada di sumber/data/preview.json dan dievaluasi `js/preview/ekspresi.js`; otherwise nominal dan tarif harus ditulis di kode yang ikut git, padahal repo publik dan nominal wajib terenkripsi. Evaluator memakai Function dengan daftar larangan kata kunci, dan harus mengizinkan kurung siku karena rumus memakai indeks seperti m.legs[0]. Backend di `js/preview/be/player.js` membaca sumber/data/backend.json. Alamat lama #/alur dan #/mockup dialihkan di `js/router.js` ke preview-sppd. Di jsdom, Event global Node bukan Event jsdom, jadi event sintetik dibuat dari ownerDocument.defaultView.

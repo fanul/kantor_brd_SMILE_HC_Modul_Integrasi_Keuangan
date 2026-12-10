@@ -1,0 +1,79 @@
+// Pop-up prototipe: rincian karyawan, pilih karyawan, unggah Excel, dan konfirmasi dengan memo.
+import { ev } from "../ekspresi.js";
+import { fieldsHtml } from "./fields.js";
+import { esc, rp, tgl } from "./fn.js";
+import { jenisOf, pegOf, mkCtx } from "./hitung.js";
+
+const wrapM = (t, title, sub, body, foot, wide) => `<div class="pv-ov" data-act="tutup-bg"><div class="pv-modal${wide ? " wide" : ""}" role="dialog" aria-modal="true" aria-label="${esc(title)}" data-t="${t}">` +
+  `<header><div><h3>${esc(title)}</h3>${sub ? `<small>${esc(sub)}</small>` : ""}</div><button type="button" class="pv-x" data-act="tutup" data-t="tutup" aria-label="Tutup">×</button></header>` +
+  `<div class="pv-mb">${body}</div><footer>${foot}</footer></div></div>`;
+
+export function calcHtml(cfg, doc, row) {
+  const j = jenisOf(cfg, doc);
+  const line = (l, f, d, v, cls = "") => `<tr class="${cls}"><td>${esc(l)}</td><td><code>${esc(f || "")}</code></td><td>${esc(d || "")}</td><td class="num">${rp(v)}</td></tr>`;
+  let t = j.komponen.map((x) => line(x.l, x.rumus, x.dasar, row.k[x.k])).join("");
+  t += line("Total gaji", "", "", row.r.bruto, "tot");
+  t += (j.potong || []).map((x) => line("Potongan: " + x.l, x.rumus, x.dasar, -row.po[x.k])).join("");
+  if (row.r.pj || (j.pajak && j.pajak !== "0")) t += line("Estimasi PPh 21" + (row.p.pphBy === "bpjstk" ? " (ditanggung BPJS TK)" : ""), j.pajak, "Final di Payroll (REM-26)", row.p.pphBy === "bpjstk" ? 0 : -row.r.pj);
+  t += line(cfg.id === "rem" ? "Setelah iuran dan pajak" : "Total", "", "", row.r.neto, "tot");
+  const fl = row.flags.map((f) => `<span class="mc ${f.tone}">${esc(f.l)}</span>`).join("");
+  return `<table class="pv-t calc"><thead><tr><th>Komponen</th><th>Rumus</th><th>Dasar</th><th>Nilai</th></tr></thead><tbody>${t}</tbody></table><div class="pv-chips2">${fl || '<span class="mc ok">Semua pemeriksaan lolos</span>'}</div>`;
+}
+
+export function detailHtml(S, cfg, data, h) {
+  const row = h.rows.find((r) => r.npk === S.pop.npk);
+  if (!row) return "";
+  const j = jenisOf(cfg, S.doc), edit = j.edit || cfg.edit || [], lock = (cfg.kunci || []).includes(S.doc.status);
+  const body = `<div class="pv-fg">${lock ? "" : fieldsHtml(edit, (k) => row.p[k], row.ctx, cfg).replaceAll('data-t="f:', 'data-t="d:')}</div><div data-calc data-t="calc">${calcHtml(cfg, S.doc, row)}</div>`;
+  const foot = (lock ? "" : '<button type="button" class="nb" data-act="hapusPeserta" data-t="d-hapus">Hapus dari daftar</button>') + '<button type="button" class="mk-btn" data-act="tutup" data-t="d-simpan">Simpan</button>';
+  return wrapM("detail", row.p.nama, `${row.p.npk} · ${row.p.unit} · Gol ${row.p.gol}, Grade ${row.p.grade}`, body, foot, true);
+}
+
+export function pickerHtml(S, cfg, data) {
+  const j = jenisOf(cfg, S.doc), have = new Set(S.doc.peserta.map((r) => r.npk)), q = (S.pop.q || "").toLowerCase();
+  const c = mkCtx(cfg, data, S.doc);
+  const items = data.peg.filter((p) => !have.has(p.npk) && `${p.nama} ${p.npk} ${p.unit}`.toLowerCase().includes(q)).map((p) => {
+    const ok = !!ev(j.layak || "true", { ...c, p }), on = S.pop.sel.includes(p.npk);
+    return `<button type="button" class="pv-pk" data-act="pk" data-a1="${p.npk}" data-t="pk:${p.npk}" aria-pressed="${on}" ${ok ? "" : "disabled"}><i>${on ? "✓" : ""}</i><span><b>${esc(p.nama)}</b><small>${p.npk} · ${esc(p.unit)} · Grade ${p.grade}</small></span>${ok ? "" : '<span class="mc warn">Tidak berhak</span>'}</button>`;
+  }).join("");
+  const body = `<input class="pv-in" type="search" data-fi="pq" data-t="pq" placeholder="Cari nama, NPK, atau unit" value="${esc(S.pop.q || "")}" aria-label="Cari karyawan"><div class="pv-pkl" data-t="pk-list">${items || '<p class="pv-empty">Tidak ada karyawan yang cocok.</p>'}</div>`;
+  const foot = `<button type="button" class="nb" data-act="tutup">Batal</button><button type="button" class="mk-btn" data-act="pk-ok" data-t="pk-ok" ${S.pop.sel.length ? "" : "disabled"}>Tambahkan ${S.pop.sel.length || ""} karyawan</button>`;
+  return wrapM("picker", "Tambah karyawan", "Data diambil dari Database Pegawai, tidak diketik ulang.", body, foot);
+}
+
+export function uploadHtml(S, cfg, data) {
+  const u = cfg.unggah, have = new Set(S.doc.peserta.map((r) => r.npk)), ok = u.baris.filter((b) => b.ok);
+  const body = S.pop.stage === 0
+    ? `<div class="pv-drop" data-t="up-zona"><b>Tarik berkas Excel ke sini</b><span>kolom: ${esc(u.kolom)}</span><button type="button" class="nb" data-act="up-berkas" data-t="up-berkas">Pilih berkas contoh</button></div><p class="pv-note">Template bisa diunduh dari tombol di kanan atas. Setiap baris diperiksa terhadap Database Pegawai sebelum masuk.</p>`
+    : `<p class="pv-file"><span class="mc info">${esc(u.berkas)}</span> ${ok.length} baris valid, ${u.baris.length - ok.length} galat</p><table class="pv-t" data-t="up-hasil"><thead><tr><th>NPK</th><th>Nama</th><th>Hasil</th></tr></thead><tbody>` +
+      u.baris.map((b) => `<tr><td>${b.npk}</td><td>${esc(pegOf(data, b.npk)?.nama || "-")}</td><td>${b.ok ? `<span class="mc ok">${have.has(b.npk) ? "Diperbarui" : "Baru"}</span>` : `<span class="mc bad">${esc(b.pesan)}</span>`}</td></tr>`).join("") + "</tbody></table>";
+  const foot = `<button type="button" class="nb" data-act="tutup">Batal</button>` + (S.pop.stage ? `<button type="button" class="mk-btn" data-act="up-ok" data-t="up-ok">Impor ${ok.length} baris valid</button>` : "");
+  return wrapM("upload", "Unggah Excel", "Baris galat tidak diimpor dan bisa diperbaiki lalu diunggah ulang.", body, foot);
+}
+
+function rantai(S, cfg, h) {
+  const bd = h.rows.some((r) => r.flags.some((f) => /Backdate/.test(f.l)));
+  const c = { ...mkCtx(cfg, S.data, S.doc), backdate: bd };
+  return cfg.mppa.rantai.filter(([, e]) => ev(e, c)).map((x) => x[0]);
+}
+
+export function mppaHtml(S, cfg, data, h) {
+  const j = jenisOf(cfg, S.doc), sppd = cfg.id === "sppd", m = cfg.mppa, doc = S.doc;
+  if (S.pop.stage === 0) {
+    const r = sppd ? rantai(S, cfg, h) : [];
+    const body = `<dl class="pv-dl"><dt>Dihitung</dt><dd>${h.aktif} orang</dd><dt>Ditahan</dt><dd>${h.tahan} orang${h.tahan ? " (tidak ikut, masuk antrean koreksi)" : ""}</dd><dt>Total</dt><dd>${rp(sppd ? h.bruto : h.neto)}</dd></dl>` +
+      (sppd ? `<div class="pv-rantai" data-t="mppa-konfirm">${r.map((x, i) => `<span>${i + 1}. ${esc(x)}</span>`).join("<i>→</i>")}</div>` : `<div data-t="mppa-konfirm"></div>`) +
+      `<ol class="pv-ol">${m.langkah.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`;
+    return wrapM("mppa", m.tombol, doc.nama, body, `<button type="button" class="nb" data-act="tutup">Batal</button><button type="button" class="mk-btn" data-act="mppa-ok" data-t="mppa-ok">${esc(m.tombol)}</button>`);
+  }
+  if (sppd) {
+    const r = rantai(S, cfg, h);
+    return wrapM("mppa", "SPPD diajukan", doc.nama, `<div class="pv-memo" data-t="mppa-memo"><p>Nomor <b>${esc(doc.kode)}</b> terbit setelah disetujui. SPPD ini sekaligus menjadi Travel Order.</p><ol class="pv-tl">${r.map((x, i) => `<li class="${i ? "" : "on"}"><i></i>${esc(x)}<small>${i ? "menunggu" : "notifikasi terkirim"}</small></li>`).join("")}</ol></div>`,
+      '<button type="button" class="mk-btn" data-act="tutup" data-t="mppa-tutup">Selesai</button>');
+  }
+  const lines = j.komponen.filter((x) => h.kom[x.k]).map((x) => `<tr><td>${esc(x.l)}</td><td class="num">${rp(h.kom[x.k])}</td></tr>`).join("") +
+    (j.potong || []).filter((x) => h.pot[x.k]).map((x) => `<tr class="neg"><td>Potongan: ${esc(x.l)}</td><td class="num">${rp(-h.pot[x.k])}</td></tr>`).join("");
+  const body = `<div class="pv-memo" data-t="mppa-memo"><div class="pv-memo-h"><b>${esc(m.judul).toUpperCase()}</b><span>${esc(m.nomor)}</span></div><dl class="pv-dl"><dt>Tanggal</dt><dd>${tgl("2026-12-10")}</dd><dt>Perihal</dt><dd>Pembayaran ${esc(doc.nama)}</dd><dt>Dasar</dt><dd>${esc(m.dasar)}</dd></dl>` +
+    `<table class="pv-t"><thead><tr><th>Item</th><th>Jumlah</th></tr></thead><tbody>${lines}<tr class="tot"><td>Dibayarkan (${h.aktif} orang)</td><td class="num">${rp(h.neto)}</td></tr></tbody></table><p class="pv-note">Pratinjau. Bentuk akhir memo ditentukan tim MPPA.</p></div>`;
+  return wrapM("mppa", "MPPA dibuat", doc.nama, body, '<button type="button" class="mk-btn" data-act="tutup" data-t="mppa-tutup">Selesai</button>', true);
+}

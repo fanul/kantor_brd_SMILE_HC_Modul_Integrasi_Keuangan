@@ -9,7 +9,7 @@ import re
 import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sumber")
-SPECIAL = {"beranda", "alur", "mockup"}
+SPECIAL = {"beranda", "preview-remunerasi", "preview-sppd", "preview-pelatihan"}
 errors = []
 
 
@@ -104,7 +104,7 @@ def main():
                     err(f"alur '{f['judul']}': {i} tidak ada")
     anchors = {s: set(re.findall(r'id="([^"]+)"', t)) | set(ids) | qids for s, t in text.items()}
     for s, t in text.items():
-        for slug, a in re.findall(r'href="#/([a-z]+)(?:/([^"]*))?"', t):
+        for slug, a in re.findall(r'href="#/([a-z-]+)(?:/([^"]*))?"', t):
             if slug not in slugs | SPECIAL:
                 err(f"{s}: tautan ke halaman {slug} yang tidak ada")
             elif a and slug in anchors and a not in anchors[slug]:

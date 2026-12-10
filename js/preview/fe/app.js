@@ -1,0 +1,141 @@
+// Prototipe CRUD: daftar, wizard, isian, dan pop-up. Semua aksi lewat act() supaya tur otomatis memakai jalur yang sama dengan klik pengguna.
+import { frame } from "../../mock/kit.js";
+import { ev } from "../ekspresi.js";
+import { daftarHtml } from "./daftar.js";
+import { wizardHtml, wizEnter, wizValid } from "./wizard.js";
+import { editorHtml } from "./editor.js";
+import { detailHtml, pickerHtml, uploadHtml, mppaHtml, calcHtml } from "./modal.js";
+import { mountPicks, visible } from "./fields.js";
+import { hitungDoc, jenisOf, awalPeserta, mkCtx } from "./hitung.js";
+
+export function mountApp(host, cfg, data) {
+  const HARI = data.par.hariIni;
+  let S;
+  const fresh = () => {
+    S = { cfg, data, screen: "daftar", rows: structuredClone(cfg.seed), filter: {}, wiz: null, doc: null, pop: null, seq: 0, toast: "" };
+    for (const r of S.rows) r.peserta = r.peserta.map((n) => awalPeserta(cfg, data, r, n));
+  };
+  fresh();
+  host.innerHTML = frame("web", `SMILE-HC · Keuangan · ${cfg.judul}`, '<div class="pva"><div class="pv-body"></div><div class="pv-pop"></div><div class="pv-toast" role="status"></div></div>');
+  const $ = (s) => host.querySelector(s);
+  const rowOf = () => S.doc.peserta.find((r) => r.npk === S.pop.npk);
+  const touch = () => { S.doc.diubah = HARI; };
+  const nextKode = () => (cfg.id === "sppd" ? "Draf, nomor terbit setelah disetujui" : `${cfg.kodeAwal}-202612-${String(S.rows.length + 1).padStart(3, "0")}`);
+
+  function popHtml(h) {
+    const t = S.pop.type;
+    return t === "detail" ? detailHtml(S, cfg, data, h) : t === "picker" ? pickerHtml(S, cfg, data) : t === "upload" ? uploadHtml(S, cfg, data) : mppaHtml(S, cfg, data, h);
+  }
+
+  function draw() {
+    const h = S.doc && (S.screen === "editor") ? hitungDoc(cfg, data, S.doc) : null;
+    $(".pv-body").innerHTML = S.screen === "daftar" ? daftarHtml(S, cfg) : S.screen === "wizard" ? wizardHtml(S, cfg, data) : editorHtml(S, cfg, data, h);
+    if (S.screen === "wizard" && cfg.wizard[S.wiz.i].kind === "isian") {
+      const f = cfg.wizard[S.wiz.i].f;
+      mountPicks($(".pv-body"), f, cfg, (k) => S.wiz.m[k], (k, v) => { S.wiz.m[k] = v; draw(); });
+    }
+    const pop = $(".pv-pop");
+    pop.innerHTML = S.pop ? popHtml(h) : "";
+    if (S.pop?.type === "detail") {
+      const row = h.rows.find((r) => r.npk === S.pop.npk), edit = jenisOf(cfg, S.doc).edit || cfg.edit || [];
+      mountPicks(pop, edit, cfg, (k) => row.p[k], (k, v) => { setOv(k, v); draw(); });
+    }
+    $(".pv-toast").textContent = S.toast;
+    $(".pv-toast").classList.toggle("on", !!S.toast);
+  }
+
+  function setOv(k, v) { rowOf().ov[k] = v; touch(); }
+
+  function create() {
+    const m = { ...S.wiz.m }, j = cfg.jenis.find((x) => x.k === m.jenis);
+    const doc = { id: "N" + ++S.seq, kode: m.kode, nama: m.nama || `${j.l} baru`, jenis: m.jenis, status: "draf", n: 0, total: 0, dibuat: HARI, diubah: HARI, anggaran: m.anggaran, meta: m, peserta: [] };
+    if (j.cara === "otomatis") {
+      const c = mkCtx(cfg, data, doc);
+      doc.peserta = data.peg.filter((p) => ev(j.layak, { ...c, p })).map((p) => awalPeserta(cfg, data, doc, p.npk));
+    }
+    S.rows.unshift(doc); S.doc = doc; S.screen = "editor"; S.wiz = null;
+  }
+
+  function importRows() {
+    for (const b of cfg.unggah.baris.filter((x) => x.ok)) {
+      const ada = S.doc.peserta.find((r) => r.npk === b.npk);
+      if (ada) Object.assign(ada.ov, b.ov);
+      else { const r = awalPeserta(cfg, data, S.doc, b.npk); Object.assign(r.ov, b.ov); S.doc.peserta.push(r); }
+    }
+    S.toast = "Unggahan diimpor. Baris galat tidak ikut."; touch();
+  }
+
+  function finalize() {
+    const h = hitungDoc(cfg, data, S.doc);
+    S.doc.n = h.aktif; S.doc.total = h.bruto;
+    if (cfg.id === "sppd") { S.doc.kode = cfg.mppa.nomor; S.doc.status = "atasan"; } else S.doc.status = "mppa";
+    S.pop.stage = 1; touch();
+  }
+
+  const A = {
+    fl: (a, b) => { S.filter[a] = b; },
+    tambah: () => { S.wiz = { i: 0, m: { kode: nextKode() } }; S.screen = "wizard"; },
+    kartu: (a) => { S.wiz.m.jenis = a; },
+    toggle: (a) => {
+      if (S.pop?.type === "detail") setOv(a, !hitungDoc(cfg, data, S.doc).rows.find((r) => r.npk === S.pop.npk).p[a]);
+      else S.wiz.m[a] = !S.wiz.m[a];
+    },
+    lanjut: () => { if (wizValid(S, cfg, data)) { S.wiz.i++; wizEnter(S, cfg, data); } },
+    kembali: () => { S.wiz.i--; },
+    buat: () => { if (wizValid(S, cfg, data)) create(); },
+    daftar: () => { S.screen = "daftar"; S.pop = null; S.wiz = null; },
+    lihat: (a) => { S.doc = S.rows.find((r) => r.id === a); S.screen = "editor"; },
+    hapus: (a) => { S.rows = S.rows.filter((r) => r.id !== a); },
+    leg: (a, b) => { S.wiz.m.legs[a].moda = b; },
+    "leg+": () => { const l = S.wiz.m.legs; l.push({ moda: "darat", asal: l.at(-1)?.tujuan || "", tujuan: "Lokasi kegiatan" }); },
+    "leg-": (a) => { S.wiz.m.legs.splice(+a, 1); },
+    pegawai: () => { S.pop = { type: "picker", sel: [], q: "" }; },
+    pk: (a) => { const s = S.pop.sel; S.pop.sel = s.includes(a) ? s.filter((x) => x !== a) : [...s, a]; },
+    "pk-ok": () => { for (const n of S.pop.sel) S.doc.peserta.push(awalPeserta(cfg, data, S.doc, n)); S.toast = `${S.pop.sel.length} karyawan ditambahkan.`; S.pop = null; touch(); },
+    unggah: () => { S.pop = { type: "upload", stage: 0 }; },
+    "up-berkas": () => { S.pop.stage = 1; },
+    "up-ok": () => { importRows(); S.pop = null; },
+    baris: (a) => { S.pop = { type: "detail", npk: a }; },
+    hapusPeserta: () => { S.doc.peserta = S.doc.peserta.filter((r) => r.npk !== S.pop.npk); S.pop = null; touch(); },
+    hitung: () => { const h = hitungDoc(cfg, data, S.doc); S.doc.n = h.aktif; S.doc.total = h.bruto; if (S.doc.status === "draf" && cfg.id === "rem") S.doc.status = "dihitung"; S.toast = `Dihitung ulang: ${h.aktif} orang, ${h.tahan} ditahan.`; touch(); },
+    aksi: () => { S.pop = { type: "mppa", stage: 0 }; },
+    "mppa-ok": () => finalize(),
+    tutup: () => { S.pop = null; },
+  };
+
+  function act(n, a, b) {
+    S.toast = "";
+    if (!A[n]) return;
+    A[n](a, b);
+    draw();
+  }
+
+  host.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-act]");
+    if (!t || t.disabled) return;
+    if (t.dataset.act === "tutup-bg") { if (e.target === t) act("tutup"); return; }
+    act(t.dataset.act, t.dataset.a1, t.dataset.a2);
+  });
+  host.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches("tr[data-act]")) e.target.click(); });
+
+  function refocus(sel, pos) { const el = host.querySelector(sel); if (el) { el.focus(); el.setSelectionRange?.(pos, pos); } }
+  host.addEventListener("input", (e) => {
+    const el = e.target, k = el.dataset.fi, v = el.value;
+    if (el.dataset.li !== undefined) { S.wiz.m.legs[+el.dataset.li][el.dataset.lk] = v; return; }
+    if (!k) return;
+    if (k === "q") { S.filter.q = v; draw(); refocus('[data-fi="q"]', v.length); }
+    else if (k === "pq") { S.pop.q = v; draw(); refocus('[data-fi="pq"]', v.length); }
+    else if (S.pop?.type === "detail") {
+      setOv(k, el.dataset.num ? Number(v.replace(/\D/g, "")) || 0 : v);
+      const row = hitungDoc(cfg, data, S.doc).rows.find((r) => r.npk === S.pop.npk);
+      host.querySelector("[data-calc]").innerHTML = calcHtml(cfg, S.doc, row);
+    } else if (S.wiz) {
+      S.wiz.m[k] = el.dataset.num ? Number(v.replace(/\D/g, "")) || 0 : v;
+      const b = host.querySelector('[data-t="lanjut"],[data-t="buat"]');
+      if (b) b.disabled = !wizValid(S, cfg, data);
+    }
+  });
+
+  draw();
+  return { act, el: host, state: () => S, reset: () => { fresh(); draw(); } };
+}

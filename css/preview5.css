@@ -1,0 +1,185 @@
+/* Preview: prototipe CRUD, pop-up, tur otomatis (bagian 5) */
+
+.pv-tbar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.pv-tbar .mk-btn,
+.pv-tbar .nb {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.pv-prog {
+  height: 7px;
+  border-radius: 7px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.pv-prog i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg,#9a85ec,#6f59d4);
+  transition: width .4s;
+}
+
+.pv-tl2 {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 3px;
+  max-height: 260px;
+  overflow: auto;
+}
+
+.pv-tl2 button {
+  all: unset;
+  cursor: pointer;
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 5px 8px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.pv-tl2 button:focus-visible {
+  outline: 3px solid var(--a);
+}
+
+.pv-tl2 li.on button {
+  background: var(--t);
+  font-weight: 900;
+}
+
+.pv-tl2 button i {
+  flex: none;
+  font-style: normal;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--line);
+  font-size: 11px;
+}
+
+.pv-tl2 li.on button i {
+  background: var(--a);
+  color: #fff;
+}
+
+.pv-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  pointer-events: none;
+  transition: transform .7s cubic-bezier(.45,.05,.2,1);
+}
+
+.pv-cursor[hidden] {
+  display: none;
+}
+
+.pv-cursor i {
+  position: absolute;
+  left: -6px;
+  top: -6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 3px solid #6f59d4;
+  opacity: 0;
+}
+
+.pv-cursor.tap i {
+  animation: pvtap .4s ease-out;
+}
+
+.pv-hl {
+  outline: 3px solid #f0874a;
+  outline-offset: 3px;
+  border-radius: 10px;
+  animation: pvglow .9s;
+}
+
+.pv-rek {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(260px,1fr));
+  gap: 10px;
+}
+
+.pv-rek li {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--main);
+}
+
+.pv-rek p {
+  margin: 4px 0 6px;
+  font-size: 13.5px;
+  color: var(--mut);
+}
+
+.pv-more summary {
+  cursor: pointer;
+  font-weight: 900;
+}
+
+.pv-sw {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 800;
+}
+
+.pv-sw i {
+  position: relative;
+  width: 42px;
+  height: 24px;
+  border-radius: 99px;
+  background: var(--line);
+  transition: .2s;
+}
+
+.pv-sw i::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,.3);
+  transition: .2s;
+}
+
+.pv-sw[aria-pressed=true] i {
+  background: var(--a);
+}
+
+.pv-sw[aria-pressed=true] i::after {
+  transform: translateX(18px);
+}
+
+.pv-legs {
+  display: grid;
+  gap: 8px;
+}

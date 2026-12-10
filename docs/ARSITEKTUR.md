@@ -21,7 +21,8 @@ js/
   secure.js             PBKDF2 + AES-GCM lewat Web Crypto, simpanan kunci di localStorage
   state.js              keadaan bersama dan bantuan kecil
   router.js             #/halaman/jangkar, memuat fragmen, memasang komponen
-  pages.js              halaman buatan kode (Beranda, Alur, Mockup) dan urutan kelompok menu
+  pages.js              halaman buatan kode (Beranda dan tiga halaman Preview) dan urutan kelompok menu
+  preview/              halaman Preview: index.js (tab Frontend dan Backend), fe/ (prototipe CRUD, wizard, tur otomatis), be/ (pemutar backend)
   ui/                   gate (layar kata sandi), komentar (klik kanan), sidebar, search, req, pert, toc, home, flow, alur, dialog, icons, wheelpick
   mock/                 kit dan sepuluh mockup (satu file per layar), dikelompokkan di index.js menurut modul
 sumber/                 teks asli (TIDAK ikut git): halaman/<halaman>/NN-judul.html (satu <h2> per fragmen)
@@ -70,6 +71,17 @@ Tema mengikuti dasbor Sumber Data (clay pastel ungu, tema terang tetap).
 4. **Dropdown memakai pemilih roda** `js/ui/wheelpick.js`, bukan `<select>`. Filter halaman ada di bar atas dengan tombol "Atur ulang" dan kalimat "Menampilkan X dari Y".
 5. **Tulisan** memakai bahasa Indonesia yang lugas: kalimat aktif, angka dan nama yang konkret, tanpa pembuka basa-basi, tanpa tanda pisah panjang berulang, dan tanpa kalimat penutup yang mengulang. Yang tidak diketahui ditulis tidak diketahui, lalu dimasukkan ke Pertanyaan.
 
+## Preview (Frontend dan Backend)
+
+Grup menu **Preview** berisi tiga halaman: `preview-remunerasi`, `preview-sppd`, `preview-pelatihan`. Alamat lama `#/alur` dan `#/mockup` dialihkan ke `preview-sppd`.
+
+- **Frontend** (`js/preview/fe/`): prototipe CRUD yang bisa dipakai. `app.js` memegang keadaan dan satu fungsi `act(nama, a1, a2)`; semua klik pengguna dan tur otomatis lewat fungsi itu. Layar: `daftar.js` (tabel, pencarian, filter), `wizard.js` (kartu jenis, isian, tinjau), `editor.js` (kepala dokumen, tabel peserta, ringkasan, tombol aksi), `modal.js` (rincian karyawan, pilih karyawan, unggah Excel, konfirmasi dan memo). `tour.js` memutar tur dengan kursor palsu yang mengklik dan mengetik sungguhan lewat atribut `data-t`. Dropdown memakai `wheelpick.js`, bukan `<select>`.
+- **Rumus** ada di data, bukan di kode: `ekspresi.js` mengevaluasi string rumus dari `preview.json` (`p` peserta, `k` komponen, `v` variabel, `d` dokumen, `par` parameter, dan fungsi di `fn.js`). Nominal dan tarif hanya ada di `sumber/data/preview.json`.
+- **Backend** (`js/preview/be/player.js`): diagram urutan pesan antar komponen, pseudo-kode yang disorot, dan data pada tiap langkah, dari `sumber/data/backend.json`.
+- **`preview.json`**: `par`, `ter`, `fare`, `tarif`, `peg` (karyawan contoh), dan satu blok per modul (`rem`, `sppd`, `pel`) berisi `jenis`, `wizard`, `kolom`, `cek`, `unggah`, `mppa`, `seed`, `tur` (langkah tur: `a` klik, isi, lihat, atau tunggu; `t` hook `data-t`), dan `rek` (rekomendasi desain beserta id kebutuhan).
+- **`backend.json`**: per modul daftar `skenario`, masing-masing `pelaku`, `kode` (baris pseudo-kode), dan `langkah` (`dari`, `ke`, `pesan`, `baris`, lalu `kv` atau `tabel`, `tulis`, `cat`).
+- Skenario beranimasi lama (`layar.json`) dan sepuluh layar interaktif tetap ada di bagian "Skenario lain dan layar pendukung" tiap halaman.
+
 ## Adegan alur proses
 
 Halaman Alur memainkan layar aplikasi untuk setiap langkah (29 adegan). Rujukan desain: prinsip animasi UI dari huashu-design (alchaincyf, MIT): UI dibangun ulang dari HTML bukan gambar, urutan muncul mengikuti chrome, kerangka, isi, lalu angka, mengetik dengan kecepatan tangan manusia (kursor tetap menyala saat mengetik, berkedip setelah selesai), kursor sebagai pemeran dengan lintasan melengkung dan riak saat klik, kursor selalu di dalam layar (batas aman 8%), dan satu adegan hanya memperlihatkan satu langkah. Arah visual tetap tema clay situs ini, jadi tahap "tiga arah desain" dari skill itu tidak dipakai.
@@ -103,6 +115,6 @@ Halaman Alur memainkan layar aplikasi untuk setiap langkah (29 adegan). Rujukan 
 
 - **Kebutuhan di JSON, bukan di tabel HTML.** Memungkinkan filter, pencarian, dan dialog detail dari satu sumber, dan validasi bahwa setiap kebutuhan dipasang sekali.
 - **Fragmen per `<h2>`.** Menjaga setiap file di bawah 200 baris dan memudahkan koreksi satu bagian.
-- **Mermaid disalin ke repo** (2,5 MB) karena BRD dibuka di jaringan kantor yang belum tentu mengizinkan CDN.
+- **Tanpa pustaka luar.** Diagram digambar `js/bagan/` dan prototipe Preview ditulis sendiri, jadi BRD tetap jalan di jaringan kantor yang tidak mengizinkan CDN.
 - **Sandi diminta sekali per perangkat.** Menyimpan kunci turunan di `localStorage` menghindari input berulang dan tidak membuka kata sandi aslinya. Siapa pun yang punya akses ke profil browser itu bisa membaca isi, sama seperti sesi login biasa.
 - **Tanpa pengujian di browser.** Rangkaian ini diuji dengan jsdom (termasuk layar sandi, sandi salah, dan sandi benar) untuk memastikan semua halaman terbentuk tanpa galat; tampilan visual perlu dicek manual di browser.

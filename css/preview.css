@@ -1,0 +1,183 @@
+/* Preview: prototipe CRUD, pop-up, tur otomatis (bagian 1) */
+
+.pv {
+  display: grid;
+  gap: 14px;
+}
+
+.pv-lead {
+  margin: 0 0 10px;
+}
+
+.pv-grid {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 300px;
+  gap: 14px;
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .pv-grid {
+    grid-template-columns: minmax(0,1fr);
+  }
+}
+
+.pv-stage .mk {
+  margin: 0;
+}
+
+.pva {
+  position: relative;
+  height: 640px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-size: 14px;
+}
+
+.mkb:has(> .pva) {
+  padding: 0;
+}
+
+.pv-body {
+  flex: 1;
+  overflow: auto;
+  padding: 14px 16px;
+}
+
+.pv-in {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+}
+
+.pv-in:focus-visible {
+  outline: 3px solid var(--a);
+  border-color: var(--a);
+}
+
+.pv-in.sm {
+  min-height: 34px;
+  width: 120px;
+}
+
+.pv-bar2 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.pv-bar2 .pv-in {
+  flex: 1;
+}
+
+.pv-filters {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.pv-filters small,
+.pv-f label,
+.pv-head small,
+.pv-tot small {
+  display: block;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--mut);
+  margin-bottom: 4px;
+}
+
+.pv-pills {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.pv-pills button {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 99px;
+  border: 2px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.pv-pills button[aria-pressed=true] {
+  border-color: var(--a);
+  background: var(--t);
+}
+
+.pv-tw {
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.pv-t {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+.pv-t th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--t);
+  text-align: left;
+  white-space: nowrap;
+  padding: 9px 12px;
+  font-weight: 900;
+}
+
+.pv-t td {
+  padding: 9px 12px;
+  border-top: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.pv-t.wide td,
+.pv-list .pv-t td:first-child {
+  white-space: nowrap;
+}
+
+.pv-t tbody tr[data-act] {
+  cursor: pointer;
+}
+
+.pv-t tbody tr[data-act]:hover td,
+.pv-t tbody tr[data-act]:focus-visible td {
+  background: color-mix(in srgb,var(--t) 55%,var(--card));
+  outline: none;
+}
+
+.pv-t tr.held td {
+  background: color-mix(in srgb,#ffd9a0 30%,var(--card));
+}
+
+.pv-t .stk {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--card);
+  font-weight: 800;
+}
+
+.pv-t th.stk {
+  z-index: 3;
+  background: var(--t);
+}
