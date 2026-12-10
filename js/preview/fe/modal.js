@@ -14,8 +14,9 @@ export function calcHtml(cfg, doc, row) {
   let t = j.komponen.map((x) => line(x.l, x.rumus, x.dasar, row.k[x.k])).join("");
   t += line("Total gaji", "", "", row.r.bruto, "tot");
   t += (j.potong || []).map((x) => line("Potongan: " + x.l, x.rumus, x.dasar, -row.po[x.k])).join("");
-  if (row.r.pj || (j.pajak && j.pajak !== "0")) t += line("Estimasi PPh 21" + (row.p.pphBy === "bpjstk" ? " (ditanggung BPJS TK)" : ""), j.pajak, "Final di Payroll (REM-26)", row.p.pphBy === "bpjstk" ? 0 : -row.r.pj);
-  t += line(cfg.id === "rem" ? "Setelah iuran dan pajak" : "Total", "", "", row.r.neto, "tot");
+  const tk = row.p.pphBy === "bpjstk";
+  if (row.r.pj || (j.pajak && j.pajak !== "0")) t += line("PPh 21" + (tk ? " (ditanggung BPJS TK, tidak memotong)" : ""), j.pajak, tk ? `Dibebankan ke ${cfg.angPph || "mata anggaran Deputi Direktur Bidang Human Capital"} (Perdir 8 Ps.18, REM-26)` : "Dipotong dari karyawan (REM-26)", tk ? 0 : -row.r.pj);
+  t += line(cfg.id === "rem" ? "Diterima setelah iuran" : "Total", "", "", row.r.neto, "tot");
   const fl = row.flags.map((f) => `<span class="mc ${f.tone}">${esc(f.l)}</span>`).join("");
   return `<table class="pv-t calc"><thead><tr><th>Komponen</th><th>Rumus</th><th>Dasar</th><th>Nilai</th></tr></thead><tbody>${t}</tbody></table><div class="pv-chips2">${fl || '<span class="mc ok">Semua pemeriksaan lolos</span>'}</div>`;
 }
@@ -59,9 +60,10 @@ export function pdpAlasan(S, data, k) {
   if (ps.some((r) => r.npk === k.id)) return "Sudah menjadi pendamping.";
   if (!ps.some((r) => r.npk === k.utama)) return "Karyawan pensiunnya belum ada di daftar peserta.";
   if (ps.some((r) => r.ov.utama === k.utama && r.ov.peran === "pendamping")) return "Karyawan ini sudah punya pendamping.";
-  if (k.karyawan) {
-    const e = data.peg.find((p) => p.npk === k.karyawan);
-    return `Pasangan sesama karyawan diikutkan satu kali, ikut yang lebih dulu pensiun. ${e.nama} pensiun ${e.pensiun}, jadi tidak ditambah sebagai pendamping.`;
+  if (k.karyawan) { // Perdir 36 Ps.4(3): yang lebih dulu pensiun diikutkan, pasangannya menjadi pendamping
+    const e = data.peg.find((p) => p.npk === k.karyawan), u = data.peg.find((p) => p.npk === k.utama);
+    if (e.pensiun && u.pensiun && e.pensiun < u.pensiun) return `${e.nama} pensiun lebih dulu (${e.pensiun}). Ia yang diikutkan sebagai peserta, ${u.nama} menjadi pendampingnya.`;
+    return "";
   }
   const dulu = data.keluarga.find((x) => x.utama === k.utama && !x.karyawan && URUT.indexOf(x.hub) < URUT.indexOf(k.hub));
   return dulu ? `Urutan keluarga inti: ${dulu.hub.toLowerCase()} didahulukan, lalu anak, orang tua, saudara kandung (Q36).` : "";

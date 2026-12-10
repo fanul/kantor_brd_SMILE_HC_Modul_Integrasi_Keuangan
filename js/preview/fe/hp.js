@@ -64,7 +64,7 @@ const DETAIL = {
   },
   slip: (S, cfg, data, n) => {
     const doc = docOf(S, n), r = hitungDoc(cfg, data, doc).rows.find((x) => !x.tahan);
-    return `<h4>Slip ${esc(doc.nama)}</h4>${kv([["Nama", r.p.nama], ["Total gaji", rp(r.r.bruto)], ["Potongan iuran", rp(r.r.po)], ["Est. PPh 21", rp(r.r.pj)], ["Diterima", rp(r.r.neto)]])}<p class="pv-note">Rincian komponen dan status pembayaran tersedia di slip pegawai.</p>`;
+    return `<h4>Slip ${esc(doc.nama)}</h4>${kv([["Nama", r.p.nama], ["Total gaji", rp(r.r.bruto)], ["Potongan iuran", rp(r.r.po)], ["PPh 21 (ditanggung BPJS TK)", rp(r.r.pj)], ["Diterima", rp(r.r.neto)]])}<p class="pv-note">Rincian komponen dan status pembayaran tersedia di slip pegawai.</p>`;
   },
 };
 

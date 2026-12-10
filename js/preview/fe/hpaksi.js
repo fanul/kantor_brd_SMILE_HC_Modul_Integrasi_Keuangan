@@ -1,9 +1,18 @@
 // Aksi pada ponsel kedua: notifikasi masuk, setuju atau tolak berjenjang, pembayaran Keuangan, dan absen QR.
 import { hitungDoc } from "./hitung.js";
 import { rantai } from "./modal.js";
-import { makeFn, rp } from "./fn.js";
+import { makeFn, rp, perluLna } from "./fn.js";
 
 export const hpBaru = () => ({ notifs: [], view: "lock", cur: null, alasan: null, tolak: false });
+
+/** Gaji dibayar tanggal 25. Bila bukan hari kerja, dibayar pada hari kerja sebelumnya (Perdir 8 Ps.5(2), REM-21). */
+export function tglBayar(par) {
+  const d = new Date(Date.UTC(2026, 11, 25)), libur = (x) => [0, 6].includes(x.getUTCDay()) || (par.libur || []).includes(x.toISOString().slice(0, 10));
+  const asli = new Date(d);
+  while (libur(d)) d.setUTCDate(d.getUTCDate() - 1);
+  const hari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"][d.getUTCDay()];
+  return `${hari} ${d.getUTCDate()} Des 2026` + (+d === +asli ? "" : " (25 Des bukan hari kerja, dibayar hari kerja sebelumnya)");
+}
 
 export function notify(S, o) {
   S.hp.notifs.push({ ...o, waktu: `09.${String(42 + S.hp.notifs.length).padStart(2, "0")}`, done: false, hasil: "" });
@@ -23,7 +32,7 @@ export function hpMulai(S, cfg, data) {
 export function hpBuat(S, cfg) {
   const d = S.doc;
   if (cfg.id !== "pel") return;
-  if (d.meta.jenis === "klasikal" && d.meta.kajian) {
+  if (perluLna(d.meta) && d.meta.kajian) {
     d.meta.lnaOk = false; d.status = "lna";
     notify(S, { jenis: "lna", ref: d.id, who: "Deputi Learning", judul: "Kajian LNA menunggu persetujuan", isi: d.nama });
   } else if (d.meta.induk) notify(S, { jenis: "anak", ref: d.id, who: "Kantor Cabang", judul: "SPPD induk tersedia", isi: d.nama });
@@ -61,7 +70,8 @@ export function hpActs(get, cfg, data) {
     "hp-bayar": () => {
       const S = get(), n = cur();
       const d = doc();
-      d.status = "bayar"; n.done = true; n.hasil = "Dibayar tanggal 25 Des 2026. Status kembali ke modul.";
+      const tb = cfg.id === "rem" ? tglBayar(data.par) : "25 Des 2026";
+      d.status = "bayar"; n.done = true; n.hasil = `Dibayar ${tb}. Status kembali ke modul.`;
       S.toast = "Keuangan menandai dibayar. Status kembali ke modul."; S.hp.view = "lock";
       if (cfg.id === "rem") notify(S, { jenis: "slip", ref: d.id, who: "Pegawai", judul: "Slip tersedia", isi: `${d.nama} sudah dibayar` });
     },
@@ -94,9 +104,12 @@ export function hpActs(get, cfg, data) {
       S.toast = "SPPD anak terbit untuk peserta cabang."; S.hp.view = "lock";
     },
     "hp-absen": () => {
-      const S = get(), m = S.doc.meta, hari = makeFn(cfg, data).hari(m.mulai, m.selesai);
-      for (const r of S.doc.peserta) if (["peserta", "pendamping"].includes(r.ov.peran || "peserta")) r.ov.hadir = hari;
-      S.toast = "Presensi QR tercatat untuk seluruh peserta.";
+      const S = get(), m = S.doc.meta, f = makeFn(cfg, data), total = f.hari(m.mulai, m.selesai);
+      // Satu kali QR: seluruh hari kegiatan sekaligus. Absen harian: bertambah satu hari tiap QR, menurut kalender sampai hari ini.
+      const ke = m.presensi === "harian" ? Math.min(total, (m.hariAbsen || 0) + 1) : total;
+      m.hariAbsen = ke;
+      for (const r of S.doc.peserta) if (["peserta", "pendamping"].includes(r.ov.peran || "peserta")) r.ov.hadir = ke;
+      S.toast = m.presensi === "harian" ? `Presensi hari ke-${ke} dari ${total} tercatat.` : "Presensi QR tercatat untuk seluruh peserta.";
     },
   };
 }

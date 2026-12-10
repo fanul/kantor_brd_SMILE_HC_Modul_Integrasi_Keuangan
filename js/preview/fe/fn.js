@@ -23,11 +23,16 @@ export function opsi(cfg, o) {
   return src.map((x) => (Array.isArray(x) ? x : x && x.k ? [x.k, x.n || x.l] : [x, x]));
 }
 
+/** Kajian LNA wajib menurut sifat program, bukan jenis kartu atau metode (Perdir 36 Ps.11(5), PEL-05). */
+export const perluLna = (m) => (m.jenis === "klasikal" || m.jenis === "public") && ["fungsional", "penyegaran"].includes(m.program);
+
+const tingkatHon = (p) => (/Deputi Direktur|Staf Senior/.test(p.jab || "") ? "t1" : /Kepala Kantor Cabang|Asisten Deputi|Analis/.test(p.jab || "") ? "t2" : /Kepala Bidang/.test(p.jab || "") ? "t3" : "t4");
+
 export function makeFn(cfg, data) {
   const par = data.par;
   const ang = (k) => cfg.anggaran.find((a) => a.k === k)?.n || "-";
   return {
-    par, rp, tgl, bln, rentang,
+    par, rp, tgl, bln, rentang, perluLna,
     ter: (x) => (data.ter.find((r) => x <= r[0]) || data.ter.at(-1))[1],
     us: (kel, tipe) => { const g = data.tarif.uangSaku.find((x) => x[0] === kel); return g ? g[{ luar: 2, dalam: 3, konsi: 4 }[tipe] || 2] : 0; },
     pagu: (kel) => data.tarif.uangSaku.find((x) => x[0] === kel)?.[5] || 0,
@@ -49,6 +54,11 @@ export function makeFn(cfg, data) {
     modaOf: (m) => ({ udara: "pesawat", darat: "bus", laut: "kapal" }[m] || "pesawat"),
     angg: ang, refl: (k) => (cfg.ref || []).find((r) => r[0] === k)?.[1] || "-",
     opl: (lst, v) => (cfg[lst] || []).find((o) => o[0] === v)?.[1] || v,
+    // Honorarium instruktur dan penguji internal menurut jabatan (Perdir 36 Ps.14(1)): t1 Deputi Direktur, t2 Kakacab/Asdep/Analis, t3 Kabid, t4 staf
+    honJl: (p) => par.hon.jl[tingkatHon(p)],
+    honMateri: (p) => par.hon.materi[tingkatHon(p)],
+    /** Jumlah hari Sabtu, Minggu, dan libur resmi dalam rentang (tarif panitia hari libur, Perdir 36 Ps.17(1)b). */
+    libur: (a, b) => { let n = 0; for (let d = new Date(`${a}T00:00:00Z`), e = new Date(`${b}T00:00:00Z`); d <= e; d.setUTCDate(d.getUTCDate() + 1)) if ([0, 6].includes(d.getUTCDay()) || (par.libur || []).includes(d.toISOString().slice(0, 10))) n++; return n; },
     min: Math.min, max: Math.max, round: Math.round,
   };
 }

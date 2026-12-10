@@ -37,7 +37,7 @@ export function editorHtml(S, cfg, data, h) {
     `${j.k === "pensiun" ? '<button type="button" class="nb" data-act="pdp" data-t="pdp">+ Tambah pendamping</button>' : ""}` +
     `<button type="button" class="nb" data-act="hitung" data-t="hitung">Hitung ulang</button>`);
   const sum = j.potong?.length || j.pajak && j.pajak !== "0"
-    ? `<div><small>Total gaji</small><b>${rp(h.bruto)}</b></div><div><small>Potongan iuran</small><b>${rp(h.po)}</b></div><div><small>Est. PPh 21</small><b>${rp(h.pj)}</b></div><div><small>Setelah iuran dan pajak</small><b>${rp(h.neto)}</b></div>`
+    ? `<div><small>Total gaji</small><b>${rp(h.bruto)}</b></div><div><small>Potongan iuran</small><b>${rp(h.po)}</b></div><div><small>PPh 21 (ditanggung BPJS TK)</small><b>${rp(h.pj)}</b></div><div><small>Diterima setelah iuran</small><b>${rp(h.neto)}</b></div>`
     : `<div><small>${cfg.id === "sppd" ? "Total estimasi" : "Total"}</small><b>${rp(h.bruto)}</b></div>`;
   const kosong = !h.rows.length ? `<tr><td colspan="${cols.length}" class="pv-empty">Belum ada karyawan. Pakai Tambah karyawan atau Unggah Excel.</td></tr>` : "";
   return `<div class="pv-ed"><div class="pv-crumb"><button type="button" class="nb" data-act="daftar" data-t="daftar">← Daftar</button><b>${esc(doc.nama)}</b>${chipOf(cfg, doc.status)}</div>` +
