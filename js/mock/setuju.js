@@ -3,16 +3,9 @@ import { jget } from "../state.js";
 import { showDialog } from "../ui/dialog.js";
 import { frame, pills, bindPills, chip, rp } from "./kit.js";
 
-// peg: indeks pegawai contoh (mockdata), hari: lama SPPD, malam dan hotel: hotel per malam, tiket: sudah dipesan atau belum
-const ITEMS = [
-  { id: "SPPD/0482", peg: 0, what: "Rapat kerja Kanwil Jawa Timur, 3 hari", rute: "Jakarta - Surabaya", moda: "pesawat", hari: 3, malam: 2, hotel: 1000000, tiket: 0, tags: [] },
-  { id: "SPPD/0483", peg: 1, what: "Audit unit, 2 hari, mulai 2 hari lalu", rute: "Bandung - Cirebon", moda: "ka", hari: 2, malam: 0, hotel: 0, tiket: 280000, tags: [["Backdate 2 hari", "warn"]] },
-  { id: "SPPD/0484", peg: 2, what: "Hotel melebihi pagu Rp1.200.000", rute: "Jakarta - Makassar", moda: "pesawat", hari: 3, malam: 2, hotel: 1500000, tiket: 0, pagu: true, tags: [["Lewat pagu", "bad"]] },
-  { id: "SPPD/0485 (anak)", peg: 3, what: "Anak dari SPPD induk LND, pelatihan kepemimpinan", rute: "Jakarta - Bogor", moda: "bus", hari: 4, malam: 0, hotel: 0, tiket: 0, induk: "SPPD/0470", tags: [["SPPD anak", "info"], ["Anggaran cabang", "info"]] },
-];
-
 export async function mountSetuju(el) {
   const D = await jget("data/mockdata.json");
+  const ITEMS = D.setuju; // peg: indeks pegawai contoh, hari: lama SPPD, malam dan hotel: hotel per malam, tiket: sudah dipesan atau belum
   const s = { role: "kabid", dec: {} };
   const row = (a, b, c = "") => `<tr><td>${a}</td><td>${b}</td><td class="r">${c}</td></tr>`;
   const NONE = '<span class="mut">Belum ada rincian</span>';
