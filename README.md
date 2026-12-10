@@ -1,0 +1,43 @@
+# BRD Modul Keuangan SMILE-HC
+
+Business Requirement Document untuk modul keuangan pada New Human Capital Information System (SMILE-HC) BPJS Ketenagakerjaan: Remunerasi, Perjalanan Dinas (SPPD), dan Pelatihan. Status: draft, bukan dokumen resmi sampai ditandatangani tiga pemilik dokumen (Deputi Direktur Keuangan, Human Capital, dan Perencanaan Strategis).
+
+- Situs: https://fanul.github.io/kantor_brd_SMILE_HC_Modul_Integrasi_Keuangan/
+- Arsitektur, kontrak data, dan cara menambah isi: [docs/ARSITEKTUR.md](docs/ARSITEKTUR.md)
+
+## Akses
+
+Isi BRD terenkripsi di browser (AES-256-GCM, kunci dari PBKDF2-SHA256 dengan 600.000 putaran), karena repo ini publik dan isinya internal. Saat pertama membuka situs, masukkan kata sandi dari pemilik dokumen. Kunci turunan (bukan kata sandi) disimpan di `localStorage` perangkat itu, jadi kata sandi hanya diminta sekali. Tautan "Kunci ulang di perangkat ini" di bawah halaman menghapusnya.
+
+Batasnya: file terenkripsi bisa diunduh siapa pun, jadi kekuatan perlindungan sama dengan kekuatan kata sandi. Kata sandi pendek bisa ditebak lewat serangan offline. Pakai kata sandi panjang bila isi dianggap sensitif, atau jadikan repo private.
+
+## Isi situs
+
+Beranda memuat ringkasan dan kemajuan pertanyaan. Setiap bab punya kebutuhan yang bisa difilter menurut prioritas dan sumber; klik sebuah kebutuhan untuk melihat detail dan pertanyaan terkaitnya. Halaman **Alur proses** memutar empat proses bisnis langkah demi langkah, dan halaman **Mockup** berisi enam layar yang bisa dicoba. Kotak cari menjangkau 150 kebutuhan, 39 pertanyaan, dan semua judul bagian (tekan `/`).
+
+## Menjalankan di komputer
+
+```bash
+python3 -m http.server 8000
+```
+
+Lalu buka http://localhost:8000. Halaman tidak bisa dibuka langsung dari file karena memuat isinya lewat `fetch`.
+
+## Mengubah isi
+
+Teks asli tidak ikut git. Tarik dulu dari versi terenkripsi, sunting, lalu kunci lagi:
+
+```bash
+BRD_SANDI='kata sandi' node scripts/kunci.mjs buka
+# sunting sumber/halaman/... dan sumber/data/...
+BRD_SANDI='kata sandi' node scripts/kunci.mjs kunci
+```
+
+Teks bab ada di `sumber/halaman/<halaman>/NN-bagian.html`. Kebutuhan (`REM-`, `SPD-`, `PEL-`, `ARS-`, `NFR-`) ada di `sumber/data/kebutuhan.json` dan dipasang di fragmen lewat `<div class="req-slot" data-ids="...">`. Setelah mengubah, jalankan:
+
+```bash
+python3 scripts/check_loc.py
+python3 scripts/validate_data.py
+```
+
+Dokumen sumber (Perdir dan BRD Human Capital) tidak ikut di repo. Angka tarif dari Perdir yang dibaca lewat OCR ada di `sumber/data/*.csv` dan berstatus draft sampai diverifikasi ke dokumen asli. Kata sandi tidak disimpan di repo.

@@ -1,0 +1,93 @@
+# Arsitektur situs BRD Modul Keuangan
+
+Situs statis (HTML, CSS, dan modul ES tanpa build) yang menampilkan BRD dari fragmen HTML dan file JSON. Karena repo publik dan isinya internal, semua fragmen dan JSON diterbitkan terenkripsi dan didekripsi di browser. Isi dan tampilan dipisah, jadi mengubah kebutuhan atau pertanyaan cukup menyunting JSON.
+
+## Prinsip
+
+1. **Data terpisah dari kode.** Kebutuhan, pertanyaan, langkah alur, dan daftar halaman ada di `sumber/data/`. Kode tidak menyimpan isi BRD.
+2. **Satu file, satu tanggung jawab.** Setiap file `.html`, `.css`, `.js`, `.py`, dan `.yml` paling banyak 200 baris (dicek `scripts/check_loc.py`).
+3. **Lapisan satu arah.** `terkunci/` (ambil dan dekripsi) → `state.js` (keadaan) → `router.js` (susun halaman) → `ui/*.js` (komponen). Komponen tidak mengambil data sendiri; semua lewat `state.jget` dan `secure.getText`.
+4. **Tanpa ketergantungan.** Tidak ada npm atau bundler. Satu-satunya pustaka luar adalah mermaid, disalin ke `vendor/` supaya diagram tampil tanpa internet.
+5. **Kontrak data dicek mesin.** `scripts/validate_data.py` memeriksa `sumber/` di komputer penyunting sebelum `kunci`. GitHub Actions memeriksa batas 200 baris dan memastikan `terkunci/` hanya berisi file terenkripsi.
+
+## Struktur folder
+
+```
+index.html              rangka halaman (menu, bar atas, judul, isi, dialog)
+css/                    tokens, sidebar, picker, wheel, wheelpick, dialog (dari dasbor Sumber Data),
+                        layout, search, content, badges, req, home, flow, mock*, motion
+js/
+  main.js               titik masuk: minta kata sandi bila perlu, muat data, pasang komponen, jalankan router
+  secure.js             PBKDF2 + AES-GCM lewat Web Crypto, simpanan kunci di localStorage
+  state.js              keadaan bersama dan bantuan kecil
+  router.js             #/halaman/jangkar, memuat fragmen, memasang komponen
+  pages.js              halaman buatan kode (Beranda, Alur, Mockup) dan urutan kelompok menu
+  ui/                   gate (layar kata sandi), sidebar, search, req, pert, toc, home, flow, alur, dialog, icons, wheelpick
+  mock/                 kit dan enam mockup (satu file per layar)
+sumber/                 teks asli (TIDAK ikut git): halaman/<halaman>/NN-judul.html (satu <h2> per fragmen)
+                        dan data/ (halaman, kebutuhan, pertanyaan, alur, mockdata JSON dan CSV tabel Perdir)
+terkunci/               hasil enkripsi sumber/ (*.enc) dan kunci.json (salt, jumlah putaran, tanda uji sandi)
+vendor/mermaid.min.js   pustaka diagram
+scripts/                check_loc.py, validate_data.py (membaca sumber/), kunci.mjs (kunci dan buka)
+docs/ARSITEKTUR.md      dokumen ini
+.github/workflows/      cek.yml (Data dan kode), pages.yml (Terbitkan situs)
+```
+
+## Alur kerja halaman
+
+1. `main.js` membaca `terkunci/kunci.json`. Bila perangkat belum menyimpan kunci yang cocok, `ui/gate.js` meminta kata sandi. Lalu empat file JSON didekripsi dan menu serta kotak cari digambar.
+2. `router.js` membaca hash `#/halaman/jangkar`. Untuk halaman biasa, fragmen `terkunci/halaman/<halaman>/*.html.enc` diambil paralel, didekripsi, dan dibungkus menjadi `<section class="sec">` (satu per `<h2>`, bisa dilipat).
+3. Penampung `<div class="req-slot" data-ids="REM-01,...">` diisi daftar kebutuhan dari `kebutuhan.json`, lalu filter prioritas dan sumber dipasang di bar atas. `<div class="pert-slot">` diisi daftar pertanyaan. `<div class="mock-slot" data-mock="sppd-form">` memasang mockup.
+4. Blok `<pre class="mermaid">` dirender mermaid. Tiap diagram mendapat tombol **Putar alur** (menyorot simpul berurutan) dan **Perbesar**.
+5. Jangkar (`#/sppd/SPD-14`, `#/pertanyaan/Q09`) membuka bagian yang terlipat, menggulir, dan memberi kilat.
+
+## Kontrak data
+
+**sumber/data/halaman.json**: `slug`, `judul`, `grup`, `ikon`, `aksen`, `latar`, `ringkas`, `bagian` (`id`, `judul`), `fragmen` (urutan file).
+
+**kebutuhan.json**: `id` (REM-, SPD-, PEL-, ARS-, NFR-), `modul`, `halaman`, `bagian`, `prio` (`must`, `should`, `could`), `sumber` (daftar label), `q` (id pertanyaan terkait), `teks` (HTML). Setiap id harus dipasang tepat di satu `req-slot`.
+
+**pertanyaan.json**: `id`, `judul`, `status` (`terjawab`, `sebagian`, `terbuka`), `prio` (`tinggi`, `sedang`, `rendah`), `tanya` (HTML), `dl` (pasangan label dan isi, misalnya Jawaban, Asumsi sementara), `bagian`.
+
+**alur.json**: daftar alur, masing-masing `judul`, `aksen`, `latar`, `ringkas`, dan `langkah` (`judul`, `aktor`, `ikon`, `apa`, `aturan` berisi id kebutuhan, `dokumen`, `catatan`).
+
+Aturan isi: hanya angka dari dokumen sumber. Tabel yang dibaca lewat OCR berstatus draft dan tidak boleh diimpor sebagai parameter sebelum diverifikasi ke dokumen asli.
+
+## Menambah isi
+
+- **Kebutuhan baru**: `buka`, tambahkan objek ke `sumber/data/kebutuhan.json`, lalu tambahkan id-nya ke `data-ids` pada `req-slot` yang tepat.
+- **Pertanyaan baru**: tambahkan ke `pertanyaan.json`. Kemajuan di Beranda dan menu terhitung otomatis.
+- **Bab baru**: buat folder `halaman/<slug>/`, isi fragmen, lalu tambahkan entri di `halaman.json`.
+- **Mockup baru**: buat `js/mock/<nama>.js` yang mengekspor `mount<Nama>(el)`, daftarkan di `js/mock/index.js`.
+
+## Aturan tampilan (wajib)
+
+Tema mengikuti dasbor Sumber Data (clay pastel ungu, tema terang tetap).
+
+1. **trail-code dipakai di setiap sesi.** Pasang sekali: `npm install -g @trailhq/trail-code`, lalu `trail init --no-agents` di akar repo. Sebelum menjelajah kode, baca `.trail/learnings/` dan pakai `trail ask`. Sebelum commit, jalankan `trail check`. Keputusan baru disimpan dengan `trail note`.
+2. **Warna hanya dari `css/tokens.css`** dan delapan pasangan aksen/latar: ungu `#8b74e8/#ece6ff`, pink `#ee6f92/#ffe3ea`, kuning `#eaa92a/#fff1cf`, biru `#5b8def/#e1ecff`, hijau `#3fb27a/#dcf5e6`, oranye `#f0874a/#ffe6d6`, cyan `#2fb0d6/#dbf3fb`, violet `#b56ee0/#f5e3ff`. Baik memakai hijau `#257a4c`, buruk merah `#b23a56`. Tombol aktif memakai gradasi ungu `#9a85ec` ke `#6f59d4`.
+3. **Animasi hanya dari `css/motion.css`** dan wajib mati pada `prefers-reduced-motion`.
+4. **Dropdown memakai pemilih roda** `js/ui/wheelpick.js`, bukan `<select>`. Filter halaman ada di bar atas dengan tombol "Atur ulang" dan kalimat "Menampilkan X dari Y".
+5. **Tulisan** memakai bahasa Indonesia yang lugas: kalimat aktif, angka dan nama yang konkret, tanpa pembuka basa-basi, tanpa tanda pisah panjang berulang, dan tanpa kalimat penutup yang mengulang. Yang tidak diketahui ditulis tidak diketahui, lalu dimasukkan ke Pertanyaan.
+
+## Enkripsi
+
+- Format file: 12 byte IV acak, cipherteks AES-256-GCM, lalu 16 byte tag. Kunci diturunkan dari kata sandi dengan PBKDF2-SHA256, 600.000 putaran, salt 16 byte di `kunci.json`. `kunci.json` juga memuat satu string tetap yang dienkripsi, dipakai untuk menguji sandi tanpa mendekripsi seluruh isi.
+- Setelah sandi benar, kunci turunan diekspor dan disimpan di `localStorage` (`brd.kunci.v1`). Kata sandi tidak disimpan. Pada kunjungan berikutnya kunci itu dicoba lebih dulu, jadi layar sandi tidak muncul.
+- Ganti sandi: jalankan `buka` dengan sandi lama, lalu `kunci` dengan sandi baru. Perangkat yang sudah menyimpan kunci lama akan gagal memverifikasi dan diminta sandi lagi.
+- Batas: isi terenkripsi bisa diunduh siapa pun, jadi kekuatannya sama dengan kekuatan kata sandi. Judul halaman, nama file, dan ukuran file tetap terlihat. Menjadikan repo private lebih kuat dari ini.
+- Kata sandi tidak boleh ada di file yang dilacak git. Teks asli (`sumber/`) di-gitignore, dan `cek.yml` menolak push yang memuat `sumber/` atau file tidak terenkripsi di `terkunci/`.
+
+## Penerbitan
+
+- **GitHub Pages** lewat `pages.yml` (sumber Pages = GitHub Actions). Workflow berjalan setelah `cek.yml` ("Data dan kode") lulus di `main`, lalu mengunggah isi repo. `.nojekyll` membuat semua file disajikan apa adanya.
+- **Lokal**: modul ES dan `fetch` tidak jalan dari `file://`. Jalankan `python3 -m http.server` di akar repo.
+- **Repo publik.** Dokumen sumber internal (PDF) dan teks asli (`sumber/`) ditolak oleh `.gitignore`. Hanya `terkunci/` yang terbit.
+
+## Keputusan dan pertimbangan
+
+- **Kebutuhan di JSON, bukan di tabel HTML.** Memungkinkan filter, pencarian, dan dialog detail dari satu sumber, dan validasi bahwa setiap kebutuhan dipasang sekali.
+- **Fragmen per `<h2>`.** Menjaga setiap file di bawah 200 baris dan memudahkan koreksi satu bagian.
+- **Mermaid disalin ke repo** (2,5 MB) karena BRD dibuka di jaringan kantor yang belum tentu mengizinkan CDN.
+- **Sandi diminta sekali per perangkat.** Menyimpan kunci turunan di `localStorage` menghindari input berulang dan tidak membuka kata sandi aslinya. Siapa pun yang punya akses ke profil browser itu bisa membaca isi, sama seperti sesi login biasa.
+- **Tanpa pengujian di browser.** Rangkaian ini diuji dengan jsdom (termasuk layar sandi, sandi salah, dan sandi benar) untuk memastikan semua halaman terbentuk tanpa galat; tampilan visual perlu dicek manual di browser.

@@ -1,0 +1,20 @@
+# Cek kode dan data setiap push dan pull request.
+name: Data dan kode
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  cek:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Batas 200 baris per file kode
+        run: python3 scripts/check_loc.py
+      - name: Pastikan isi terkunci/ hanya berisi file terenkripsi
+        run: |
+          test -f terkunci/kunci.json
+          bad=$(find terkunci -type f ! -name '*.enc' ! -name kunci.json)
+          if [ -n "$bad" ]; then echo "File tidak terenkripsi di terkunci/:"; echo "$bad"; exit 1; fi
+          if [ -d sumber ]; then echo "sumber/ tidak boleh ada di repo"; exit 1; fi

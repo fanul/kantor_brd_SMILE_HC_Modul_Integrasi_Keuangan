@@ -1,0 +1,150 @@
+/* Isi halaman: judul, paragraf, tabel, callout, lencana, kartu */
+
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  outline: none;
+}
+
+.sec {
+  background: var(--card);
+  border-radius: 24px;
+  box-shadow: 0 10px 24px var(--sh),inset 0 2px 0 var(--hi),inset 0 -4px 10px color-mix(in srgb,var(--sh) 50%,transparent);
+  padding: clamp(14px,1.8vw,22px);
+  scroll-margin-top: 76px;
+}
+
+.sec>h2 {
+  all: unset;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  cursor: pointer;
+  font-size: clamp(18px,1.9vw,22px);
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.sec>h2::before {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 26px;
+  border-radius: 6px;
+  background: var(--a);
+}
+
+.sec>h2::after {
+  content: "";
+  margin-left: auto;
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-right: 3px solid var(--mut);
+  border-bottom: 3px solid var(--mut);
+  rotate: 45deg;
+  transition: rotate .25s;
+}
+
+.sec.shut>h2::after {
+  rotate: -45deg;
+}
+
+.sec.shut>:not(h2) {
+  display: none;
+}
+
+.sec>h2:focus-visible {
+  outline: 3px solid var(--a);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.sec>h2+* {
+  margin-top: 12px;
+}
+
+.view h3 {
+  font-size: 17px;
+  font-weight: 900;
+  margin: 22px 0 8px;
+  color: color-mix(in srgb,var(--a) 70%,var(--ink));
+}
+
+.view h4 {
+  margin: 14px 0 4px;
+  font-size: 15px;
+}
+
+.view p {
+  margin: 8px 0;
+  font-weight: 600;
+}
+
+.view :is(ul,ol) {
+  padding-left: 22px;
+  margin: 8px 0;
+}
+
+.view li {
+  margin: 4px 0;
+}
+
+.view a {
+  color: color-mix(in srgb,var(--a) 80%,#2b2350);
+  font-weight: 800;
+}
+
+.view code {
+  background: var(--t);
+  padding: 1px 7px;
+  border-radius: 8px;
+  font-size: .9em;
+  font-weight: 700;
+}
+
+.tbl-wrap {
+  overflow-x: auto;
+  margin: 12px 0;
+  border-radius: 16px;
+  border: 2px solid var(--line);
+}
+
+.view table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+}
+
+.view :is(th,td) {
+  padding: 10px 12px;
+  border-bottom: 2px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.view :is(th,td):first-child {
+  position: static;
+  min-width: 0;
+  background: transparent;
+}
+
+.view thead th {
+  background: var(--t);
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--ink);
+  white-space: normal;
+}
+
+.view tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.view table.num :is(th,td).r {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+

@@ -1,0 +1,40 @@
+// Menu samping: halaman dikelompokkan per bab. Di layar lebar menu selalu terbuka.
+import { state, $, esc } from "../state.js";
+import { iconSvg } from "./icons.js";
+import { orderedPages } from "../pages.js";
+
+function setMenu(open) {
+  $("side").classList.toggle("open", open);
+  $("scrim").classList.toggle("open", open);
+  $("side").setAttribute("aria-hidden", String(!open));
+  $("ham").setAttribute("aria-expanded", String(open));
+}
+
+export function renderSidebar() {
+  let last = "", html = "";
+  for (const p of orderedPages(state.halaman)) {
+    if (p.grup !== last) { html += `<li class="gl" role="presentation">${esc(p.grup)}</li>`; last = p.grup; }
+    const st = p.slug === "pertanyaan" ? `<span class="st">${state.pertanyaan.filter((q) => q.status !== "terjawab").length}</span>` : "";
+    html += `<li><a href="#/${p.slug}" data-slug="${p.slug}">${iconSvg(p.ikon, 20)}<span>${esc(p.judul)}</span>${st}</a></li>`;
+  }
+  $("nav").innerHTML = html;
+  const open = state.pertanyaan.filter((q) => q.status === "terbuka").length;
+  const done = state.pertanyaan.filter((q) => q.status === "terjawab").length;
+  $("pb").textContent = `${state.kebutuhan.length} kebutuhan`;
+  $("pp").textContent = `${done} dari ${state.pertanyaan.length} pertanyaan terjawab, ${open} belum dijawab.`;
+}
+
+export function markActive(slug) {
+  for (const a of $("nav").querySelectorAll("a")) {
+    if (a.dataset.slug === slug) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  }
+}
+
+export function initSidebar() {
+  $("ham").addEventListener("click", () => setMenu(true));
+  $("scrim").addEventListener("click", () => setMenu(false));
+  $("xs").addEventListener("click", () => setMenu(false));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
+  $("nav").addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
+}

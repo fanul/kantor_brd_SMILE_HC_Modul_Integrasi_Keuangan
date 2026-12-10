@@ -1,0 +1,15 @@
+# Dokumen sumber internal dan hasil olahan lokal: tidak ikut ke repo
+informasi/
+# Teks asli BRD. Yang diterbitkan hanya versi terenkripsi di terkunci/ (node scripts/kunci.mjs kunci)
+sumber/
+brd/
+graft/
+*.pdf
+*.zip
+*.sqlite
+node_modules/
+.DS_Store
+
+# Cache grafik trail, bisa dibuat ulang
+/graft/
+.claude/settings.local.json

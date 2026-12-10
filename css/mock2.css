@@ -1,0 +1,186 @@
+/* Mockup layar: ponsel, peta, daftar, langkah, tabel */
+
+.phones {
+  grid-template-columns: minmax(0,1fr) 300px;
+  align-items: start;
+}
+
+.mk.phone {
+  width: 280px;
+  margin: 0 auto;
+  border-radius: 36px;
+  border-width: 7px;
+  border-color: #3a2f6b;
+}
+
+.notch {
+  display: block;
+  width: 90px;
+  height: 18px;
+  margin: 0 auto;
+  border-radius: 0 0 14px 14px;
+  background: #3a2f6b;
+}
+
+.ph-h {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 10px;
+}
+
+.ph-h span,
+.ph-card small,
+.ph-card span {
+  font-size: 12px;
+  color: var(--mut);
+}
+
+.ph-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--t);
+  margin-bottom: 10px;
+}
+
+.ph-st {
+  min-height: 52px;
+  margin: 10px 0;
+}
+
+.ph .mk-btn {
+  display: block;
+}
+
+.mk-map {
+  position: relative;
+  height: 170px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(90deg,transparent 48%,#fff 49% 51%,transparent 52%),linear-gradient(0deg,transparent 58%,#fff 59% 61%,transparent 62%),linear-gradient(135deg,#dcf5e6,#e1ecff 55%,#f5e3ff);
+}
+
+.mk-map .rad {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--r,20%) * 2);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: color-mix(in srgb,#8b74e8 22%,transparent);
+  border: 2px dashed #6f59d4;
+  transition: width .3s;
+}
+
+.mk-map .pin {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  background: #3fb27a;
+  box-shadow: 0 4px 10px rgba(0,0,0,.25);
+  transition: left .3s,top .3s;
+}
+
+.mk-map .pin.out {
+  background: #ee6f92;
+}
+
+.mk-list {
+  list-style: none;
+  margin: 8px 0 0 !important;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mk-list li {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 8px 12px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--main);
+}
+
+.mk-list li p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.mk-list .acts {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.mk-bar {
+  height: 8px;
+  border-radius: 8px;
+  background: var(--line);
+  overflow: hidden;
+  margin: 10px 0 4px;
+}
+
+.mk-bar i {
+  display: block;
+  height: 100%;
+  background: #3fb27a;
+  transition: width .3s;
+}
+
+.mk-steps {
+  list-style: none;
+  margin: 12px 0 !important;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mk-steps li {
+  padding: 8px 12px 8px 36px;
+  border-radius: 14px;
+  background: var(--main);
+  position: relative;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--mut);
+}
+
+.mk-steps li::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  translate: 0 -50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 3px solid var(--line);
+}
+
+.mk-steps li.ok {
+  color: var(--ink);
+}
+
+.mk-steps li.ok::before {
+  background: #3fb27a;
+  border-color: #3fb27a;
+}
+
+.mk-steps li.run {
+  color: var(--ink);
+  background: var(--t);
+}
+
+.mk-steps li.run::before {
+  border-color: #6f59d4;
+  animation: pulse 1s ease-out infinite;
+}
