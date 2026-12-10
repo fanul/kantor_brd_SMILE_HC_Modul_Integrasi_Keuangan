@@ -4,7 +4,8 @@ import { ev } from "../ekspresi.js";
 import { daftarHtml } from "./daftar.js";
 import { wizardHtml, wizEnter, wizValid, aturanHtml } from "./wizard.js";
 import { editorHtml } from "./editor.js";
-import { detailHtml, pickerHtml, uploadHtml, mppaHtml, calcHtml, saranaHtml, taHtml } from "./modal.js";
+import { detailHtml, pickerHtml, uploadHtml, mppaHtml, calcHtml, saranaHtml, taHtml, pendampingHtml } from "./modal.js";
+import { aksiForm } from "./aksiform.js";
 import { mountPicks } from "./fields.js";
 import { kompFields } from "./komp.js";
 import { hitungDoc, jenisOf, awalPeserta, mkCtx } from "./hitung.js";
@@ -30,6 +31,7 @@ export function mountApp(host, cfg, data, opts = {}) {
     const t = S.pop.type;
     if (t === "sarana") return saranaHtml(S, cfg, data);
     if (t === "ta") return taHtml(S, cfg, data, h);
+    if (t === "pdp") return pendampingHtml(S, cfg, data);
     return t === "detail" ? detailHtml(S, cfg, data, h) : t === "picker" ? pickerHtml(S, cfg, data) : t === "upload" ? uploadHtml(S, cfg, data) : mppaHtml(S, cfg, data, h);
   }
 
@@ -63,6 +65,7 @@ export function mountApp(host, cfg, data, opts = {}) {
 
   function create() {
     const m = { ...S.wiz.m }, j = cfg.jenis.find((x) => x.k === m.jenis);
+    if (m.negara) m.tujuan = m.negara; // luar negeri: tujuan tampil sebagai negara
     const doc = { id: "N" + ++S.seq, kode: m.kode, nama: m.nama || `${j.l} baru`, jenis: m.jenis, status: "draf", n: 0, total: 0, dibuat: HARI, diubah: HARI, anggaran: m.anggaran, meta: m, peserta: [] };
     if (j.cara === "otomatis") {
       const c = mkCtx(cfg, data, doc);
@@ -90,6 +93,7 @@ export function mountApp(host, cfg, data, opts = {}) {
     S.doc.n = h.aktif; S.doc.total = h.bruto;
     if (cfg.id === "sppd") { S.doc.kode = cfg.mppa.nomor; S.doc.status = "atasan"; } else S.doc.status = "mppa";
     hpMulai(S, cfg, data);
+    if (S.doc.meta.jenis === "ln") S.ev = "mppa-ok-ln";
     S.pop.stage = 1; touch();
   }
 
@@ -109,22 +113,7 @@ export function mountApp(host, cfg, data, opts = {}) {
       S.doc = S.rows.find((r) => r.id === a); S.screen = "editor";
       S.doc.meta.komp ||= makeFn(cfg, data).kompAwal(S.doc.meta);
     },
-    wpk: (a) => { const s = S.wiz.m.sel; S.wiz.m.sel = s.includes(a) ? s.filter((x) => x !== a) : [...s, a]; },
-    sarana: (a) => { S.pop = { type: "sarana", leg: +a }; },
-    "sarana-pilih": (a) => {
-      const leg = (S.wiz ? S.wiz.m : S.doc.meta).legs[S.pop.leg], o = (cfg.sarana[leg.moda] || [])[+a];
-      Object.assign(leg, { sarana: o.n, jam: o.jam, tiba: o.tiba, tarif: o.tarif, kelas: o.kelas });
-      S.pop = null;
-    },
-    "komp+": () => {
-      const m = S.wiz ? S.wiz.m : S.doc.meta, k = S.kmp || {};
-      if (!k.n) return;
-      m.komp.push({ k: "x" + m.komp.length, l: k.n, ang: null, custom: true, jumlah: +k.j || 0 });
-      S.kmp = {};
-    },
-    "komp-": (a) => { (S.wiz ? S.wiz.m : S.doc.meta).komp.splice(+a, 1); },
-    ta: () => { S.pop = { type: "ta", stage: 0 }; },
-    "ta-ok": () => { S.pop.stage = 1; S.doc.meta.taTerkirim = true; },
+    ...aksiForm(() => S, cfg, data, touch),
     hapus: (a) => { S.rows = S.rows.filter((r) => r.id !== a); },
     leg: (a, b) => { S.wiz.m.legs[a].moda = b; },
     "leg+": () => { const l = S.wiz.m.legs; l.push({ moda: "darat", asal: l.at(-1)?.tujuan || "", tujuan: "Lokasi kegiatan" }); },
@@ -139,6 +128,7 @@ export function mountApp(host, cfg, data, opts = {}) {
     hapusPeserta: () => { S.doc.peserta = S.doc.peserta.filter((r) => r.npk !== S.pop.npk); S.pop = null; touch(); },
     hitung: () => {
       if (S.doc.meta.lnaOk === false) { S.toast = "Kajian LNA belum disetujui. Perhitungan belum bisa dilanjutkan."; S.ev = ""; return; }
+      if (S.doc.meta.jenis === "sertif") S.ev = "hitung-sertif";
       const h = hitungDoc(cfg, data, S.doc); S.doc.n = h.aktif; S.doc.total = h.bruto; if (S.doc.status === "draf" && cfg.id === "rem") S.doc.status = "dihitung"; S.toast = `Dihitung ulang: ${h.aktif} orang, ${h.tahan} ditahan.`; touch(); },
     aksi: () => {
       if (S.doc.meta.lnaOk === false) { S.toast = "Kajian LNA belum disetujui."; S.ev = ""; return; }

@@ -30,7 +30,7 @@ export function detailHtml(S, cfg, data, h) {
 }
 
 export function saranaHtml(S, cfg, data) {
-  const m = S.wiz ? S.wiz.m : S.doc.meta, leg = m.legs[S.pop.leg], list = cfg.sarana[leg.moda] || [];
+  const m = S.wiz ? S.wiz.m : S.doc.meta, leg = m.legs[S.pop.leg], list = (m.jenis === "ln" ? cfg.saranaLn : cfg.sarana)[leg.moda] || [];
   const body = `<table class="pv-t" data-t="sarana-daftar"><thead><tr><th>Sarana</th><th>Berangkat</th><th>Tiba</th><th>Kelas</th><th>Tarif</th><th></th></tr></thead><tbody>` +
     list.map((o, i) => `<tr class="${o.n === leg.sarana ? "tot" : ""}"><td>${esc(o.n)}</td><td>${esc(o.jam)}</td><td>${esc(o.tiba)}</td><td>${esc(o.kelas)}</td><td class="num">${rp(o.tarif)}</td>` +
       `<td><button type="button" class="nb" data-act="sarana-pilih" data-a1="${i}" data-t="so:${i}">Pilih</button></td></tr>`).join("") + "</tbody></table>" +
@@ -49,6 +49,33 @@ export function taHtml(S, cfg, data, h) {
     `<table class="pv-t"><thead><tr><th>Traveler</th><th>NPK</th><th>Identitas</th></tr></thead><tbody>${h.rows.map((r) => `<tr><td>${esc(r.p.nama)}</td><td>${r.p.npk}</td><td>KTP ****${r.p.npk.slice(-4)}</td></tr>`).join("")}</tbody></table>` +
     `<p class="pv-note">Lampiran: SPPD (PDF) sebagai pengganti Travel Order. Tujuan, jadwal, kelas, nama, dan identitas sesuai kebutuhan SPD-27.</p>`;
   return wrapM("ta", "Permintaan ke Travel Agent", S.doc.kode, body, '<button type="button" class="nb" data-act="tutup">Batal</button><button type="button" class="mk-btn" data-act="ta-ok" data-t="ta-ok">Kirim permintaan</button>', true);
+}
+
+const URUT = ["Pasangan", "Anak", "Orang tua", "Saudara"];
+
+/** Alasan sebuah anggota keluarga belum bisa menjadi pendamping (PEL-09), atau "" bila boleh. */
+export function pdpAlasan(S, data, k) {
+  const ps = S.doc.peserta;
+  if (ps.some((r) => r.npk === k.id)) return "Sudah menjadi pendamping.";
+  if (!ps.some((r) => r.npk === k.utama)) return "Karyawan pensiunnya belum ada di daftar peserta.";
+  if (ps.some((r) => r.ov.utama === k.utama && r.ov.peran === "pendamping")) return "Karyawan ini sudah punya pendamping.";
+  if (k.karyawan) {
+    const e = data.peg.find((p) => p.npk === k.karyawan);
+    return `Pasangan sesama karyawan diikutkan satu kali, ikut yang lebih dulu pensiun. ${e.nama} pensiun ${e.pensiun}, jadi tidak ditambah sebagai pendamping.`;
+  }
+  const dulu = data.keluarga.find((x) => x.utama === k.utama && !x.karyawan && URUT.indexOf(x.hub) < URUT.indexOf(k.hub));
+  return dulu ? `Urutan keluarga inti: ${dulu.hub.toLowerCase()} didahulukan, lalu anak, orang tua, saudara kandung (Q36).` : "";
+}
+
+export function pendampingHtml(S, cfg, data) {
+  const rows = data.keluarga.map((k) => {
+    const u = data.peg.find((p) => p.npk === k.utama), why = pdpAlasan(S, data, k);
+    return `<tr><td><b>${esc(k.nama)}</b><br><small>${esc(k.hub)} dari ${esc(u?.nama || "")}</small></td><td>${why ? `<span class="mc warn">${esc(why)}</span>` : '<span class="mc ok">Boleh</span>'}</td>` +
+      `<td><button type="button" class="nb" data-act="pdp-pilih" data-a1="${k.id}" data-t="pdp-pilih:${k.id}" ${why ? "disabled" : ""}>Tambahkan</button></td></tr>`;
+  }).join("");
+  const body = `<table class="pv-t" data-t="pdp-daftar"><thead><tr><th>Anggota keluarga (data keluarga)</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table>` +
+    `<p class="pv-note">Pendamping dipilih dari data keluarga di Database Pegawai. Hak pendamping dihitung terpisah dari hak pesertanya.</p>`;
+  return wrapM("pdp", "Tambah pendamping", "Pelatihan pensiun", body, '<button type="button" class="nb" data-act="tutup">Tutup</button>', true);
 }
 
 export function pickerHtml(S, cfg, data) {

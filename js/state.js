@@ -2,7 +2,7 @@ import { getJson } from "./secure.js";
 
 // Keadaan bersama dan bantuan kecil yang dipakai semua komponen.
 
-export const state = { halaman: [], kebutuhan: [], pertanyaan: [], alur: [], cur: null, filter: { prio: "semua", sumber: "semua" } };
+export const state = { halaman: [], kebutuhan: [], pertanyaan: [], cur: null, filter: { prio: "semua", sumber: "semua" } };
 
 export const $ = (id) => document.getElementById(id);
 export const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;

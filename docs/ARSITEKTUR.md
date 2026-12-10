@@ -26,7 +26,7 @@ js/
   ui/                   gate (layar kata sandi), komentar (klik kanan), sidebar, search, req, pert, toc, home, flow, alur, dialog, icons, wheelpick
   mock/                 kit dan sepuluh mockup (satu file per layar), dikelompokkan di index.js menurut modul
 sumber/                 teks asli (TIDAK ikut git): halaman/<halaman>/NN-judul.html (satu <h2> per fragmen)
-                        dan data/ (halaman, kebutuhan, pertanyaan, alur, mockdata JSON dan CSV tabel Perdir)
+                        dan data/ (halaman, kebutuhan, pertanyaan, mockdata, preview, backend JSON dan CSV tabel Perdir)
 terkunci/               hasil enkripsi sumber/ (*.enc) dan kunci.json (salt, jumlah putaran, tanda uji sandi)
 js/bagan/              penggambar bagan (parse, susun, rute, tata, gambar, kamera, panel)
 scripts/                check_loc.py, validate_data.py (membaca sumber/), kunci.mjs (kunci dan buka), komentar.py (baca komentar)
@@ -49,8 +49,6 @@ docs/ARSITEKTUR.md      dokumen ini
 **kebutuhan.json**: `id` (REM-, SPD-, PEL-, ARS-, NFR-), `modul`, `halaman`, `bagian`, `prio` (`must`, `should`, `could`), `sumber` (daftar label), `q` (id pertanyaan terkait), `teks` (HTML). Setiap id harus dipasang tepat di satu `req-slot`.
 
 **pertanyaan.json**: `id`, `judul`, `status` (`terjawab`, `sebagian`, `terbuka`), `prio` (`tinggi`, `sedang`, `rendah`), `tanya` (HTML), `dl` (pasangan label dan isi, misalnya Jawaban, Asumsi sementara), `bagian`.
-
-**alur.json**: daftar alur, masing-masing `judul`, `aksen`, `latar`, `ringkas`, dan `langkah` (`judul`, `aktor`, `ikon`, `apa`, `aturan` berisi id kebutuhan, `dokumen`, `catatan`).
 
 Aturan isi: hanya angka dari dokumen sumber. Tabel yang dibaca lewat OCR berstatus draft dan tidak boleh diimpor sebagai parameter sebelum diverifikasi ke dokumen asli.
 
@@ -84,17 +82,9 @@ Grup menu **Preview** berisi tiga halaman: `preview-remunerasi`, `preview-sppd`,
 - **Backend** (`js/preview/be/player.js`): diagram urutan pesan antar komponen, pseudo-kode yang disorot, dan data pada tiap langkah, dari `sumber/data/backend.json`.
 - **`preview.json`**: `par`, `ter`, `fare`, `tarif`, `peg` (karyawan contoh), dan satu blok per modul (`rem`, `sppd`, `pel`) berisi `jenis`, `wizard`, `kolom`, `cek`, `unggah`, `mppa`, `seed`, `tur` (langkah tur: `a` klik, isi, lihat, atau tunggu; `t` hook `data-t`), dan `rek` (rekomendasi desain beserta id kebutuhan).
 - **`backend.json`**: per modul daftar `skenario`, masing-masing `pelaku`, `kode` (baris pseudo-kode), dan `langkah` (`dari`, `ke`, `pesan`, `baris`, lalu `kv` atau `tabel`, `tulis`, `cat`).
-- Hasil audit skenario lama: alur Remunerasi, SPPD dalam negeri, dan Pelatihan di `alur.json` dan `layar.json` dihapus karena tercakup Preview. Yang tersisa hanya SPPD luar negeri (7 adegan), diperagakan di bagian lipat halaman Preview SPPD sampai alur itu masuk ke prototipe. Mockup `js/mock/` tinggal enam yang disisipkan di halaman BRD lewat `.mock-slot`; rapel, slip, presensi kegiatan, dan SPPD induk dan anak dihapus karena sudah ada di Preview.
-
-## Adegan alur proses
-
-Halaman Alur memainkan layar aplikasi untuk setiap langkah (29 adegan). Rujukan desain: prinsip animasi UI dari huashu-design (alchaincyf, MIT): UI dibangun ulang dari HTML bukan gambar, urutan muncul mengikuti chrome, kerangka, isi, lalu angka, mengetik dengan kecepatan tangan manusia (kursor tetap menyala saat mengetik, berkedip setelah selesai), kursor sebagai pemeran dengan lintasan melengkung dan riak saat klik, kursor selalu di dalam layar (batas aman 8%), dan satu adegan hanya memperlihatkan satu langkah. Arah visual tetap tema clay situs ini, jadi tahap "tiga arah desain" dari skill itu tidak dipakai.
-
-- `sumber/data/layar.json`: kunci `"<alur>-<langkah>"`. Tiap adegan: `dev` (`web` atau `phone`), `url`, `ui` (daftar elemen), `aksi` (naskah waktu).
-- Elemen (`js/ui/layar.js`): `h`, `f` (kolom ketik), `pil`, `row`, `list`, `kartu`, `tab`, `num`, `chip`, `btn`, `steps`, `bar`, `peta`, `cek`, `note`, `stamp`, `qr`. `h:1` membuat elemen tersembunyi sampai ditampilkan. Sub-id: `list`, `pil`, `steps`, `tab`, dan `kartu` memakai `id.indeks`.
-- Aksi (`js/ui/adegan.js`): `tunggu`, `tampil`, `sembunyi`, `gerak`, `klik`, `pilih`, `ketik`, `isi`, `angka`, `status`, `centang`, `tolak`, `bar`, `kelas`, `tag` (label aturan), `toast`.
-- `scripts/validate_data.py` memastikan setiap langkah punya adegan dan setiap aksi menunjuk elemen yang ada. Nama dan nominal pada adegan adalah contoh rekaan; tarif mengikuti Lampiran III Grade 10-13.
-- Bila `prefers-reduced-motion` aktif, adegan langsung menampilkan hasil akhir.
+- Skenario beranimasi lama (alur.json, layar.json, dan mesin adegan) dihapus: semua alurnya, termasuk SPPD luar negeri, kini ada di prototipe Preview. Mockup `js/mock/` tinggal enam yang disisipkan di halaman BRD lewat `.mock-slot`.
+- Luar negeri (`jenis` `ln` di SPPD): tarif US$ per negara dan level di `tarifLn` (angka contoh), kurs bertanggal sebagai isian, komponen pakaian jas dan musim dingin menurut riwayat klaim pegawai, dan rantai persetujuan menurut jenis kegiatan.
+- Pelatihan pensiun: pendamping dari `keluarga` dengan aturan pasangan sesama karyawan dan urutan keluarga inti (`pdpAlasan` di `fe/modal.js`). Sertifikasi: biaya ujian hanya bila lulus, bukti wajib.
 
 ## Komentar pembaca
 

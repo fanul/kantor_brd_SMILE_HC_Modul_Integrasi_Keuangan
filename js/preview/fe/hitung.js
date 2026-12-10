@@ -3,7 +3,15 @@ import { ev, num } from "../ekspresi.js";
 import { makeFn } from "./fn.js";
 
 export const jenisOf = (cfg, doc) => cfg.jenis.find((j) => j.k === doc.meta.jenis) || cfg.jenis[0];
-export const pegOf = (data, npk) => data.peg.find((p) => p.npk === npk);
+/** Karyawan, atau anggota keluarga (pendamping) yang diperlakukan seperti peserta dengan data seperlunya. */
+export function pegOf(data, npk) {
+  const p = data.peg.find((x) => x.npk === npk);
+  if (p) return p;
+  const k = (data.keluarga || []).find((x) => x.id === npk);
+  if (!k) return undefined;
+  const u = data.peg.find((x) => x.npk === k.utama);
+  return { npk: k.id, nama: k.nama, gol: "-", grade: 0, unit: `Pendamping ${u?.nama || ""} (${k.hub})`, kota: k.kota, kel: "g15", status: "keluarga", gp: 0, tg: 0, tks: 0, ts: 0, lain: 0, rj: 0, lg: 0, apres: 0, pphBy: "karyawan", lengkap: true, manual: 0, rapelBln: 0, rapelSel: 0, pensiun: 0 };
+}
 const sum = (o) => Object.values(o).reduce((s, x) => s + num(x), 0);
 
 export function mkCtx(cfg, data, doc) {

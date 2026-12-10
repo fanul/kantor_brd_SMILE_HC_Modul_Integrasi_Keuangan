@@ -30,7 +30,7 @@ export function wizEnter(S, cfg, data) {
   if (!st.f) return;
   const c = ctxOf(S, cfg, data);
   for (const f of st.f) if (m[f.k] === undefined && f.def !== undefined) m[f.k] = ev(f.def, c);
-  if (m.legs === undefined && st.f.some((f) => f.t === "rute")) m.legs = [{ moda: "udara", asal: "Jakarta", tujuan: m.tujuan || "Medan" }];
+  if (m.legs === undefined && st.f.some((f) => f.t === "rute")) m.legs = [{ moda: "udara", asal: "Jakarta", tujuan: m.jenis === "ln" ? m.negara : m.tujuan || "Medan" }];
   if (st.kind === "peserta" && !m.sel) m.sel = [];
 }
 

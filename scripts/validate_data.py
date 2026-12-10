@@ -1,4 +1,4 @@
-"""Validasi data BRD: halaman, kebutuhan, pertanyaan, alur, dan tautan antar halaman.
+"""Validasi data BRD: halaman, kebutuhan, pertanyaan, dan tautan antar halaman.
 
 Memeriksa folder sumber/ (teks asli, tidak ikut repo). Buka dulu dengan node scripts/kunci.mjs buka bila belum ada.
 Pemakaian: python3 scripts/validate_data.py
@@ -22,45 +22,8 @@ def err(msg):
     errors.append(msg)
 
 
-VERBA = {"tunggu", "tampil", "sembunyi", "gerak", "klik", "pilih", "ketik", "isi", "angka", "status", "centang", "tolak", "bar", "kelas", "tag", "toast"}
-SUB = {"list": "i", "pil": "o", "steps": "i", "tab": "rows", "kartu": "rows"}
-
-
-def ids_of(els):
-    out = set()
-    for e in els:
-        if e["k"] == "row":
-            out |= ids_of(e["c"])
-        if e.get("id"):
-            out.add(e["id"])
-            for n in range(len(e.get(SUB.get(e["k"], "-"), []))):
-                out.add(f"{e['id']}.{n}")
-    return out
-
-
-def check_layar(alur):
-    """Setiap langkah alur punya adegan, dan setiap aksi menunjuk elemen yang ada."""
-    layar = load("layar.json")
-    for i, f in enumerate(alur):
-        for j, _ in enumerate(f["langkah"]):
-            s = layar.get(f"{i}-{j}")
-            if not s:
-                err(f"adegan {i}-{j} hilang")
-                continue
-            ids = ids_of(s["ui"])
-            for a in s["aksi"]:
-                if a[0] not in VERBA:
-                    err(f"adegan {i}-{j}: aksi {a[0]} tidak dikenal")
-                elif a[0] not in ("tunggu", "toast"):
-                    for t in a[1].split(","):
-                        if t not in ids:
-                            err(f"adegan {i}-{j}: {a[0]} menunjuk {t} yang tidak ada")
-    for k in set(layar) - {f"{i}-{j}" for i, f in enumerate(alur) for j, _ in enumerate(f["langkah"])}:
-        err(f"adegan {k} tidak punya langkah")
-
-
 def main():
-    halaman, req, pert, alur = (load(n) for n in ("halaman.json", "kebutuhan.json", "pertanyaan.json", "alur.json"))
+    halaman, req, pert = (load(n) for n in ("halaman.json", "kebutuhan.json", "pertanyaan.json"))
     slugs = {p["slug"] for p in halaman}
     if len(slugs) != len(halaman):
         err("slug halaman ganda")
@@ -97,11 +60,6 @@ def main():
         for q in r["q"]:
             if q not in qids:
                 err(f"{r['id']}: merujuk {q} yang tidak ada")
-    for f in alur:
-        for s in f["langkah"]:
-            for i in s["aturan"]:
-                if i not in ids:
-                    err(f"alur '{f['judul']}': {i} tidak ada")
     anchors = {s: set(re.findall(r'id="([^"]+)"', t)) | set(ids) | qids for s, t in text.items()}
     for s, t in text.items():
         for slug, a in re.findall(r'href="#/([a-z-]+)(?:/([^"]*))?"', t):
@@ -112,7 +70,6 @@ def main():
         for d in re.findall(r'href="(data/[^"]+)"', t):
             if not os.path.exists(os.path.join(ROOT, d)):
                 err(f"{s}: berkas {d} tidak ada")
-    check_layar(alur)
     for e in errors:
         print("x", e)
     print(f"{len(halaman)} halaman, {len(req)} kebutuhan, {len(pert)} pertanyaan, {len(errors)} galat")

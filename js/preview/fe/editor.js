@@ -34,6 +34,7 @@ export function editorHtml(S, cfg, data, h) {
   const lna = doc.meta.lnaOk === false ? '<span class="mc warn">Menunggu persetujuan kajian LNA di ponsel Deputi Learning</span>' : "";
   const tools = lna + (lock ?`<span class="mc ok">Terkunci: tidak bisa diubah. Koreksi lewat peristiwa baru.</span>${ta}` :
     `<button type="button" class="nb" data-act="pegawai" data-t="pegawai">+ Tambah karyawan</button><button type="button" class="nb" data-act="unggah" data-t="unggah">Unggah Excel</button>` +
+    `${j.k === "pensiun" ? '<button type="button" class="nb" data-act="pdp" data-t="pdp">+ Tambah pendamping</button>' : ""}` +
     `<button type="button" class="nb" data-act="hitung" data-t="hitung">Hitung ulang</button>`);
   const sum = j.potong?.length || j.pajak && j.pajak !== "0"
     ? `<div><small>Total gaji</small><b>${rp(h.bruto)}</b></div><div><small>Potongan iuran</small><b>${rp(h.po)}</b></div><div><small>Est. PPh 21</small><b>${rp(h.pj)}</b></div><div><small>Setelah iuran dan pajak</small><b>${rp(h.neto)}</b></div>`

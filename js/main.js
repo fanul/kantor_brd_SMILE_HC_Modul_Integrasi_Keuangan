@@ -11,9 +11,9 @@ import { initKomentar } from "./ui/komentar.js";
 async function init() {
   await loadMeta();
   if (!(await tryCached())) await promptUnlock();
-  const [halaman, kebutuhan, pertanyaan, alur] = await Promise.all(
-    ["halaman", "kebutuhan", "pertanyaan", "alur"].map((n) => jget(`data/${n}.json`)));
-  Object.assign(state, { halaman, kebutuhan, pertanyaan, alur });
+  const [halaman, kebutuhan, pertanyaan] = await Promise.all(
+    ["halaman", "kebutuhan", "pertanyaan"].map((n) => jget(`data/${n}.json`)));
+  Object.assign(state, { halaman, kebutuhan, pertanyaan });
   renderSidebar();
   initSidebar();
   initSearch();

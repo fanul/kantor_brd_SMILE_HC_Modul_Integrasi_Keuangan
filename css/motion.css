@@ -68,97 +68,6 @@
   animation: pop .45s cubic-bezier(.16,1,.3,1) both;
 }
 
-.step.on .ico {
-  animation: pulse 1.6s ease-out infinite;
-}
-
-@keyframes rip {
-  from {
-    transform: scale(.4);
-    opacity: 1;
-  }
-  to {
-    transform: scale(3.4);
-    opacity: 0;
-  }
-}
-
-@keyframes blink {
-  50% {
-    opacity: 0;
-  }
-}
-
-@keyframes slam {
-  from {
-    transform: scale(2.2);
-    opacity: 0;
-  }
-  70% {
-    transform: scale(.94);
-    opacity: 1;
-  }
-  to {
-    transform: none;
-  }
-}
-
-@keyframes flash {
-  from {
-    background: #ece6ff;
-  }
-}
-
-.ly-screen .ly-h.in,
-.ly-screen .ly-list.in,
-.ly-screen .ly-list li.in,
-.ly-screen .ly-card.in,
-.ly-screen .ly-tab .kv.in,
-.ly-screen .ly-cek.in,
-.ly-screen .ly-chip.in,
-.ly-screen .ly-btn.in,
-.ly-screen .ly-num.in,
-.ly-screen .ly-map.in,
-.ly-screen .ly-qr.in,
-.ly-screen .ly-steps.in,
-.ly-screen .ly-bar.in,
-.ly-screen .ly-note.in,
-.ly-screen .ly-f.in,
-.ly-screen .ly-pil.in,
-.ly-screen .ly-tab.in {
-  animation: pop .42s cubic-bezier(.16,1,.3,1) both;
-}
-
-.ly-screen .ly-stamp.in {
-  animation: slam .38s cubic-bezier(.2,1.2,.3,1) both;
-}
-
-.ly-screen .flash {
-  animation: flash .6s ease-out;
-}
-
-.ly-f.done .caret,
-.ly-f.typing .caret {
-  animation: blink 1s steps(1) infinite;
-}
-
-.ly-f.typing .caret {
-  animation: none;
-}
-
-.ly-rip {
-  animation: rip .65s ease-out forwards;
-}
-
-.ly-tag,
-.ly-toast {
-  animation: pop .3s cubic-bezier(.16,1,.3,1) both;
-}
-
-.ly-steps li.now i {
-  animation: pulse 1.4s ease-out infinite;
-}
-
 .ctx {
   animation: pop .18s cubic-bezier(.16,1,.3,1) both;
 }
@@ -170,10 +79,6 @@
 @media(prefers-reduced-motion: reduce) {
   .ctx,
   .gbox,
-  .ly-screen *,
-  .ly-rip,
-  .ly-tag,
-  .ly-toast,
   .tile,
   .tile .ico,
   .head .ico,
@@ -181,8 +86,6 @@
   .sec,
   .clay,
   .tiles,
-  .step.on .ico,
-  .flash,
   .mk * {
     animation: none !important;
   }

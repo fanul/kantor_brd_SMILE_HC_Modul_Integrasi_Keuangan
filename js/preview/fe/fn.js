@@ -38,7 +38,14 @@ export function makeFn(cfg, data) {
     tambah: (a, n) => { const d = new Date(`${a}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); },
     legTarif: (m) => (m.legs || []).reduce((s, g) => s + (+g.tarif || 0), 0),
     tanpaSarana: (m) => !(m.legs || []).some((g) => g.tarif),
-    kompAwal: (m) => (cfg.komponenBiaya || (cfg.jenis.find((j) => j.k === m.jenis)?.komponen || [])).map((k) => ({ k: k.k, l: k.l, ang: null })),
+    kompAwal: (m) => {
+      const j = cfg.jenis.find((x) => x.k === m.jenis);
+      return (j?.komponenBiaya || cfg.komponenBiaya || j?.komponen || []).map((k) => ({ k: k.k, l: k.l, ang: null }));
+    },
+    // Luar negeri: level dari grade (non struktural), tarif US$ per negara, dan negara empat musim
+    lv: (g) => (g >= 17 ? "L1" : g >= 14 ? "L2" : g >= 9 ? "L3" : "L4"),
+    lnT: (neg, k, lvl) => { const t = data.tarifLn?.[neg]; return t ? (lvl ? t[k][lvl] : t[k]) : 0; },
+    lnMusim: (neg) => !!data.tarifLn?.[neg]?.musim,
     modaOf: (m) => ({ udara: "pesawat", darat: "bus", laut: "kapal" }[m] || "pesawat"),
     angg: ang, refl: (k) => (cfg.ref || []).find((r) => r[0] === k)?.[1] || "-",
     opl: (lst, v) => (cfg[lst] || []).find((o) => o[0] === v)?.[1] || v,

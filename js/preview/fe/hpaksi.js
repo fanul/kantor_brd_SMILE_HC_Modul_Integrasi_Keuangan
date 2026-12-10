@@ -95,7 +95,7 @@ export function hpActs(get, cfg, data) {
     },
     "hp-absen": () => {
       const S = get(), m = S.doc.meta, hari = makeFn(cfg, data).hari(m.mulai, m.selesai);
-      for (const r of S.doc.peserta) if ((r.ov.peran || "peserta") === "peserta") r.ov.hadir = hari;
+      for (const r of S.doc.peserta) if (["peserta", "pendamping"].includes(r.ov.peran || "peserta")) r.ov.hadir = hari;
       S.toast = "Presensi QR tercatat untuk seluruh peserta.";
     },
   };

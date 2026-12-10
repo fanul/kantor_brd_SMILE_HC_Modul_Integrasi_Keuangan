@@ -6,7 +6,6 @@ import { mountApp } from "./fe/app.js";
 import { mountTour } from "./fe/tour.js";
 import { renderBackend } from "./be/player.js";
 import { mountPanggung } from "./panggung.js";
-import { renderAlur } from "../ui/alur.js";
 
 const KEY = { remunerasi: "rem", sppd: "sppd", pelatihan: "pel" };
 const pageOfReq = (id) => state.kebutuhan.find((r) => r.id === id)?.halaman;
@@ -32,7 +31,7 @@ export async function renderPreview(view, slug) {
     pane("hp", "Ponsel", `<div class="pv-hp" id="pvHp" data-ref="${ref}-ponsel" data-label="Ponsel ${esc(cfg.judul)}"></div>`) +
     `</div><div class="pv-tourbar" id="pvTour" data-ref="${ref}-tur" data-label="Tur otomatis ${esc(cfg.judul)}"></div></section>` +
     `<section class="clay" data-ref="${ref}-rekomendasi" data-label="Rekomendasi desain ${esc(cfg.judul)}"><h2>Rekomendasi desain</h2><p class="sm">Pilihan yang dianggap terbaik untuk semua skenario, dengan dasar kebutuhan di BRD.</p>${rekomendasi(cfg)}</section>` +
-    (k === "sppd" ? `<details class="clay pv-more" data-ref="${ref}-luar-negeri" data-label="SPPD luar negeri ${esc(cfg.judul)}"><summary>Perjalanan dinas luar negeri (skenario beranimasi)</summary><p class="sm">Alur luar negeri (memo, konversi kurs, laporan) belum masuk ke prototipe di atas, jadi diperagakan dengan skenario beranimasi.</p><div id="pvMore"></div></details>` : "") + `</div>`;
+    `</div>`;
   const split = view.querySelector("#pvSplit"), stage = view.querySelector("#pvStage");
   const pg = mountPanggung(stage, reduced);
   const player = renderBackend(view.querySelector("#pvBe"), be[k], cfg);
@@ -73,9 +72,4 @@ export async function renderPreview(view, slug) {
   const esk = (e) => { if (e.key === "Escape" && split.classList.contains("pv-full")) full(false); };
   document.addEventListener("keydown", esk);
   if (typeof MutationObserver !== "undefined") new MutationObserver(() => { if (!split.isConnected) { document.removeEventListener("keydown", esk); document.documentElement.classList.remove("pv-lock"); } }).observe(view, { childList: true });
-
-  let moreDone = false;
-  view.querySelector(".pv-more")?.addEventListener("toggle", (e) => {
-    if (e.target.open && !moreDone) { moreDone = true; renderAlur(view.querySelector("#pvMore"), { modul: 0 }); }
-  });
 }
