@@ -5,8 +5,8 @@ import { mountScene } from "./adegan.js";
 
 const pageOfReq = (id) => state.kebutuhan.find((r) => r.id === id)?.halaman || "sppd";
 let layar = null;
-// Urutan modul: Remunerasi, SPPD (dalam dan luar negeri), Pelatihan. f = indeks alur di alur.json.
-const MOD = [{ l: "Remunerasi", f: [2], ik: "wallet" }, { l: "SPPD", f: [0, 1], s: ["Dalam negeri", "Luar negeri"], ik: "plane" }, { l: "Pelatihan", f: [3], ik: "cap" }];
+// Hanya alur SPPD luar negeri yang masih diperagakan di sini; alur lain sudah tercakup halaman Preview. f = indeks alur di alur.json.
+const MOD = [{ l: "SPPD luar negeri", f: [0], ik: "plane" }];
 
 // opts.modul: indeks MOD bila hanya satu modul yang ditampilkan (dipakai halaman Mockup).
 export async function renderAlur(view, opts = {}) {

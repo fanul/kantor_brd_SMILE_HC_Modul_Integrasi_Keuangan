@@ -45,7 +45,7 @@ function dataHtml(cur) {
 }
 
 export function renderBackend(host, mod, cfg) {
-  let si = 0, idx = 0, timer = 0, auto = false, speed = 1, fast = false, stopAt = Infinity, gerak = 1, done = null;
+  let si = 0, idx = 0, timer = 0, auto = false, speed = 1, fast = false, gerak = 1, done = null, rencana = [], qi = 0;
   const sc = () => mod.skenario[si];
   host.innerHTML = '<div class="be"></div>';
   const root = host.querySelector(".be");
@@ -78,16 +78,18 @@ export function renderBackend(host, mod, cfg) {
     if (!auto) return;
     const cur = sc().langkah[idx];
     const baca = (cur.pesan.length + (cur.cat || "").length) * 22;
-    const wait = fast ? (cur.penting ? (reduced() ? 1500 : 2000 + Math.min(1800, baca)) : (reduced() ? 250 : 420))
+    // mode sinkron: hanya langkah penting yang ditampilkan, tiap langkah 2,4 sampai 4 detik supaya sempat dibaca
+    const wait = fast ? (reduced() ? 1500 : Math.min(4000, Math.max(2400, 1600 + baca)))
       : (reduced() ? 1200 : 2300) + Math.min(1800, baca * 0.65);
     timer = setTimeout(() => {
       if (!root.isConnected) return;
-      if (idx < Math.min(stopAt, sc().langkah.length - 1)) { idx++; paint(); tick(); } else selesai();
+      if (fast) { if (qi < rencana.length - 1) { idx = rencana[++qi]; paint(); tick(); } else selesai(); }
+      else if (idx < sc().langkah.length - 1) { idx++; paint(); tick(); } else selesai();
     }, wait / (fast ? gerak : speed));
   }
 
   function selesai() {
-    auto = false; fast = false; stopAt = Infinity; paint(false);
+    auto = false; fast = false; paint(false);
     root.querySelector(".be-cap").hidden = true;
     done?.(); done = null;
   }
@@ -97,7 +99,10 @@ export function renderBackend(host, mod, cfg) {
     clearTimeout(timer);
     done?.();
     if (s !== si) { si = s; build(); }
-    idx = Math.min(from, sc().langkah.length - 1); stopAt = to; auto = true; fast = true; gerak = sp;
+    const L = sc().langkah, hi = Math.min(to, L.length - 1);
+    rencana = L.map((x, i) => i).filter((i) => i >= from && i <= hi && L[i].penting);
+    if (!rencana.length) rencana = [hi]; // rentang tanpa langkah penting: tampilkan langkah terakhirnya saja
+    qi = 0; idx = rencana[0]; auto = true; fast = true; gerak = sp;
     paint(); tick();
     return new Promise((r) => { done = r; });
   }
@@ -117,7 +122,7 @@ export function renderBackend(host, mod, cfg) {
     if (!b) return;
     if (b.dataset.si !== undefined) { si = +b.dataset.si; idx = 0; auto = false; clearTimeout(timer); build(); }
     else if (b.dataset.sp) { speed = +b.dataset.sp; paint(false); tick(); }
-    else if (b.dataset.b === "play") { fast = false; stopAt = Infinity; auto = !auto; if (auto && idx >= sc().langkah.length - 1) idx = 0; paint(); tick(); }
+    else if (b.dataset.b === "play") { fast = false; auto = !auto; if (auto && idx >= sc().langkah.length - 1) idx = 0; paint(); tick(); }
     else if (b.dataset.b === "prev") { auto = false; clearTimeout(timer); idx = Math.max(0, idx - 1); paint(); }
     else if (b.dataset.b === "next") { auto = false; clearTimeout(timer); idx = Math.min(sc().langkah.length - 1, idx + 1); paint(); }
   });

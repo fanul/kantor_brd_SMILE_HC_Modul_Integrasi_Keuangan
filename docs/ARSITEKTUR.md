@@ -83,7 +83,7 @@ Grup menu **Preview** berisi tiga halaman: `preview-remunerasi`, `preview-sppd`,
 - **Backend** (`js/preview/be/player.js`): diagram urutan pesan antar komponen, pseudo-kode yang disorot, dan data pada tiap langkah, dari `sumber/data/backend.json`.
 - **`preview.json`**: `par`, `ter`, `fare`, `tarif`, `peg` (karyawan contoh), dan satu blok per modul (`rem`, `sppd`, `pel`) berisi `jenis`, `wizard`, `kolom`, `cek`, `unggah`, `mppa`, `seed`, `tur` (langkah tur: `a` klik, isi, lihat, atau tunggu; `t` hook `data-t`), dan `rek` (rekomendasi desain beserta id kebutuhan).
 - **`backend.json`**: per modul daftar `skenario`, masing-masing `pelaku`, `kode` (baris pseudo-kode), dan `langkah` (`dari`, `ke`, `pesan`, `baris`, lalu `kv` atau `tabel`, `tulis`, `cat`).
-- Skenario beranimasi lama (`layar.json`) dan sepuluh layar interaktif tetap ada di bagian "Skenario lain dan layar pendukung" tiap halaman.
+- Hasil audit skenario lama: alur Remunerasi, SPPD dalam negeri, dan Pelatihan di `alur.json` dan `layar.json` dihapus karena tercakup Preview. Yang tersisa hanya SPPD luar negeri (7 adegan), diperagakan di bagian lipat halaman Preview SPPD sampai alur itu masuk ke prototipe. Mockup `js/mock/` tinggal enam yang disisipkan di halaman BRD lewat `.mock-slot`; rapel, slip, presensi kegiatan, dan SPPD induk dan anak dihapus karena sudah ada di Preview.
 
 ## Adegan alur proses
 
