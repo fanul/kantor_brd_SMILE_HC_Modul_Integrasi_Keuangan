@@ -1,6 +1,6 @@
 // Pencatat akses (Google Analytics 4). Baru berjalan setelah sandi benar dan pembaca setuju.
 // Yang dikirim hanya nama bagian menu, judul halaman, dan menit aktif. Sandi, isi BRD, dan data pribadi tidak pernah dikirim.
-const GA_ID = ""; // isi dengan ID pengukuran dari GA4, bentuknya G-XXXXXXXXXX. Kosong berarti seluruh modul ini tidak aktif.
+const GA_ID = "G-DS733EYFP7"; // isi dengan ID pengukuran dari GA4, bentuknya G-XXXXXXXXXX. Kosong berarti seluruh modul ini tidak aktif.
 const KEY = "brd.analitik.v1"; // "ya" atau "tidak"
 const MENIT = 60000;
 
