@@ -7,10 +7,12 @@ import { route } from "./router.js";
 import { loadMeta, tryCached, getBytes, forget } from "./secure.js";
 import { promptUnlock } from "./ui/gate.js";
 import { initKomentar } from "./ui/komentar.js";
+import { mulaiAnalitik } from "./analitik.js";
 
 async function init() {
   await loadMeta();
   if (!(await tryCached())) await promptUnlock();
+  mulaiAnalitik();
   const [halaman, kebutuhan, pertanyaan] = await Promise.all(
     ["halaman", "kebutuhan", "pertanyaan"].map((n) => jget(`data/${n}.json`)));
   Object.assign(state, { halaman, kebutuhan, pertanyaan });

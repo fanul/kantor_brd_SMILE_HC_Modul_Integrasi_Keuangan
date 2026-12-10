@@ -131,3 +131,26 @@
     animation: none;
   }
 }
+
+/* Pemberitahuan pencatatan akses */
+
+.ana {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 70;
+  max-width: 520px;
+  padding: 16px 18px;
+  display: grid;
+  gap: 10px;
+}
+
+.ana p {
+  margin: 0;
+}
+
+.ana-a {
+  display: flex;
+  gap: 8px;
+}
