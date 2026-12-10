@@ -45,7 +45,7 @@ function dataHtml(cur) {
 }
 
 export function renderBackend(host, mod, cfg) {
-  let si = 0, idx = 0, timer = 0, auto = false, speed = 1;
+  let si = 0, idx = 0, timer = 0, auto = false, speed = 1, fast = false, stopAt = Infinity;
   const sc = () => mod.skenario[si];
   host.innerHTML = '<div class="be"></div>';
   const root = host.querySelector(".be");
@@ -72,10 +72,19 @@ export function renderBackend(host, mod, cfg) {
     clearTimeout(timer);
     if (!auto) return;
     const cur = sc().langkah[idx];
+    const wait = fast ? (reduced() ? 600 : 1000) : (reduced() ? 1200 : 2300) + Math.min(1800, (cur.pesan.length + (cur.cat || "").length) * 14);
     timer = setTimeout(() => {
       if (!root.isConnected) return;
-      if (idx < sc().langkah.length - 1) { idx++; paint(); tick(); } else { auto = false; paint(false); }
-    }, ((reduced() ? 1200 : 2300) + Math.min(1800, (cur.pesan.length + (cur.cat || "").length) * 14)) / speed);
+      if (idx < Math.min(stopAt, sc().langkah.length - 1)) { idx++; paint(); tick(); } else { auto = false; fast = false; stopAt = Infinity; paint(false); }
+    }, wait / speed);
+  }
+
+  /** Dipanggil frontend: tampilkan skenario si dan putar langkah from sampai to, menyusul aksi pengguna. */
+  function play(s, from, to) {
+    clearTimeout(timer);
+    if (s !== si) { si = s; build(); }
+    idx = Math.min(from, sc().langkah.length - 1); stopAt = to; auto = true; fast = true;
+    paint(); tick();
   }
 
   function build() {
@@ -93,7 +102,7 @@ export function renderBackend(host, mod, cfg) {
     if (!b) return;
     if (b.dataset.si !== undefined) { si = +b.dataset.si; idx = 0; auto = false; clearTimeout(timer); build(); }
     else if (b.dataset.sp) { speed = +b.dataset.sp; paint(false); tick(); }
-    else if (b.dataset.b === "play") { auto = !auto; if (auto && idx >= sc().langkah.length - 1) idx = 0; paint(); tick(); }
+    else if (b.dataset.b === "play") { fast = false; stopAt = Infinity; auto = !auto; if (auto && idx >= sc().langkah.length - 1) idx = 0; paint(); tick(); }
     else if (b.dataset.b === "prev") { auto = false; clearTimeout(timer); idx = Math.max(0, idx - 1); paint(); }
     else if (b.dataset.b === "next") { auto = false; clearTimeout(timer); idx = Math.min(sc().langkah.length - 1, idx + 1); paint(); }
   });
@@ -102,4 +111,5 @@ export function renderBackend(host, mod, cfg) {
     if (m && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); m.dispatchEvent(new MouseEvent("click", { bubbles: true })); }
   });
   build();
+  return { play };
 }

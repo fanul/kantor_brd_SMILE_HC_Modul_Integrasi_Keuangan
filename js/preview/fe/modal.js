@@ -73,7 +73,7 @@ export function uploadHtml(S, cfg, data) {
   return wrapM("upload", "Unggah Excel", "Baris galat tidak diimpor dan bisa diperbaiki lalu diunggah ulang.", body, foot);
 }
 
-function rantai(S, cfg, h) {
+export function rantai(S, cfg, h) {
   const bd = h.rows.some((r) => r.flags.some((f) => /Backdate/.test(f.l)));
   const c = { ...mkCtx(cfg, S.data, S.doc), backdate: bd };
   return cfg.mppa.rantai.filter(([, e]) => ev(e, c)).map((x) => x[0]);

@@ -8,12 +8,14 @@ import { detailHtml, pickerHtml, uploadHtml, mppaHtml, calcHtml, saranaHtml, taH
 import { mountPicks } from "./fields.js";
 import { kompFields } from "./komp.js";
 import { hitungDoc, jenisOf, awalPeserta, mkCtx } from "./hitung.js";
+import { hpHtml } from "./hp.js";
+import { hpBaru, hpMulai, hpActs } from "./hpaksi.js";
 
-export function mountApp(host, cfg, data) {
+export function mountApp(host, cfg, data, opts = {}) {
   const HARI = data.par.hariIni;
-  let S;
+  let S, senyap = false; // senyap: saat tur melompat, peristiwa tidak diteruskan ke backend
   const fresh = () => {
-    S = { cfg, data, screen: "daftar", rows: structuredClone(cfg.seed), filter: {}, wiz: null, doc: null, pop: null, seq: 0, toast: "" };
+    S = { cfg, data, screen: "daftar", rows: structuredClone(cfg.seed), filter: {}, wiz: null, doc: null, pop: null, seq: 0, toast: "", ev: "", hp: hpBaru() };
     for (const r of S.rows) r.peserta = r.peserta.map((n) => awalPeserta(cfg, data, r, n));
   };
   fresh();
@@ -53,6 +55,7 @@ export function mountApp(host, cfg, data) {
     }
     $(".pv-toast").textContent = S.toast;
     $(".pv-toast").classList.toggle("on", !!S.toast);
+    if (opts.hp) opts.hp.innerHTML = hpHtml(S, cfg, data);
   }
 
   function setOv(k, v) { rowOf().ov[k] = v; touch(); }
@@ -68,6 +71,7 @@ export function mountApp(host, cfg, data) {
     const h = hitungDoc(cfg, data, doc);
     doc.n = h.aktif; doc.total = h.bruto;
     S.rows.unshift(doc); S.doc = doc; S.screen = "editor"; S.wiz = null;
+    S.ev = j.cara === "otomatis" ? "buat-otomatis" : m.induk ? "buat-induk" : "buat";
   }
 
   function importRows() {
@@ -83,6 +87,7 @@ export function mountApp(host, cfg, data) {
     const h = hitungDoc(cfg, data, S.doc);
     S.doc.n = h.aktif; S.doc.total = h.bruto;
     if (cfg.id === "sppd") { S.doc.kode = cfg.mppa.nomor; S.doc.status = "atasan"; } else S.doc.status = "mppa";
+    hpMulai(S, cfg, data);
     S.pop.stage = 1; touch();
   }
 
@@ -134,21 +139,25 @@ export function mountApp(host, cfg, data) {
     aksi: () => { S.pop = { type: "mppa", stage: 0 }; },
     "mppa-ok": () => finalize(),
     tutup: () => { S.pop = null; },
+    ...hpActs(() => S, cfg, data),
   };
 
   function act(n, a, b) {
-    S.toast = "";
+    S.toast = ""; S.ev = n;
     if (!A[n]) return;
     A[n](a, b);
     draw();
+    if (!senyap) opts.onEvent?.(S.ev, S);
   }
 
-  host.addEventListener("click", (e) => {
+  const onClick = (e) => {
     const t = e.target.closest("[data-act]");
     if (!t || t.disabled) return;
     if (t.dataset.act === "tutup-bg") { if (e.target === t) act("tutup"); return; }
     act(t.dataset.act, t.dataset.a1, t.dataset.a2);
-  });
+  };
+  host.addEventListener("click", onClick);
+  opts.hp?.addEventListener("click", onClick);
   host.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches("tr[data-act]")) e.target.click(); });
 
   function refocus(sel, pos) { const el = host.querySelector(sel); if (el) { el.focus(); el.setSelectionRange?.(pos, pos); } }
@@ -173,5 +182,5 @@ export function mountApp(host, cfg, data) {
   host.addEventListener("change", (e) => { if (e.target.type === "date") draw(); });
 
   draw();
-  return { act, el: host, state: () => S, reset: () => { fresh(); draw(); } };
+  return { act, el: host, roots: [host, opts.hp].filter(Boolean), senyap: (v) => { senyap = v; }, state: () => S, reset: () => { fresh(); draw(); } };
 }

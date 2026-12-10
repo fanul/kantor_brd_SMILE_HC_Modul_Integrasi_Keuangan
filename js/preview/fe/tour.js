@@ -5,10 +5,10 @@ import { esc } from "./fn.js";
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const inputEv = (el) => new (el.ownerDocument.defaultView.Event)("input", { bubbles: true });
-const find = (host, t) => host.querySelector(`[data-t="${String(t).replace(/"/g, '\\"')}"]`);
+const find = (roots, t) => { for (const r of roots) { const e = r.querySelector(`[data-t="${String(t).replace(/"/g, '\\"')}"]`); if (e) return e; } return null; };
 
-function reveal(el, host) {
-  for (let p = el.parentElement; p && p !== host; p = p.parentElement) {
+function reveal(el, stop) {
+  for (let p = el.parentElement; p && p !== stop; p = p.parentElement) {
     if (p.scrollHeight > p.clientHeight + 2 || p.scrollWidth > p.clientWidth + 2) {
       const a = p.getBoundingClientRect(), b = el.getBoundingClientRect();
       if (b.bottom > a.bottom - 8 || b.top < a.top + 8) p.scrollTop += b.top - a.top - a.height / 2 + b.height / 2;
@@ -17,8 +17,9 @@ function reveal(el, host) {
   }
 }
 
-export function mountTour(app, tours, panel) {
-  const host = app.el, area = host.querySelector(".pva");
+/** stage: elemen pembungkus web dan ponsel tempat kursor bergerak (bawaan: area web). */
+export function mountTour(app, tours, panel, stage) {
+  const host = app.el, area = stage || host.querySelector(".pva");
   const cur = document.createElement("div");
   cur.className = "pv-cursor"; cur.hidden = true; cur.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 3l14 8-6 2 4 7-3 1.5-4-7-5 4z" fill="#2b2350" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg><i></i>';
   area.append(cur);
@@ -27,7 +28,7 @@ export function mountTour(app, tours, panel) {
   const ms = (n) => (reduced() ? Math.min(n, 120) : n / speed);
 
   async function moveTo(el) {
-    reveal(el, host);
+    reveal(el, area);
     const a = area.getBoundingClientRect(), b = el.getBoundingClientRect();
     cur.hidden = false;
     cur.style.transitionDuration = reduced() ? "0s" : `${0.7 / speed}s`;
@@ -36,7 +37,7 @@ export function mountTour(app, tours, panel) {
   }
 
   async function exec(s, instant, my) {
-    const el = s.t ? find(host, s.t) : null;
+    const el = s.t ? find(app.roots || [host], s.t) : null;
     if (s.a === "tunggu") { if (!instant) await wait(ms(s.ms || 800)); return; }
     if (!el) { if (s.t) console.warn("Tur: elemen tidak ditemukan", s.t); return; }
     if (!instant) { await moveTo(el); if (my !== token) return; }
@@ -89,7 +90,9 @@ export function mountTour(app, tours, panel) {
   function stop() { token++; playing = false; cur.hidden = true; paint(); }
   function seek(i) {
     token++; playing = false; app.reset(); cur.hidden = true;
+    app.senyap?.(true);
     for (let j = 0; j < i; j++) exec(steps()[j], true, token);
+    app.senyap?.(false);
     doneIdx = i - 1; idx = i; paint();
   }
   const start = (i) => { seek(i); run(i); };
