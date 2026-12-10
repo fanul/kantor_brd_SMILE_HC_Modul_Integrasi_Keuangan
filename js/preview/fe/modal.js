@@ -42,7 +42,7 @@ export function saranaHtml(S, cfg, data) {
 export function taHtml(S, cfg, data, h) {
   const legs = S.doc.meta.legs || [];
   if (S.pop.stage === 1) {
-    return wrapM("ta", "Permintaan terkirim", S.doc.nama, `<div class="pv-memo" data-t="ta-hasil"><p>Permintaan dikirim ke Travel Agent. Konfirmasi ketersediaan dan alternatif kembali ke Traveler untuk disetujui, lalu e-ticket dan Voucher Hotel diunggah ke SPPD.</p></div>`,
+    return wrapM("ta", "Permintaan terkirim", S.doc.nama, `<div class="pv-memo" data-t="ta-hasil"><p>Permintaan dikirim ke Travel Agent. Konfirmasi ketersediaan dan alternatif kembali ke Traveler untuk disetujui, lalu e-ticket dan Voucher Hotel di-upload ke SPPD.</p></div>`,
       '<button type="button" class="mk-btn" data-act="tutup" data-t="ta-tutup">Selesai</button>');
   }
   const body = `<table class="pv-t"><thead><tr><th>Rute</th><th>Sarana</th><th>Berangkat</th><th>Tarif</th></tr></thead><tbody>` +
@@ -95,11 +95,11 @@ export function pickerHtml(S, cfg, data) {
 export function uploadHtml(S, cfg, data) {
   const u = cfg.unggah, have = new Set(S.doc.peserta.map((r) => r.npk)), ok = u.baris.filter((b) => b.ok);
   const body = S.pop.stage === 0
-    ? `<div class="pv-drop" data-t="up-zona"><b>Tarik berkas Excel ke sini</b><span>kolom: ${esc(u.kolom)}</span><button type="button" class="nb" data-act="up-berkas" data-t="up-berkas">Pilih berkas contoh</button></div><p class="pv-note">Template bisa diunduh dari tombol di kanan atas. Setiap baris diperiksa terhadap Database Pegawai sebelum masuk.</p>`
-    : `<p class="pv-file"><span class="mc info">${esc(u.berkas)}</span> ${ok.length} baris valid, ${u.baris.length - ok.length} galat</p><table class="pv-t" data-t="up-hasil"><thead><tr><th>NPK</th><th>Nama</th><th>Hasil</th></tr></thead><tbody>` +
+    ? `<div class="pv-drop" data-t="up-zona"><b>Tarik file Excel ke sini</b><span>kolom: ${esc(u.kolom)}</span><button type="button" class="nb" data-act="up-berkas" data-t="up-berkas">Pilih file contoh</button></div><p class="pv-note">Template bisa di-download dari tombol di kanan atas. Setiap baris diperiksa terhadap Database Pegawai sebelum masuk.</p>`
+    : `<p class="pv-file"><span class="mc info">${esc(u.berkas)}</span> ${ok.length} baris valid, ${u.baris.length - ok.length} error</p><table class="pv-t" data-t="up-hasil"><thead><tr><th>NPK</th><th>Nama</th><th>Hasil</th></tr></thead><tbody>` +
       u.baris.map((b) => `<tr><td>${b.npk}</td><td>${esc(pegOf(data, b.npk)?.nama || "-")}</td><td>${b.ok ? `<span class="mc ok">${have.has(b.npk) ? "Diperbarui" : "Baru"}</span>` : `<span class="mc bad">${esc(b.pesan)}</span>`}</td></tr>`).join("") + "</tbody></table>";
   const foot = `<button type="button" class="nb" data-act="tutup">Batal</button>` + (S.pop.stage ? `<button type="button" class="mk-btn" data-act="up-ok" data-t="up-ok">Impor ${ok.length} baris valid</button>` : "");
-  return wrapM("upload", "Unggah Excel", "Baris galat tidak diimpor dan bisa diperbaiki lalu diunggah ulang.", body, foot);
+  return wrapM("upload", "Upload Excel", "Baris error tidak diimpor dan bisa diperbaiki lalu di-upload ulang.", body, foot);
 }
 
 export function rantai(S, cfg, h) {

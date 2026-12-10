@@ -87,7 +87,7 @@ export function mountApp(host, cfg, data, opts = {}) {
       if (ada) Object.assign(ada.ov, b.ov);
       else { const r = awalPeserta(cfg, data, S.doc, b.npk); Object.assign(r.ov, b.ov); S.doc.peserta.push(r); }
     }
-    S.toast = "Unggahan diimpor. Baris galat tidak ikut."; touch();
+    S.toast = "Upload diimpor. Baris error tidak ikut."; touch();
   }
 
   function finalize() {

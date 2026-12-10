@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Ekspor BRD (situs statis) menjadi dokumen Word.
 
-Pakai:  python3 scripts/ekspor_docx.py [--keluar ekspor/BRD-Modul-Keuangan-SMILE-HC.docx]
+Pakai:  BRD_SANDI=... python3 scripts/ekspor_docx.py [--keluar ekspor/BRD-Modul-Keuangan-SMILE-HC.docx]
+BRD_SANDI (password situs) dicetak di halaman akses dokumen. Tanpa env itu, halaman akses menyuruh menghubungi pemilik dokumen.
 
 Sumbernya `sumber/` (teks asli, tidak ikut git). Bila belum ada:
   BRD_SANDI=... node scripts/kunci.mjs buka
@@ -10,6 +11,7 @@ Tanpa pustaka luar: .docx ditulis langsung (zipfile). Diagram digambar dengan PI
 """
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -34,12 +36,29 @@ def versi(sumber):
     return (m.group(1), m.group(2)) if m else ("draft", "")
 
 
-def sampul(d, ver, tgl):
+ALAMAT = "https://fanul.github.io/kantor_brd_SMILE_HC_Modul_Integrasi_Keuangan/"
+
+
+def akses(d, alamat, sandi):
+    """Halaman akses ke situs BRD. Sandi dibaca dari env BRD_SANDI saat ekspor dan tidak pernah ditulis di kode atau repo."""
+    d.judul_h(1, "Akses ke Sistem BRD")
+    d.paragraf([("BRD ini juga tersedia sebagai situs interaktif yang berisi dokumen yang sama, ditambah Preview Remunerasi, SPPD, dan Pelatihan yang bisa dicoba langsung.", {})])
+    cel = lambda t, b=False: [d.para_xml([(t, {"b": b})])]
+    d.tambah(d.tabel_xml([[cel("Alamat", True), [d.para_xml([(alamat, {"url": alamat})])]],
+                          [cel("Password", True), cel(sandi or "Hubungi pemilik dokumen untuk mendapatkan password.")]], [2, 8], header=False))
+    d.paragraf([("Cara masuk", {"b": True})], jarak=(200, 60))
+    for i, t in enumerate(["Buka alamat di atas lewat browser (Chrome, Edge, atau Safari).", "Masukkan password pada kotak yang muncul.", "Pilih bagian dari menu di sisi kiri. Menu Preview berisi simulasi alur yang bisa diputar atau dicoba sendiri."], 1):
+        d.paragraf([(f"{i}. {t}", {})])
+    d.paragraf([("Dokumen ini memuat password, jadi jangan disebarkan di luar pemilik dokumen dan pihak yang berwenang.", {"i": True, "warna": "B0302F"})], jarak=(200, 0))
+
+
+def sampul(d, ver, tgl, alamat, sandi):
     d.paragraf([("BRD Modul Keuangan SMILE-HC", {})], gaya_p="Title")
     d.paragraf([("Remunerasi, Perjalanan Dinas (SPPD), dan Pelatihan", {"b": True, "warna": "5B45C9"})], rata="center", jarak=(0, 400))
     d.paragraf([(f"Versi {ver}", {})], rata="center")
     d.paragraf([(tgl, {})], rata="center", jarak=(0, 1600))
     d.paragraf([("Bukan dokumen resmi sampai ditandatangani tiga pemilik dokumen.", {"i": True, "warna": "7A7399"})], rata="center")
+    akses(d, alamat, sandi)
     d.paragraf([("Daftar Isi", {})], gaya_p="JudulIsi")
     d.toc()
 
@@ -47,6 +66,7 @@ def sampul(d, ver, tgl):
 def main():
     ap = argparse.ArgumentParser(description="Ekspor BRD menjadi .docx")
     ap.add_argument("--sumber", default=str(AKAR / "sumber"))
+    ap.add_argument("--alamat", default=ALAMAT, help="alamat situs BRD yang dicantumkan di dokumen")
     ap.add_argument("--keluar", default=str(AKAR / "ekspor" / "BRD-Modul-Keuangan-SMILE-HC.docx"))
     a = ap.parse_args()
     sumber = Path(a.sumber)
@@ -55,7 +75,7 @@ def main():
     halaman, keb, pert = muat(sumber)
     ver, tgl = versi(sumber)
     d = Dokumen("BRD Modul Keuangan SMILE-HC", f"BRD Modul Keuangan SMILE-HC · {ver} · bukan dokumen resmi sampai ditandatangani")
-    sampul(d, ver, tgl)
+    sampul(d, ver, tgl, a.alamat, os.environ.get("BRD_SANDI"))
     k = Konversi(d, keb, pert)
     jumlah = 0
     for grup in URUT:

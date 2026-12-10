@@ -34,13 +34,13 @@ export function editorHtml(S, cfg, data, h) {
   const rute = (doc.meta.legs || []).map((g) => `<span class="mc info">${esc(g.moda)}: ${esc(g.asal)} → ${esc(g.tujuan)}${g.sarana ? ` · ${esc(g.sarana)} ${esc(g.jam)} · ${rp(g.tarif)}` : ""}</span>`).join("");
   const lna = doc.meta.lnaOk === false ? '<span class="mc warn">Menunggu persetujuan kajian LNA di ponsel Deputi Learning</span>' : "";
   const tools = lna + (lock ?`<span class="mc ok">Terkunci: tidak bisa diubah. Koreksi lewat peristiwa baru.</span>${ta}` :
-    `<button type="button" class="nb" data-act="pegawai" data-t="pegawai">+ Tambah karyawan</button><button type="button" class="nb" data-act="unggah" data-t="unggah">Unggah Excel</button>` +
+    `<button type="button" class="nb" data-act="pegawai" data-t="pegawai">+ Tambah karyawan</button><button type="button" class="nb" data-act="unggah" data-t="unggah">Upload Excel</button>` +
     `${j.k === "pensiun" ? '<button type="button" class="nb" data-act="pdp" data-t="pdp">+ Tambah pendamping</button>' : ""}` +
     `<button type="button" class="nb" data-act="hitung" data-t="hitung">Hitung ulang</button>`) + lanjutTools(S, cfg);
   const sum = j.potong?.length || j.pajak && j.pajak !== "0"
     ? `<div><small>Total gaji</small><b>${rp(h.bruto)}</b></div><div><small>Potongan iuran</small><b>${rp(h.po)}</b></div><div><small>PPh 21 (ditanggung BPJS TK)</small><b>${rp(h.pj)}</b></div><div><small>Diterima setelah iuran</small><b>${rp(h.neto)}</b></div>`
     : `<div><small>${cfg.id === "sppd" ? "Total estimasi" : "Total"}</small><b>${rp(h.bruto)}</b></div>`;
-  const kosong = !h.rows.length ? `<tr><td colspan="${cols.length}" class="pv-empty">Belum ada karyawan. Pakai Tambah karyawan atau Unggah Excel.</td></tr>` : "";
+  const kosong = !h.rows.length ? `<tr><td colspan="${cols.length}" class="pv-empty">Belum ada karyawan. Pakai Tambah karyawan atau Upload Excel.</td></tr>` : "";
   return `<div class="pv-ed"><div class="pv-crumb"><button type="button" class="nb" data-act="daftar" data-t="daftar">← Daftar</button><b>${esc(doc.nama)}</b>${chipOf(cfg, doc.status)}</div>` +
     `<div class="pv-head" data-t="kepala">${head}</div><p class="pv-note">${esc(cfg.bantu[j.cara] || cfg.bantu.manual || "")}</p>` +
     `${rute ? `<div class="pv-chips2" data-t="rute">${rute}</div>` : ""}<div class="pv-tools">${tools}</div><div class="pv-tw"><table class="pv-t wide" data-t="peserta"><thead><tr>${thead}</tr></thead><tbody>${body || kosong}</tbody></table></div>` +

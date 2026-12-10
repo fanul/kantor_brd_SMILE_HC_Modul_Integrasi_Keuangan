@@ -11,8 +11,9 @@ class Simpul:
     @property
     def kelas(self): return (self.attrs.get("class") or "").split()
 
-    def teks(self):
-        return "".join(a if isinstance(a, str) else ("\n" if a.tag == "br" else a.teks()) for a in self.anak)
+    def teks(self, mentah=False):
+        """Teks gabungan. mentah=True mempertahankan <br/> apa adanya (untuk sumber diagram, yang memakainya di dalam label)."""
+        return "".join(a if isinstance(a, str) else (("<br/>" if mentah else "\n") if a.tag == "br" else a.teks(mentah)) for a in self.anak)
 
     def cari(self, tag, kelas=None):
         for a in self.anak:

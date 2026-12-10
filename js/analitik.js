@@ -35,7 +35,7 @@ function jalan() {
 function tanya() {
   const b = document.createElement("div");
   b.className = "ana clay"; b.setAttribute("role", "dialog"); b.setAttribute("aria-label", "Pencatatan akses");
-  b.innerHTML = '<p><b>Catat lama akses?</b> Situs ini memakai Google Analytics untuk mencatat halaman yang dibuka dan lama akses, tanpa nama atau isi dokumen. Pilihan bisa diubah lewat tautan di bagian bawah halaman.</p>' +
+  b.innerHTML = '<p><b>Catat lama akses?</b> Situs ini memakai Google Analytics untuk mencatat halaman yang dibuka dan lama akses, tanpa nama atau isi dokumen. Pilihan bisa diubah lewat tombol di bagian bawah halaman.</p>' +
     '<div class="ana-a"><button type="button" class="mk-btn" data-p="ya">Boleh</button><button type="button" class="nb" data-p="tidak">Tolak</button></div>';
   b.addEventListener("click", (e) => {
     const p = e.target.closest("[data-p]")?.dataset.p;

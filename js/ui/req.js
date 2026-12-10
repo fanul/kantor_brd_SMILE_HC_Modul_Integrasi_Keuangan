@@ -32,11 +32,11 @@ function detail(id) {
   const body = `<div class="tx">${r.teks}</div><p><b>Prioritas:</b> ${PRIO[r.prio]}</p>` +
     `<p><b>Sumber:</b> ${r.sumber.map((s) => `<span class="src">${esc(s)}</span>`).join("") || "Tidak dicatat"}</p>` +
     `<p><b>Pertanyaan terkait:</b> ${qs}</p>` +
-    `<p><button class="nb" id="cp">Salin tautan</button> <a class="nb" href="${linkTo(r.halaman, r.id)}">Buka di halaman</a></p>`;
+    `<p><button class="nb" id="cp">Salin link</button> <a class="nb" href="${linkTo(r.halaman, r.id)}">Buka di halaman</a></p>`;
   showDialog({ icon: p?.ikon, title: r.id, subtitle: p?.judul, body, accent: p && { a: p.aksen, t: p.latar } });
   $("cp").onclick = () => {
     navigator.clipboard?.writeText(location.href.split("#")[0] + linkTo(r.halaman, r.id));
-    $("cp").textContent = "Tautan tersalin";
+    $("cp").textContent = "Link tersalin";
   };
 }
 

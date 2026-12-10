@@ -1,7 +1,7 @@
 """Mengubah pohon HTML BRD menjadi paragraf, daftar, tabel, kotak catatan, dan gambar di dokumen Word."""
 import re
 
-from . import diagram
+from . import diagram, er
 from .pohon import Simpul
 
 BLOK = {"p", "div", "ul", "ol", "table", "figure", "h2", "h3", "h4", "pre", "section", "li", "dl", "details"}
@@ -34,6 +34,23 @@ def _rapikan(p):
     return [x for x in p if x[0]]
 
 
+def _tanpa_mock(anak):
+    """Buang penampung mockup beserta judul "Coba ..." dan paragraf pengantarnya: mockup hanya ada di situs, bukan di dokumen."""
+    hasil = []
+    for a in anak:
+        if isinstance(a, Simpul) and "mock-slot" in a.kelas:
+            ruas = [x for x in hasil if isinstance(x, Simpul)]
+            if len(ruas) >= 2 and ruas[-1].tag == "p" and ruas[-2].tag == "h3" and ruas[-2].teks().strip().startswith("Coba"):
+                while hasil and hasil[-1] is not ruas[-2]: hasil.pop()
+                hasil.pop()
+            elif ruas and ruas[-1].tag == "h3" and ruas[-1].teks().strip().startswith("Coba"):
+                while hasil and hasil[-1] is not ruas[-1]: hasil.pop()
+                hasil.pop()
+            continue
+        hasil.append(a)
+    return hasil
+
+
 class Konversi:
     def __init__(self, dok, kebutuhan, pertanyaan):
         self.d, self.keb, self.pert = dok, {k["id"]: k for k in kebutuhan}, pertanyaan
@@ -49,7 +66,7 @@ class Konversi:
             if p: out.append(d.para_xml(p, num=num, gaya_p="Kecil" if tebal is None else None))
             pot = []
 
-        for a in n.anak:
+        for a in _tanpa_mock(n.anak):
             if isinstance(a, str) or a.tag not in BLOK:
                 sem = Simpul("x"); sem.anak = [a]; pot += inline(sem, f)
                 continue
@@ -62,7 +79,7 @@ class Konversi:
         d, t, k = self.d, a.tag, a.kelas
         if "req-slot" in k: return self.kebutuhan_tabel((a.attrs.get("data-ids") or "").split(","))
         if "pert-slot" in k: return self.pertanyaan_blok()
-        if "mock-slot" in k: return [d.para_xml([("Mockup interaktif untuk bagian ini tersedia di situs BRD (menu Preview).", {"i": True, "warna": "7A7399"})])]
+        if "mock-slot" in k: return []
         if t in ("h2", "h3", "h4"): return [d.para_xml(_rapikan(inline(a)), gaya_p={"h2": "Heading2", "h3": "Heading3", "h4": "Heading4"}[t])]
         if t == "p": return [d.para_xml(_rapikan(inline(a)), num=num)] if _rapikan(inline(a)) else []
         if t in ("ul", "ol"): return self.daftar(a, t == "ol", num)
@@ -119,16 +136,23 @@ class Konversi:
         d, out = self.d, []
         pre = next(a.cari("pre"), None)
         if pre is not None:
-            src = pre.teks()
+            src = pre.teks(mentah=True)
+            if src.strip().startswith("erDiagram"): return out + self.er(src) + self._caption(a)
             g = diagram.gambar(src)
             if g: out.append(d.gambar_xml(*g))
             else:
                 baris = diagram.tabel_sisi(src)
                 if baris: out.append(d.tabel_xml([[[d.para_xml([(h, {"b": True})])] for h in ("Dari", "Ke", "Keterangan")]] + [[[d.para_xml([(x, {})])] for x in r] for r in baris], [3, 3, 2]))
                 else: out.append(d.para_xml([(src.strip(), {"kode": True})]))
+        return out + self._caption(a)
+
+    def _caption(self, a):
         cap = next(a.cari("figcaption"), None)
-        if cap is not None: out.append(d.para_xml(_rapikan(inline(cap, {"i": True, "kecil": True})), rata="center"))
-        return out
+        return [self.d.para_xml(_rapikan(inline(cap, {"i": True, "kecil": True})), rata="center")] if cap is not None else []
+
+    def er(self, src):
+        _, simpul, sisi, _ = diagram.urai(src)
+        return er.tabel(self.d, simpul, sisi)
 
     # ---- data kebutuhan dan pertanyaan ----
     def kebutuhan_tabel(self, ids):
