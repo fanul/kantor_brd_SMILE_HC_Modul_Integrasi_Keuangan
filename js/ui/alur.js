@@ -8,9 +8,11 @@ let layar = null;
 // Urutan modul: Remunerasi, SPPD (dalam dan luar negeri), Pelatihan. f = indeks alur di alur.json.
 const MOD = [{ l: "Remunerasi", f: [2], ik: "wallet" }, { l: "SPPD", f: [0, 1], s: ["Dalam negeri", "Luar negeri"], ik: "plane" }, { l: "Pelatihan", f: [3], ik: "cap" }];
 
-export async function renderAlur(view) {
+// opts.modul: indeks MOD bila hanya satu modul yang ditampilkan (dipakai halaman Mockup).
+export async function renderAlur(view, opts = {}) {
   layar ||= await jget("data/layar.json");
-  let cur = MOD[0].f[0], step = 0, auto = false, speed = 1, ctl = null, nextT = null, token = 0;
+  const mods = opts.modul == null ? MOD : [MOD[opts.modul]];
+  let cur = mods[0].f[0], step = 0, auto = false, speed = 1, ctl = null, nextT = null, token = 0;
   const flow = () => state.alur[cur];
 
   const stopAll = () => { token++; clearTimeout(nextT); ctl?.stop(); };
@@ -22,9 +24,9 @@ export async function renderAlur(view) {
     if (!box) return;
     ctl = mountScene(box, layar[`${cur}-${step}`]);
     const done = await ctl.play(speed);
-    if (!done || my !== token) return;
+    if (!done || my !== token || !view.isConnected) return;
     paintBtns(false);
-    if (auto && step < flow().langkah.length - 1) nextT = setTimeout(() => { if (my === token && view.querySelector(".al")) go(step + 1); }, 1700 / speed);
+    if (auto && step < flow().langkah.length - 1) nextT = setTimeout(() => { if (my === token && view.isConnected && view.querySelector(".al")) go(step + 1); }, 1700 / speed);
     else if (auto) { auto = false; paintBtns(false); }
   }
 
@@ -39,7 +41,7 @@ export async function renderAlur(view) {
     const f = flow(), s = f.langkah[step];
     setAccent(f.aksen, f.latar);
     const mi = MOD.findIndex((m) => m.f.includes(cur));
-    const tabs = MOD.map((m, i) => `<button class="nb" data-mo="${i}" aria-pressed="${i === mi}">${iconSvg(m.ik, 15)} ${m.l}</button>`).join("") +
+    const tabs = (opts.modul == null ? MOD.map((m, i) => `<button class="nb" data-mo="${i}" aria-pressed="${i === mi}">${iconSvg(m.ik, 15)} ${m.l}</button>`).join("") : "") +
       (MOD[mi].s ? `<span class="sp">${MOD[mi].f.map((x, i) => `<button class="nb" data-t="${x}" aria-pressed="${x === cur}">${MOD[mi].s[i]}</button>`).join("")}</span>` : "");
     const steps = f.langkah.map((l, i) => `<button class="step ${i === step ? "on" : i < step ? "done" : ""}" data-s="${i}" data-ref="proses${cur + 1}-langkah${i + 1}" data-label="${esc(f.judul)}, langkah ${i + 1}: ${esc(l.judul)}" aria-label="Langkah ${i + 1}: ${esc(l.judul)}">` +
       `<div class="ico">${iconSvg(l.ikon)}</div>${i + 1}. ${esc(l.judul)}<small>${esc(l.aktor)}</small></button>`).join("");

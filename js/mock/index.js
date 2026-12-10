@@ -1,6 +1,7 @@
 // Daftar mockup menurut modul (Remunerasi, SPPD, Pelatihan), halaman Mockup, dan penempatan mockup di halaman lain.
 import { $, esc } from "../state.js";
 import { iconSvg } from "../ui/icons.js";
+import { renderAlur } from "../ui/alur.js";
 import { mountSppdForm } from "./sppd-form.js";
 import { mountAbsen } from "./absen.js";
 import { mountSetuju } from "./setuju.js";
@@ -32,20 +33,26 @@ export const MOCKS = [
 ];
 
 export function renderMock(view) {
-  let mod = "rem", cur = "remun";
+  let mod = "rem", cur = "remun", mode = "anim"; // anim: skenario beranimasi, coba: layar yang bisa dicoba
   const draw = () => {
     const m = MODUL.find((x) => x.k === mod), items = MOCKS.filter((x) => x.m === mod), it = MOCKS.find((x) => x.k === cur);
-    view.innerHTML = `<div class="tiles mocktabs">${MODUL.map((x, i) => `<button class="tile" data-mod="${x.k}" style="--n:${i};--a:${x.a};--t:${x.t}" aria-pressed="${x.k === mod}"><div class="ico">${iconSvg(x.ik)}</div><div class="lb">${esc(x.l)}</div><span class="ch">${MOCKS.filter((y) => y.m === x.k).length} layar</span></button>`).join("")}</div>` +
-      `<div class="ctrl" style="--a:${m.a};--t:${m.t}">${items.map((x) => `<button class="nb" data-m="${x.k}" aria-pressed="${x.k === cur}">${esc(x.t)}</button>`).join("")}</div>` +
-      `<section class="clay" style="--a:${m.a};--t:${m.t}"><h2>${esc(it.t)}</h2><p>${esc(it.d)}</p><div id="mx" data-ref="layar-${it.k}" data-label="Mockup ${esc(m.l)}: ${esc(it.t)}"></div>` +
-      `<p class="sm">Ingin melihat jalannya proses? <a href="#/alur">Buka alur beranimasi ${esc(m.l)}</a>.</p></section>`;
+    const tiles = `<div class="tiles mocktabs">${MODUL.map((x, i) => `<button class="tile" data-mod="${x.k}" style="--n:${i};--a:${x.a};--t:${x.t}" aria-pressed="${x.k === mod}"><div class="ico">${iconSvg(x.ik)}</div><div class="lb">${esc(x.l)}</div><span class="ch">${esc(x.d)}</span></button>`).join("")}</div>`;
+    const seg = `<div class="ctrl" style="--a:${m.a};--t:${m.t}"><button class="nb" data-mode="anim" aria-pressed="${mode === "anim"}">Skenario beranimasi</button><button class="nb" data-mode="coba" aria-pressed="${mode === "coba"}">Coba sendiri (${items.length} layar)</button></div>`;
+    if (mode === "anim") {
+      view.innerHTML = tiles + seg + `<div id="ah" data-ref="skenario-${mod}" data-label="Skenario beranimasi ${esc(m.l)}"></div>`;
+      renderAlur($("ah"), { modul: MODUL.indexOf(m) });
+      return;
+    }
+    view.innerHTML = tiles + seg + `<div class="ctrl" style="--a:${m.a};--t:${m.t}">${items.map((x) => `<button class="nb" data-m="${x.k}" aria-pressed="${x.k === cur}">${esc(x.t)}</button>`).join("")}</div>` +
+      `<section class="clay" style="--a:${m.a};--t:${m.t}"><h2>${esc(it.t)}</h2><p>${esc(it.d)}</p><div id="mx" data-ref="layar-${it.k}" data-label="Mockup ${esc(m.l)}: ${esc(it.t)}"></div></section>`;
     const box = document.createElement("div");
     $("mx").replaceChildren(box);
     it.fn(box); // mockup yang telat selesai menulis ke kotak lama yang sudah dilepas
   };
   view.onclick = (e) => {
-    const a = e.target.closest("[data-mod]"), b = e.target.closest("[data-m]");
+    const a = e.target.closest("[data-mod]"), b = e.target.closest("[data-m]"), g = e.target.closest("[data-mode]");
     if (a) { mod = a.dataset.mod; cur = MOCKS.find((x) => x.m === mod).k; draw(); }
+    else if (g) { mode = g.dataset.mode; draw(); }
     else if (b) { cur = b.dataset.m; draw(); }
   };
   draw();
