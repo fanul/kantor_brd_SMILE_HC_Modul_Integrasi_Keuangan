@@ -24,13 +24,36 @@ async function fragments(p, onStep) {
   return (cache[p.slug] = parts);
 }
 
-/** Layar muat yang tampil seketika saat menu diklik, supaya pengguna tidak mengira halaman sebelumnya masih aktif. */
-function loading(view, p) {
-  view.innerHTML = `<div class="ld" role="status" aria-live="polite"><div class="ld-t">Memuat ${esc(p.judul)}</div><div class="ld-bar"><i></i></div>` +
-    '<div class="ld-sk"><b></b><b></b><b></b><b></b></div></div>';
-  const bar = view.querySelector(".ld-bar i");
+let glass;
+/** Lapisan kaca di atas konten: tampil seketika saat menu diklik, hilang sendiri saat halaman baru siap. */
+function showGlass(title) {
+  if (!glass) {
+    glass = document.createElement("div");
+    glass.id = "glass"; glass.className = "glass"; glass.setAttribute("role", "status"); glass.setAttribute("aria-live", "polite");
+    glass.innerHTML = '<div class="glass-c"><i class="glass-sp"></i><b></b><div class="ld-bar"><i></i></div></div>';
+    document.body.append(glass);
+  }
+  glass.querySelector("b").textContent = `Memuat ${title}`;
+  const bar = glass.querySelector(".ld-bar i");
+  bar.style.animation = "none"; bar.style.width = ""; void bar.offsetWidth; bar.style.animation = "";
+  glass.classList.add("on");
   return (f) => { bar.style.animation = "none"; bar.style.width = `${Math.round(12 + 84 * f)}%`; };
 }
+const hideGlass = () => glass?.classList.remove("on");
+/** Beri browser kesempatan menggambar sebelum pekerjaan berat berikutnya, supaya lapisan kaca dan klik berikutnya tidak tertahan. */
+const tick = () => new Promise((r) => {
+  let selesai = false;
+  const f = () => { if (!selesai) { selesai = true; r(); } };
+  if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => setTimeout(f, 0));
+  setTimeout(f, 60); // tab di latar belakang tidak menggambar, jangan menunggu selamanya
+});
+
+document.addEventListener("click", (e) => {
+  const a = e.target.closest?.('a[href^="#/"]');
+  if (!a) return;
+  const s = a.getAttribute("href").slice(2).split("/")[0];
+  if (s && s !== state.cur) showGlass((SPECIAL.find((x) => x.slug === s) || pageOf(s))?.judul || s);
+}, true);
 
 const wrap = (parts) => parts.map((h, i) => {
   if (!/^\s*<h2/.test(h)) return `<div class="intro">${h}</div>`;
@@ -66,26 +89,32 @@ export async function route() {
   $("bfil").innerHTML = "";
   $("chips").hidden = true;
   header(p);
-  const step = slug !== "beranda" && !cache[slug] ? loading(view, p) : null;
+  const step = showGlass(p.judul);
+  const batal = () => mine !== seq;
   try {
+    await tick(); if (batal()) return;
     if (slug === "beranda") renderHome(view);
-    else if (slug.startsWith("preview-")) { await renderPreview(view, slug.slice(8)); if (mine !== seq) return; }
-    else if (slug === "audit") { await renderAudit(view); if (mine !== seq) return; }
+    else if (slug.startsWith("preview-")) await renderPreview(view, slug.slice(8));
+    else if (slug === "audit") await renderAudit(view);
     else {
       const parts = await fragments(p, step);
-      if (mine !== seq) return;
+      if (batal()) return;
       view.innerHTML = wrap(parts);
+      await tick(); if (batal()) return;
       makeSections(view);
       renderReqSlots(view);
       renderPertanyaan(view);
       mountReqFilters(view);
+      await tick(); if (batal()) return;
       mountMockSlots(view);
       renderChips(view);
       await renderFlows(view);
     }
   } catch (e) {
-    if (mine !== seq) return;
+    if (batal()) return;
     view.innerHTML = `<div class="callout q">Halaman gagal dimuat: ${esc(e.message)}</div>`;
   }
+  if (batal()) return;
+  hideGlass();
   if (anchor) goAnchor(anchor); else scrollTo({ top: 0 });
 }
