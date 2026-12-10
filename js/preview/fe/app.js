@@ -12,6 +12,7 @@ import { hitungDoc, jenisOf, awalPeserta, mkCtx } from "./hitung.js";
 import { makeFn } from "./fn.js";
 import { hpHtml } from "./hp.js";
 import { hpBaru, hpMulai, hpBuat, hpActs } from "./hpaksi.js";
+import { lanjutActs, batalHtml, jejak } from "./lanjut.js";
 
 export function mountApp(host, cfg, data, opts = {}) {
   const HARI = data.par.hariIni;
@@ -32,6 +33,7 @@ export function mountApp(host, cfg, data, opts = {}) {
     if (t === "sarana") return saranaHtml(S, cfg, data);
     if (t === "ta") return taHtml(S, cfg, data, h);
     if (t === "pdp") return pendampingHtml(S, cfg, data);
+    if (t === "batal") return batalHtml(S, cfg);
     return t === "detail" ? detailHtml(S, cfg, data, h) : t === "picker" ? pickerHtml(S, cfg, data) : t === "upload" ? uploadHtml(S, cfg, data) : mppaHtml(S, cfg, data, h);
   }
 
@@ -137,12 +139,14 @@ export function mountApp(host, cfg, data, opts = {}) {
     "mppa-ok": () => finalize(),
     tutup: () => { S.pop = null; },
     ...hpActs(() => S, cfg, data),
+    ...lanjutActs(() => S, cfg, data, touch),
   };
 
   function act(n, a, b) {
     S.toast = ""; S.ev = n;
     if (!A[n]) return;
     A[n](a, b);
+    jejak(S, n, a);
     draw();
     if (!senyap) opts.onEvent?.(S.ev, S);
   }

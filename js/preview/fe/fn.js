@@ -53,6 +53,8 @@ export function makeFn(cfg, data) {
     lnMusim: (neg) => !!data.tarifLn?.[neg]?.musim,
     /** Musim dingin menurut negara dan bulan keberangkatan (Perdir 16 Ps.11(2)). */
     lnDingin: (neg, tgl) => !!data.tarifLn?.[neg]?.musim?.includes(+String(tgl).slice(5, 7)),
+    /** Jumlah hari yang tumpang tindih dengan SPPD lain: pada mode longgar uang saku hari itu dibayar sekali (SPD-03, SPD-14). */
+    tabrak: (p) => (p.bentrok && !par.aturan?.ketat ? Math.max(0, Math.round((Math.min(new Date(p.p), new Date(p.bentrok.p)) - Math.max(new Date(p.b), new Date(p.bentrok.b))) / 864e5) + 1) : 0),
     tahun: (tgl) => +String(tgl).slice(0, 4),
     /** Jenis d memakai Lampiran III (enam negara berbatasan), selebihnya Lampiran II. Tingkat struktural menurut jabatan, lainnya menurut grade. */
     lnBatas: (neg) => !!data.tarifLnB?.[neg],

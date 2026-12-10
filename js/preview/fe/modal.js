@@ -4,7 +4,7 @@ import { fieldsHtml } from "./fields.js";
 import { esc, rp, tgl } from "./fn.js";
 import { jenisOf, pegOf, mkCtx } from "./hitung.js";
 
-const wrapM = (t, title, sub, body, foot, wide) => `<div class="pv-ov" data-act="tutup-bg"><div class="pv-modal${wide ? " wide" : ""}" role="dialog" aria-modal="true" aria-label="${esc(title)}" data-t="${t}">` +
+export const wrapM = (t, title, sub, body, foot, wide) => `<div class="pv-ov" data-act="tutup-bg"><div class="pv-modal${wide ? " wide" : ""}" role="dialog" aria-modal="true" aria-label="${esc(title)}" data-t="${t}">` +
   `<header><div><h3>${esc(title)}</h3>${sub ? `<small>${esc(sub)}</small>` : ""}</div><button type="button" class="pv-x" data-act="tutup" data-t="tutup" aria-label="Tutup">×</button></header>` +
   `<div class="pv-mb">${body}</div><footer>${foot}</footer></div></div>`;
 

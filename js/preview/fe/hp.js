@@ -44,7 +44,7 @@ const DETAIL = {
   },
   klaim: (S, cfg, data, n) => {
     const doc = docOf(S, n);
-    return `<h4>Klaim perjalanan</h4>${kv([["SPPD", doc.kode], ["Batas", "10 hari kerja setelah pulang"], ["Pembayaran", "Klaim langsung"]])}<ul class="pvh-cek" data-t="hp-dok"><li>Boarding pass</li><li>Invoice hotel</li><li>Laporan perjalanan</li><li>Pernyataan tanpa kendaraan dinas</li></ul>` +
+    return `<h4>Klaim perjalanan</h4>${kv([["SPPD", doc.kode], ["Batas", "10 hari kerja setelah pulang"], ["Pembayaran", doc.meta.jalur === "langsung" ? "Klaim langsung" : "Persekot Kerja, selisih dengan realisasi dihitung saat klaim"]])}<ul class="pvh-cek" data-t="hp-dok"><li>Boarding pass</li><li>Invoice hotel</li><li>Laporan perjalanan</li><li>Pernyataan tanpa kendaraan dinas</li></ul>` +
       (n.done ? hasil(n) : btn("hp-klaim", "Kirim klaim"));
   },
   verif: (S, cfg, data, n) => {
@@ -52,9 +52,13 @@ const DETAIL = {
     return `<h4>Verifikasi klaim</h4>${kv([["SPPD", doc.kode], ["Estimasi", rp(h.bruto)], ["Realisasi", rp(real)], ["Selisih", rp(h.bruto - real)], ["Dokumen", "Lengkap, tanpa penanda"]])}` +
       (n.done ? hasil(n) : btn("hp-verif", "Setujui verifikasi"));
   },
+  kompensasi: (S, cfg, data, n) => {
+    const doc = docOf(S, n), b = doc.meta.batal || {};
+    return `<h4>Kompensasi uang makan</h4>${kv([["SPPD", doc.kode], ["Hari dibatalkan", String(b.hari || "-")], ["Alasan", b.alasan || "-"]])}<p class="pv-note">Hari yang batal diberi flag pada Kehadiran. Keputusan pembayaran kompensasi ada di Kehadiran dan Payroll, bukan di modul Keuangan (SPD-35, Q15).</p>`;
+  },
   lna: (S, cfg, data, n) => {
     const doc = docOf(S, n);
-    return `<h4>Kajian LNA</h4>${kv([["Kegiatan", doc.nama], ["Program", "Klasikal fungsional"], ["Tanggal", rentang(doc.meta.mulai, doc.meta.selesai)], ["Lokasi", doc.meta.kota]])}<p class="pv-note">Tanpa persetujuan kajian, kegiatan tidak bisa lanjut ke perhitungan (PEL-05).</p>` +
+    return `<h4>Kajian LNA</h4>${kv([["Kegiatan", doc.nama], ["Program", { fungsional: "Fungsional atau profesi", penyegaran: "Penyegaran" }[doc.meta.program] || "Fungsional atau profesi"], ["Tanggal", rentang(doc.meta.mulai, doc.meta.selesai)], ["Lokasi", doc.meta.kota]])}<p class="pv-note">Tanpa persetujuan kajian, kegiatan tidak bisa lanjut ke perhitungan (PEL-05).</p>` +
       (n.done ? hasil(n) : btn("hp-lna", "Setujui kajian"));
   },
   anak: (S, cfg, data, n) => {

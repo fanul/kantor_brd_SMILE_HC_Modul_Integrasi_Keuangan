@@ -83,8 +83,14 @@ Grup menu **Preview** berisi tiga halaman: `preview-remunerasi`, `preview-sppd`,
 - **`preview.json`**: `par`, `ter`, `fare`, `tarif`, `peg` (karyawan contoh), dan satu blok per modul (`rem`, `sppd`, `pel`) berisi `jenis`, `wizard`, `kolom`, `cek`, `unggah`, `mppa`, `seed`, `tur` (langkah tur: `a` klik, isi, lihat, atau tunggu; `t` hook `data-t`), dan `rek` (rekomendasi desain beserta id kebutuhan).
 - **`backend.json`**: per modul daftar `skenario`, masing-masing `pelaku`, `kode` (baris pseudo-kode), dan `langkah` (`dari`, `ke`, `pesan`, `baris`, lalu `kv` atau `tabel`, `tulis`, `cat`).
 - Skenario beranimasi lama (alur.json, layar.json, dan mesin adegan) dihapus: semua alurnya, termasuk SPPD luar negeri, kini ada di prototipe Preview. Mockup `js/mock/` tinggal enam yang disisipkan di halaman BRD lewat `.mock-slot`.
-- Luar negeri (`jenis` `ln` di SPPD): tarif US$ per negara dan level di `tarifLn` (angka contoh), kurs bertanggal sebagai isian, komponen pakaian jas dan musim dingin menurut riwayat klaim pegawai, dan rantai persetujuan menurut jenis kegiatan.
-- Pelatihan pensiun: pendamping dari `keluarga` dengan aturan pasangan sesama karyawan dan urutan keluarga inti (`pdpAlasan` di `fe/modal.js`). Sertifikasi: biaya ujian hanya bila lulus, bukti wajib.
+- Luar negeri (`jenis` `ln` di SPPD): `tarifLn` memuat Lampiran II (Singapura, Jepang, Australia) dan `tarifLnB` Lampiran III (enam negara berbatasan, jenis d), keduanya dibaca dari gambar halaman Perdir 16 dan dicocokkan angka demi angka. Jas dan musim dingin dari `par.jas` dan `par.dingin` (Lampiran IV) menurut tingkat jabatan, musim dingin menurut bulan berangkat, dan jenis d tidak mendapat keduanya. Level uang harian dan penginapan menurut grade (keputusan A13, lihat Q45).
+- Pelatihan pensiun: yang lebih dulu pensiun menjadi peserta dan pasangannya pendamping (Perdir 36 Ps.4(3)); `pdpAlasan` di `fe/modal.js`. Hak pendamping: penginapan, uang saku sekali, tiket. Sertifikasi: hanya biaya ujian bila lulus. Kajian LNA mengikuti `m.program` lewat `perluLna` di `fe/fn.js`, bukan jenis kartu. Honorarium dibaca dari jabatan (`honJl`, `honMateri`) dan peran (penguji, assessor, coach, direksi), dengan batas honor eksternal sebagai pemeriksaan.
+- PPh 21 ditanggung BPJS TK (`pphBy: "bpjstk"` untuk semua, keputusan A01): tampil sebagai informasi dan tidak memotong gaji yang diterima. Tanggal bayar dari `tglBayar` di `fe/hpaksi.js` dengan `par.libur`.
+- Alat HC (`fe/lanjut.js`): antrean koreksi, selisih periode, simulasi tunjangan, aturan on/off (`par.aturan`), jejak audit, serta pembatalan dan perubahan rute SPPD. Seluruhnya contoh, bukan perhitungan nyata antar periode.
+
+## Wizard keputusan audit
+
+Halaman `audit` (`js/ui/audit.js`, `js/ui/auditview.js`) membaca `sumber/data/audit.json` dan menyimpan pilihan pembaca di `localStorage` (`brd.audit.v1`). Halaman ini hanya merekam keputusan; tidak ada yang berubah di BRD atau Preview sebelum keputusan dilaksanakan. Ringkasan bisa disalin atau diunduh sebagai JSON. Keputusan 10 Des 2026 sudah dilaksanakan; temuan yang belum selesai dicatat sebagai Q40 sampai Q47.
 
 ## Komentar pembaca
 

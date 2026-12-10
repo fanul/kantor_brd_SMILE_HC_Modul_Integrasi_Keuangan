@@ -1,0 +1,56 @@
+/* Alat HC pada editor: antrean koreksi, selisih periode, simulasi, aturan on/off, dan jejak audit */
+
+.pv-ljb {
+  margin: 10px 0 0;
+}
+
+.pv-lj {
+  display: grid;
+  gap: 14px;
+  margin: 10px 0 14px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--main);
+  border: 2px solid var(--line);
+}
+
+.pv-lj h4 {
+  margin: 0 0 6px;
+}
+
+.pv-lj section {
+  min-width: 0;
+}
+
+.pv-an,
+.pv-au {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.pv-an li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 2px solid var(--line);
+}
+
+.pv-au li {
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--card);
+  font-size: 13.5px;
+}
+
+.pv-au small {
+  display: block;
+  color: var(--mut);
+  font-weight: 800;
+}
