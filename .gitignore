@@ -13,3 +13,6 @@ node_modules/
 # Cache grafik trail, bisa dibuat ulang
 /graft/
 .claude/settings.local.json
+
+# Hasil ekspor Word berisi teks asli BRD: tidak boleh ikut ke repo
+/ekspor/

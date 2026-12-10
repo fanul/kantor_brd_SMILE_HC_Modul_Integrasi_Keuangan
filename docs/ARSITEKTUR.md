@@ -92,6 +92,10 @@ Grup menu **Preview** berisi tiga halaman: `preview-remunerasi`, `preview-sppd`,
 
 Halaman `audit` (`js/ui/audit.js`, `js/ui/auditview.js`) membaca `sumber/data/audit.json` dan menyimpan pilihan pembaca di `localStorage` (`brd.audit.v1`). Halaman ini hanya merekam keputusan; tidak ada yang berubah di BRD atau Preview sebelum keputusan dilaksanakan. Ringkasan bisa disalin atau diunduh sebagai JSON. Keputusan 10 Des 2026 sudah dilaksanakan; temuan yang belum selesai dicatat sebagai Q40 sampai Q47.
 
+## Ekspor ke Word
+
+`python3 scripts/ekspor_docx.py` membuat `ekspor/BRD-Modul-Keuangan-SMILE-HC.docx` dari `sumber/` (bila belum ada: `BRD_SANDI=... node scripts/kunci.mjs buka`). Isinya sampul, daftar isi, riwayat, semua halaman Bab 1 sampai Lampiran, tabel kebutuhan dari `kebutuhan.json`, daftar pertanyaan, dan diagram yang digambar ulang dengan PIL. Preview dan halaman Keputusan audit tidak ikut karena dibuat oleh kode. Tanpa pustaka luar: berkas .docx ditulis langsung (`scripts/ekspor/`). Hasilnya memuat teks asli, jadi `ekspor/` ada di `.gitignore`. Daftar isi diisi Word saat dokumen dibuka (klik Ya pada permintaan memperbarui bidang).
+
 ## Komentar pembaca
 
 `js/ui/komentar.js` menangkap klik kanan di area isi. Elemen terdekat dicari dari yang paling spesifik: kebutuhan (`.rq`), pertanyaan (`.pq`), bagian (`.sec`), lalu halaman. Id-nya menjadi rujukan `halaman/bagian`, misalnya `sppd/SPD-14`. Menu menawarkan tambah komentar (formulir lalu GitHub Issue baru di tab baru dengan label `komentar`) dan lihat komentar bagian itu (pencarian Issue). Shift + klik kanan tetap membuka menu bawaan browser. Alasan memakai Issue: situs statis tanpa server, dan komentar tetap terlacak, bisa ditutup, dan bisa dibaca mesin lewat `scripts/komentar.py`. Konsekuensinya komentar publik dan butuh akun GitHub. Teks yang diblok pembaca tidak pernah ikut otomatis, karena isinya hasil dekripsi.
