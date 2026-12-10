@@ -40,10 +40,15 @@ export function mountTour(app, tours, panel, stage) {
     const el = s.t ? find(app.roots || [host], s.t) : null;
     if (s.a === "tunggu") { if (!instant) await wait(ms(s.ms || 800)); return; }
     if (!el) { if (s.t) console.warn("Tur: elemen tidak ditemukan", s.t); return; }
-    if (!instant) { await moveTo(el); if (my !== token) return; }
+    if (!instant) {
+      if (app.fokus) await app.fokus(app.roots?.[1]?.contains(el) ? "hp" : "web");
+      if (my !== token) return;
+      await moveTo(el); if (my !== token) return;
+    }
     if (s.a === "klik") {
       if (!instant) { cur.classList.add("tap"); await wait(ms(180)); cur.classList.remove("tap"); }
       if (!el.disabled) el.click();
+      if (!instant) await app.tunggu?.();
     } else if (s.a === "isi") {
       el.focus?.();
       const v = String(s.v);
@@ -65,6 +70,9 @@ export function mountTour(app, tours, panel, stage) {
     const s = steps()[idx];
     if (s?.say) say = s.say;
     panel.querySelector(".pv-say").innerHTML = `<b>${n ? `Langkah ${n} dari ${ms2.length}` : "Siap diputar"}</b><p>${esc(say || tours[ti].ringkas)}</p>`;
+    const sub = area.querySelector(".pv-sub");
+    if (sub) { sub.textContent = say || tours[ti].ringkas; sub.classList.toggle("on", playing || n > 0); }
+    app.speed = speed;
     panel.querySelector(".pv-prog i").style.width = `${((doneIdx + 1) / steps().length) * 100}%`;
     panel.querySelectorAll(".pv-tl2 li").forEach((li) => li.classList.toggle("on", +li.dataset.i === (ms2.filter(([i]) => i <= idx).at(-1) || [-1])[0]));
     const b = panel.querySelector('[data-tr="play"]');
@@ -75,7 +83,7 @@ export function mountTour(app, tours, panel, stage) {
 
   async function run(from) {
     const my = ++token;
-    playing = true; cur.hidden = false;
+    playing = true; cur.hidden = false; app.tur = true;
     for (let i = from; i < steps().length; i++) {
       if (my !== token) return;
       idx = i; paint();
@@ -84,12 +92,12 @@ export function mountTour(app, tours, panel, stage) {
       doneIdx = i;
       await wait(ms(steps()[i].ms ?? (steps()[i].say ? 1300 : 350)));
     }
-    if (my === token) { playing = false; cur.hidden = true; paint(); }
+    if (my === token) { playing = false; cur.hidden = true; app.tur = false; paint(); }
   }
 
-  function stop() { token++; playing = false; cur.hidden = true; paint(); }
+  function stop() { token++; playing = false; app.tur = false; cur.hidden = true; paint(); }
   function seek(i) {
-    token++; playing = false; app.reset(); cur.hidden = true;
+    token++; playing = false; app.tur = false; app.reset(); cur.hidden = true; app.fokus?.("web", true);
     app.senyap?.(true);
     for (let j = 0; j < i; j++) exec(steps()[j], true, token);
     app.senyap?.(false);

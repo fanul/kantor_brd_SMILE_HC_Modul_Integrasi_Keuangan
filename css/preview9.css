@@ -1,4 +1,4 @@
-/* Preview: tata letak side-by-side, layar penuh, dan ponsel kedua */
+/* Preview: panggung dengan satu panel fokus dan dok bawah, takarir, dan layar penuh */
 
 .pv-split {
   position: relative;
@@ -18,107 +18,152 @@
   flex-wrap: wrap;
 }
 
-.pv-cols {
-  display: grid;
-  grid-template-columns: minmax(0,1.15fr) minmax(0,1fr);
-  gap: 14px;
-  align-items: start;
+.pv-stage2 {
+  position: relative;
+  height: clamp(600px,88svh,940px);
+  overflow: hidden;
+  border-radius: 20px;
+  background: radial-gradient(circle at 50% 0,var(--t),var(--frame));
+  isolation: isolate;
 }
 
-@media (max-width: 1100px) {
-  .pv-cols {
-    grid-template-columns: minmax(0,1fr);
-  }
+.pv-pane {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  transition: transform .95s cubic-bezier(.16,1,.3,1),box-shadow .5s,opacity .5s;
+  border-radius: 20px;
 }
 
-.pv-devs {
-  display: grid;
-  grid-template-columns: minmax(0,1fr) 250px;
-  gap: 12px;
-  align-items: start;
+.pv-stage2.tanpa-jeda .pv-pane {
+  transition: none;
 }
 
-@media (max-width: 760px) {
-  .pv-devs {
-    grid-template-columns: minmax(0,1fr);
-  }
+.pv-pane[data-p=web] {
+  width: 1000px;
+  height: 690px;
 }
 
-.pv-hp .mk {
-  margin: 0;
-}
-
-.pv-right {
-  min-width: 0;
-}
-
-.pv-right .be-seq {
-  max-height: 300px;
-}
-
-.pv-right .be-code {
-  max-height: 200px;
-}
-
-.pv-right .be-grid {
-  grid-template-columns: minmax(0,1fr);
-}
-
-.pv-tourbar .pv-tp {
-  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
-  align-items: start;
-}
-
-.pv-tourbar .pv-tl2 {
-  grid-column: 2;
-  grid-row: 1 / span 4;
-  max-height: 230px;
-}
-
-@media (max-width: 900px) {
-  .pv-tourbar .pv-tp {
-    grid-template-columns: minmax(0,1fr);
-  }
-  .pv-tourbar .pv-tl2 {
-    grid-column: auto;
-    grid-row: auto;
-  }
-}
-
-.pv-split.pv-full {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  border-radius: 0;
-  overflow: auto;
-  padding: 16px clamp(12px,2vw,28px);
-  align-content: start;
-}
-
-.pv-split.pv-full .pva {
-  height: min(70svh,720px);
-}
-
-.pv-split.pv-full .be-seq {
-  max-height: 34svh;
-}
-
-.pv-split.pv-full .pv-tourbar {
-  position: sticky;
-  bottom: -16px;
-  z-index: 5;
-  padding: 8px 0 4px;
+.pv-pane[data-p=be] {
+  width: 980px;
+  height: 650px;
+  padding: 14px;
   background: var(--main);
+  box-shadow: 0 20px 50px var(--sh);
+  overflow: hidden;
 }
 
-.pv-split.pv-full .pv-tl2 {
+.pv-pane[data-p=hp] {
+  width: 300px;
+  height: 640px;
+}
+
+.pv-pane.fokus {
+  box-shadow: 0 24px 60px rgba(60,40,140,.28);
+}
+
+.pv-pane[data-p=hp].fokus {
+  box-shadow: none;
+}
+
+.pv-pane[data-p=hp] .mk {
+  height: 640px;
+}
+
+.pv-pane.mini {
+  box-shadow: 0 10px 30px rgba(60,40,140,.35);
+  opacity: .96;
+}
+
+.pv-pane.mini > :not(.pv-pane-lbl) {
+  pointer-events: none;
+  filter: saturate(.85);
+}
+
+.pv-pane-lbl {
+  all: unset;
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  cursor: pointer;
+  display: grid;
+  place-items: start center;
+  padding-top: 18px;
+  border-radius: 20px;
+  background: rgba(43,35,80,.18);
+}
+
+.pv-pane-lbl[hidden] {
   display: none;
 }
 
-.pv-split.pv-full .pv-say {
-  min-height: 0;
+.pv-pane-lbl span {
+  padding: 8px 26px;
+  border-radius: 99px;
+  background: #2b2350;
+  color: #fff;
+  font: 900 44px Nunito,system-ui,sans-serif;
 }
 
-html.pv-lock {
+.pv-pane-lbl:hover {
+  background: rgba(111,89,212,.28);
+}
+
+.pv-pane-lbl:focus-visible {
+  outline: 6px solid #f0874a;
+}
+
+.pv-pane[data-p=web].mini::after {
+  content: "UI dijeda";
+  position: absolute;
+  right: 18px;
+  bottom: 14px;
+  z-index: 6;
+  padding: 4px 22px;
+  border-radius: 99px;
+  background: #f0874a;
+  color: #fff;
+  font: 900 34px Nunito,system-ui,sans-serif;
+}
+
+.pv-sub {
+  position: absolute;
+  z-index: 40;
+  top: 8px;
+  left: 50%;
+  transform: translate(-50%,-14px);
+  max-width: min(92%,760px);
+  padding: 8px 18px;
+  border-radius: 99px;
+  background: #2b2350;
+  color: #fff;
+  font-weight: 800;
+  font-size: 14px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: .4s;
+}
+
+.pv-sub.on {
+  opacity: .96;
+  transform: translate(-50%,0);
+}
+
+.pv-sibuk .pv-pane.fokus .pva,
+.pv-sibuk .pv-pane.fokus .pvh {
+  pointer-events: none;
+}
+
+.pv-be {
+  height: 100%;
   overflow: hidden;
+}
+
+.be.sinkron > .pv-pills,
+.be.sinkron > .sm,
+.be.sinkron > .pv-tbar,
+.be.sinkron > .pv-prog {
+  display: none;
 }

@@ -45,7 +45,7 @@ function dataHtml(cur) {
 }
 
 export function renderBackend(host, mod, cfg) {
-  let si = 0, idx = 0, timer = 0, auto = false, speed = 1, fast = false, stopAt = Infinity;
+  let si = 0, idx = 0, timer = 0, auto = false, speed = 1, fast = false, stopAt = Infinity, gerak = 1, done = null;
   const sc = () => mod.skenario[si];
   host.innerHTML = '<div class="be"></div>';
   const root = host.querySelector(".be");
@@ -56,6 +56,11 @@ export function renderBackend(host, mod, cfg) {
     root.querySelector(".be-code").innerHTML = codeHtml(s, cur);
     root.querySelector(".be-data").innerHTML = dataHtml(cur);
     root.querySelector(".be-cnt").textContent = `Langkah ${idx + 1} dari ${s.langkah.length}`;
+    const cap = root.querySelector(".be-cap");
+    cap.hidden = !(fast && cur);
+    root.classList.toggle("sinkron", fast); // saat disinkronkan dengan UI, kontrol dan ringkasan disembunyikan supaya data punya ruang
+    if (cur) cap.innerHTML = `<small>${cur.penting ? "Event penting di backend" : "Backend berjalan"} · ${esc(s.judul)}</small><b>${esc(cur.pesan)}</b>${cur.cat ? `<p>${esc(cur.cat)}</p>` : ""}`;
+    cap.classList.toggle("penting", !!cur?.penting);
     root.querySelector('[data-b="play"]').innerHTML = auto ? `${iconSvg("pause", 15)} Jeda` : `${iconSvg("play", 15)} Putar`;
     root.querySelectorAll("[data-sp]").forEach((x) => x.setAttribute("aria-pressed", String(+x.dataset.sp === speed)));
     root.querySelectorAll("[data-si]").forEach((x) => x.setAttribute("aria-pressed", String(+x.dataset.si === si)));
@@ -72,24 +77,34 @@ export function renderBackend(host, mod, cfg) {
     clearTimeout(timer);
     if (!auto) return;
     const cur = sc().langkah[idx];
-    const wait = fast ? (reduced() ? 600 : 1000) : (reduced() ? 1200 : 2300) + Math.min(1800, (cur.pesan.length + (cur.cat || "").length) * 14);
+    const baca = (cur.pesan.length + (cur.cat || "").length) * 22;
+    const wait = fast ? (cur.penting ? (reduced() ? 1500 : 2000 + Math.min(1800, baca)) : (reduced() ? 250 : 420))
+      : (reduced() ? 1200 : 2300) + Math.min(1800, baca * 0.65);
     timer = setTimeout(() => {
       if (!root.isConnected) return;
-      if (idx < Math.min(stopAt, sc().langkah.length - 1)) { idx++; paint(); tick(); } else { auto = false; fast = false; stopAt = Infinity; paint(false); }
-    }, wait / speed);
+      if (idx < Math.min(stopAt, sc().langkah.length - 1)) { idx++; paint(); tick(); } else selesai();
+    }, wait / (fast ? gerak : speed));
   }
 
-  /** Dipanggil frontend: tampilkan skenario si dan putar langkah from sampai to, menyusul aksi pengguna. */
-  function play(s, from, to) {
+  function selesai() {
+    auto = false; fast = false; stopAt = Infinity; paint(false);
+    root.querySelector(".be-cap").hidden = true;
+    done?.(); done = null;
+  }
+
+  /** Dipanggil frontend: tampilkan skenario s dan putar langkah from sampai to. Mengembalikan janji yang selesai di akhir rentang. */
+  function play(s, from, to, sp = 1) {
     clearTimeout(timer);
+    done?.();
     if (s !== si) { si = s; build(); }
-    idx = Math.min(from, sc().langkah.length - 1); stopAt = to; auto = true; fast = true;
+    idx = Math.min(from, sc().langkah.length - 1); stopAt = to; auto = true; fast = true; gerak = sp;
     paint(); tick();
+    return new Promise((r) => { done = r; });
   }
 
   function build() {
     const s = sc();
-    root.innerHTML = `<div class="pv-pills" role="group" aria-label="Skenario backend">${mod.skenario.map((x, i) => `<button type="button" data-si="${i}">${esc(x.judul)}</button>`).join("")}</div>` +
+    root.innerHTML = `<div class="be-cap" hidden aria-live="polite"></div><div class="pv-pills" role="group" aria-label="Skenario backend">${mod.skenario.map((x, i) => `<button type="button" data-si="${i}">${esc(x.judul)}</button>`).join("")}</div>` +
       `<p class="sm">${esc(s.ringkas)}</p><div class="pv-tbar"><button type="button" class="mk-btn" data-b="play"></button><button type="button" class="nb" data-b="prev">Sebelumnya</button><button type="button" class="nb" data-b="next">Berikutnya</button>` +
       `<span class="pv-pills"><button type="button" data-sp="1">1×</button><button type="button" data-sp="2">2×</button></span><span class="be-cnt"></span></div><div class="pv-prog be-prog"><i></i></div>` +
       `<div class="be-seq" data-t="be-urutan"></div><div class="be-grid"><div><h4>Pseudo-kode</h4><pre class="be-code" data-t="be-kode"></pre></div><div class="be-data" data-t="be-data" aria-live="polite"></div></div>`;
