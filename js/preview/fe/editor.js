@@ -31,9 +31,10 @@ export function editorHtml(S, cfg, data, h) {
     cols.map((x) => `<td class="${x.sticky ? "stk" : ""}${x.tebal ? " strong" : ""}">${fmt(cfg, x, x.src ? ev(x.src, { ...r.ctx, p: r.p }) : null, r)}</td>`).join("") + "</tr>").join("");
   const ta = cfg.ta ? `<button type="button" class="nb" data-act="ta" data-t="ta" ${["terbit", "jalan"].includes(doc.status) ? "" : "disabled"} title="Tersedia setelah SPPD terbit">${doc.meta.taTerkirim ? "Permintaan TA terkirim" : "Kirim ke Travel Agent"}</button>` : "";
   const rute = (doc.meta.legs || []).map((g) => `<span class="mc info">${esc(g.moda)}: ${esc(g.asal)} → ${esc(g.tujuan)}${g.sarana ? ` · ${esc(g.sarana)} ${esc(g.jam)} · ${rp(g.tarif)}` : ""}</span>`).join("");
-  const tools = lock ? `<span class="mc ok">Terkunci: tidak bisa diubah. Koreksi lewat peristiwa baru.</span>${ta}` :
+  const lna = doc.meta.lnaOk === false ? '<span class="mc warn">Menunggu persetujuan kajian LNA di ponsel Deputi Learning</span>' : "";
+  const tools = lna + (lock ?`<span class="mc ok">Terkunci: tidak bisa diubah. Koreksi lewat peristiwa baru.</span>${ta}` :
     `<button type="button" class="nb" data-act="pegawai" data-t="pegawai">+ Tambah karyawan</button><button type="button" class="nb" data-act="unggah" data-t="unggah">Unggah Excel</button>` +
-    `<button type="button" class="nb" data-act="hitung" data-t="hitung">Hitung ulang</button>`;
+    `<button type="button" class="nb" data-act="hitung" data-t="hitung">Hitung ulang</button>`);
   const sum = j.potong?.length || j.pajak && j.pajak !== "0"
     ? `<div><small>Total gaji</small><b>${rp(h.bruto)}</b></div><div><small>Potongan iuran</small><b>${rp(h.po)}</b></div><div><small>Est. PPh 21</small><b>${rp(h.pj)}</b></div><div><small>Setelah iuran dan pajak</small><b>${rp(h.neto)}</b></div>`
     : `<div><small>${cfg.id === "sppd" ? "Total estimasi" : "Total"}</small><b>${rp(h.bruto)}</b></div>`;
@@ -43,5 +44,5 @@ export function editorHtml(S, cfg, data, h) {
     `${rute ? `<div class="pv-chips2" data-t="rute">${rute}</div>` : ""}<div class="pv-tools">${tools}</div><div class="pv-tw"><table class="pv-t wide" data-t="peserta"><thead><tr>${thead}</tr></thead><tbody>${body || kosong}</tbody></table></div>` +
     `${doc.meta.komp ? `<h4>Komponen biaya dan saldo anggaran</h4>${kompHtml(cfg, doc.meta, h)}` : ""}` +
     `<div class="pv-sum" data-t="ringkasan"><div class="pv-chips2"><span class="mc info">${h.aktif} dihitung</span>${h.tahan ? `<span class="mc warn">${h.tahan} ditahan, tidak ikut</span>` : ""}</div><div class="pv-tot">${sum}</div>` +
-    `<button type="button" class="mk-btn" data-act="aksi" data-t="aksi" ${lock || !h.aktif ? "disabled" : ""}>${esc(cfg.mppa.tombol)}</button></div></div>`;
+    `<button type="button" class="mk-btn" data-act="aksi" data-t="aksi" ${lock || !h.aktif || doc.meta.lnaOk === false ? "disabled" : ""}>${esc(cfg.mppa.tombol)}</button></div></div>`;
 }

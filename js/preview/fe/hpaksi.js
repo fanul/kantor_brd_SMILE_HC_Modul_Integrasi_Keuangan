@@ -19,6 +19,16 @@ export function hpMulai(S, cfg, data) {
   } else notify(S, { jenis: "bayar", ref: S.doc.id, who: "Keuangan", judul: "MPPA siap dibayar", isi: `${cfg.mppa.nomor} · ${S.doc.nama} · ${rp(h.neto)}` });
 }
 
+/** Dipanggil saat draf dibuat: kegiatan klasikal menunggu kajian LNA, selebihnya langsung memberi tahu kantor cabang. */
+export function hpBuat(S, cfg) {
+  const d = S.doc;
+  if (cfg.id !== "pel") return;
+  if (d.meta.jenis === "klasikal" && d.meta.kajian) {
+    d.meta.lnaOk = false; d.status = "lna";
+    notify(S, { jenis: "lna", ref: d.id, who: "Deputi Learning", judul: "Kajian LNA menunggu persetujuan", isi: d.nama });
+  } else if (d.meta.induk) notify(S, { jenis: "anak", ref: d.id, who: "Kantor Cabang", judul: "SPPD induk tersedia", isi: d.nama });
+}
+
 export function hpActs(get, cfg, data) {
   const cur = () => get().hp.notifs[get().hp.cur];
   const doc = () => get().rows.find((r) => r.id === cur().ref);
@@ -39,6 +49,7 @@ export function hpActs(get, cfg, data) {
       } else {
         d.status = "terbit"; n.hasil = "Disetujui. Nomor SPPD terbit."; S.ev = "hp-setuju-akhir";
         S.toast = `${d.kode} terbit. SPPD menjadi Travel Order.`;
+        notify(S, { jenis: "absen", ref: d.id, who: "Traveler", judul: "Berangkat? Absen di lokasi tujuan", isi: `${d.kode} · ${d.meta.tujuan}` });
       }
       S.hp.view = "lock";
     },
@@ -49,8 +60,38 @@ export function hpActs(get, cfg, data) {
     },
     "hp-bayar": () => {
       const S = get(), n = cur();
-      doc().status = "bayar"; n.done = true; n.hasil = "Dibayar tanggal 25 Des 2026. Status kembali ke modul.";
+      const d = doc();
+      d.status = "bayar"; n.done = true; n.hasil = "Dibayar tanggal 25 Des 2026. Status kembali ke modul.";
       S.toast = "Keuangan menandai dibayar. Status kembali ke modul."; S.hp.view = "lock";
+      if (cfg.id === "rem") notify(S, { jenis: "slip", ref: d.id, who: "Pegawai", judul: "Slip tersedia", isi: `${d.nama} sudah dibayar` });
+    },
+    "hp-absen-sppd": () => {
+      const S = get(), n = cur(), d = doc();
+      d.status = "jalan"; n.done = true; n.hasil = "Absen tercatat, 120 meter dari lokasi (dalam radius).";
+      S.toast = "Absen tercatat. SPPD berstatus Berjalan."; S.hp.view = "lock";
+      notify(S, { jenis: "klaim", ref: d.id, who: "Traveler", judul: "Perjalanan selesai, ajukan klaim", isi: `${d.kode} · batas 10 hari kerja` });
+    },
+    "hp-klaim": () => {
+      const S = get(), n = cur(), d = doc();
+      d.status = "klaim"; n.done = true; n.hasil = "Klaim dan dokumen terkirim ke verifikator.";
+      S.toast = "Klaim terkirim. Menunggu verifikasi Keuangan."; S.hp.view = "lock";
+      notify(S, { jenis: "verif", ref: d.id, who: "Keuangan", judul: "Klaim menunggu verifikasi", isi: `${d.kode} · dokumen lengkap` });
+    },
+    "hp-verif": () => {
+      const S = get(), n = cur();
+      doc().status = "selesai"; n.done = true; n.hasil = "Terverifikasi dan masuk MPPA.";
+      S.toast = "Klaim terverifikasi. Hasil masuk MPPA dan dibayar."; S.hp.view = "lock";
+    },
+    "hp-lna": () => {
+      const S = get(), n = cur(), d = doc();
+      d.meta.lnaOk = true; d.status = "jalan"; n.done = true; n.hasil = "Kajian LNA disetujui.";
+      S.toast = "Kajian disetujui. Kegiatan bisa lanjut ke perhitungan."; S.hp.view = "lock";
+      if (d.meta.induk) notify(S, { jenis: "anak", ref: d.id, who: "Kantor Cabang", judul: "SPPD induk tersedia", isi: d.nama });
+    },
+    "hp-anak": () => {
+      const S = get(), n = cur(), d = doc();
+      d.meta.anakTerbit = true; n.done = true; n.hasil = "SPPD anak terbit dan merujuk ke induk.";
+      S.toast = "SPPD anak terbit untuk peserta cabang."; S.hp.view = "lock";
     },
     "hp-absen": () => {
       const S = get(), m = S.doc.meta, hari = makeFn(cfg, data).hari(m.mulai, m.selesai);

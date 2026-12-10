@@ -1,5 +1,6 @@
 // Wizard tambah data: pilih jenis (kartu), isian dengan aturan tanggal, pilih peserta dengan estimasi, lalu tinjau.
 import { ev } from "../ekspresi.js";
+// Catatan: sel berisi NPK terpilih; untuk jenis otomatis daftar diambil dari syarat layak jenis itu.
 import { iconSvg } from "../../ui/icons.js";
 import { fieldsHtml, visible } from "./fields.js";
 import { esc, opsi, tgl, rp } from "./fn.js";
@@ -53,16 +54,21 @@ function ringkas(S, cfg, data) {
 }
 
 function pesertaStep(S, cfg, data, st) {
-  const m = S.wiz.m, c = ctxOf(S, cfg, data), tmp = { meta: m };
-  let total = 0;
+  const m = S.wiz.m, c = ctxOf(S, cfg, data), j = cfg.jenis.find((x) => x.k === m.jenis) || cfg.jenis[0];
+  const auto = j.cara === "otomatis", tmp = { meta: { ...m, presensiPenuh: true } }; // estimasi memakai presensi penuh
+  const short = (l) => (l.length > 16 ? l.slice(0, 15) + "…" : l);
+  let total = 0, n = 0;
   const items = data.peg.map((p) => {
-    const r = hitungRow(cfg, data, tmp, awalPeserta(cfg, data, tmp, p.npk)), on = m.sel.includes(p.npk);
-    if (on) total += r.r.bruto;
-    return `<button type="button" class="pv-pk" data-act="wpk" data-a1="${p.npk}" data-t="wpk:${p.npk}" aria-pressed="${on}"><i>${on ? "✓" : ""}</i><span><b>${esc(p.nama)}</b>` +
-      `<small>${p.npk} · Grade ${p.grade} · dari ${esc(p.kota)}</small></span><span class="pv-est"><small>Uang saku ${rp(r.k.us)}</small><small>Hotel ${rp(r.k.htl)}</small><small>Tiket ${rp(r.k.trs)}</small><b>${rp(r.r.bruto)}</b></span></button>`;
+    const ok = !!ev(j.layak || "true", { ...c, p }), on = auto ? ok : m.sel.includes(p.npk);
+    const r = hitungRow(cfg, data, tmp, awalPeserta(cfg, data, tmp, p.npk));
+    if (on && ok) { total += r.r.bruto; n++; }
+    const est = j.komponen.slice(0, 3).filter((x) => r.k[x.k]).map((x) => `<small>${esc(short(x.l))} ${rp(r.k[x.k])}</small>`).join("");
+    return `<button type="button" class="pv-pk" data-act="wpk" data-a1="${p.npk}" data-t="wpk:${p.npk}" aria-pressed="${on && ok}" ${ok && !auto ? "" : "disabled"}><i>${on && ok ? "✓" : ""}</i><span><b>${esc(p.nama)}</b>` +
+      `<small>${p.npk} · Grade ${p.grade} · ${esc(p.kota)}</small></span>${ok ? `<span class="pv-est">${est}<b>${rp(r.r.bruto)}</b></span>` : '<span class="mc warn">Tidak berhak</span>'}</button>`;
   }).join("");
-  return `<div class="pv-fg">${fieldsHtml(st.f, (k) => m[k], c, cfg)}</div><h4>Peserta</h4><p class="pv-note">Uang saku diambil otomatis dari kelompok jabatan di Database Pegawai dan tarif Lampiran III. Estimasi berubah mengikuti tanggal, hotel, dan sarana yang dipilih.</p>` +
-    `<div class="pv-pkl wide" data-t="wpk-list">${items}</div><div class="pv-sum flat" data-t="wpk-total"><span class="mc info">${m.sel.length} peserta</span><b>Estimasi total ${rp(total)}</b></div>`;
+  const note = auto ? cfg.bantu.otomatis : cfg.bantu[j.cara] || cfg.bantu.manual;
+  return `<div class="pv-fg">${fieldsHtml(st.f || [], (k) => m[k], c, cfg)}</div><h4>${auto ? "Karyawan yang masuk otomatis" : "Pilih karyawan"}</h4><p class="pv-note">${esc(note || "")} Estimasi memakai tarif dari Database Pegawai dan parameter bertanggal efektif.</p>` +
+    `<div class="pv-pkl wide" data-t="wpk-list">${items}</div><div class="pv-sum flat" data-t="wpk-total"><span class="mc info">${n} orang</span><b>Estimasi total ${rp(total)}</b></div>`;
 }
 
 export function aturanHtml(st, c) {

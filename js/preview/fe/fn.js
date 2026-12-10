@@ -38,7 +38,7 @@ export function makeFn(cfg, data) {
     tambah: (a, n) => { const d = new Date(`${a}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); },
     legTarif: (m) => (m.legs || []).reduce((s, g) => s + (+g.tarif || 0), 0),
     tanpaSarana: (m) => !(m.legs || []).some((g) => g.tarif),
-    kompAwal: (m) => (cfg.komponenBiaya || []).map((k) => ({ ...k, ang: null })),
+    kompAwal: (m) => (cfg.komponenBiaya || (cfg.jenis.find((j) => j.k === m.jenis)?.komponen || [])).map((k) => ({ k: k.k, l: k.l, ang: null })),
     modaOf: (m) => ({ udara: "pesawat", darat: "bus", laut: "kapal" }[m] || "pesawat"),
     angg: ang, refl: (k) => (cfg.ref || []).find((r) => r[0] === k)?.[1] || "-",
     opl: (lst, v) => (cfg[lst] || []).find((o) => o[0] === v)?.[1] || v,

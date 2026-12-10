@@ -8,8 +8,9 @@ import { detailHtml, pickerHtml, uploadHtml, mppaHtml, calcHtml, saranaHtml, taH
 import { mountPicks } from "./fields.js";
 import { kompFields } from "./komp.js";
 import { hitungDoc, jenisOf, awalPeserta, mkCtx } from "./hitung.js";
+import { makeFn } from "./fn.js";
 import { hpHtml } from "./hp.js";
-import { hpBaru, hpMulai, hpActs } from "./hpaksi.js";
+import { hpBaru, hpMulai, hpBuat, hpActs } from "./hpaksi.js";
 
 export function mountApp(host, cfg, data, opts = {}) {
   const HARI = data.par.hariIni;
@@ -67,11 +68,12 @@ export function mountApp(host, cfg, data, opts = {}) {
       const c = mkCtx(cfg, data, doc);
       doc.peserta = data.peg.filter((p) => ev(j.layak, { ...c, p })).map((p) => awalPeserta(cfg, data, doc, p.npk));
     } else if (m.sel) doc.peserta = m.sel.map((n) => awalPeserta(cfg, data, doc, n));
-    if (cfg.komponenBiaya) doc.meta.komp ||= cfg.komponenBiaya.map((k) => ({ ...k, ang: null }));
+    doc.meta.komp ||= makeFn(cfg, data).kompAwal(doc.meta);
     const h = hitungDoc(cfg, data, doc);
     doc.n = h.aktif; doc.total = h.bruto;
     S.rows.unshift(doc); S.doc = doc; S.screen = "editor"; S.wiz = null;
-    S.ev = j.cara === "otomatis" ? "buat-otomatis" : m.induk ? "buat-induk" : "buat";
+    S.ev = m.jenis === "rapel" ? "buat-rapel" : j.cara === "otomatis" ? "buat-otomatis" : "buat";
+    hpBuat(S, cfg);
   }
 
   function importRows() {
@@ -105,7 +107,7 @@ export function mountApp(host, cfg, data, opts = {}) {
     daftar: () => { S.screen = "daftar"; S.pop = null; S.wiz = null; },
     lihat: (a) => {
       S.doc = S.rows.find((r) => r.id === a); S.screen = "editor";
-      if (cfg.komponenBiaya) S.doc.meta.komp ||= cfg.komponenBiaya.map((k) => ({ ...k, ang: null }));
+      S.doc.meta.komp ||= makeFn(cfg, data).kompAwal(S.doc.meta);
     },
     wpk: (a) => { const s = S.wiz.m.sel; S.wiz.m.sel = s.includes(a) ? s.filter((x) => x !== a) : [...s, a]; },
     sarana: (a) => { S.pop = { type: "sarana", leg: +a }; },
@@ -135,8 +137,13 @@ export function mountApp(host, cfg, data, opts = {}) {
     "up-ok": () => { importRows(); S.pop = null; },
     baris: (a) => { S.pop = { type: "detail", npk: a }; },
     hapusPeserta: () => { S.doc.peserta = S.doc.peserta.filter((r) => r.npk !== S.pop.npk); S.pop = null; touch(); },
-    hitung: () => { const h = hitungDoc(cfg, data, S.doc); S.doc.n = h.aktif; S.doc.total = h.bruto; if (S.doc.status === "draf" && cfg.id === "rem") S.doc.status = "dihitung"; S.toast = `Dihitung ulang: ${h.aktif} orang, ${h.tahan} ditahan.`; touch(); },
-    aksi: () => { S.pop = { type: "mppa", stage: 0 }; },
+    hitung: () => {
+      if (S.doc.meta.lnaOk === false) { S.toast = "Kajian LNA belum disetujui. Perhitungan belum bisa dilanjutkan."; S.ev = ""; return; }
+      const h = hitungDoc(cfg, data, S.doc); S.doc.n = h.aktif; S.doc.total = h.bruto; if (S.doc.status === "draf" && cfg.id === "rem") S.doc.status = "dihitung"; S.toast = `Dihitung ulang: ${h.aktif} orang, ${h.tahan} ditahan.`; touch(); },
+    aksi: () => {
+      if (S.doc.meta.lnaOk === false) { S.toast = "Kajian LNA belum disetujui."; S.ev = ""; return; }
+      S.pop = { type: "mppa", stage: 0 };
+    },
     "mppa-ok": () => finalize(),
     tutup: () => { S.pop = null; },
     ...hpActs(() => S, cfg, data),
