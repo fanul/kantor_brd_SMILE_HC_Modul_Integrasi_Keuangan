@@ -2,10 +2,11 @@
 import { frame } from "../../mock/kit.js";
 import { ev } from "../ekspresi.js";
 import { daftarHtml } from "./daftar.js";
-import { wizardHtml, wizEnter, wizValid } from "./wizard.js";
+import { wizardHtml, wizEnter, wizValid, aturanHtml } from "./wizard.js";
 import { editorHtml } from "./editor.js";
-import { detailHtml, pickerHtml, uploadHtml, mppaHtml, calcHtml } from "./modal.js";
-import { mountPicks, visible } from "./fields.js";
+import { detailHtml, pickerHtml, uploadHtml, mppaHtml, calcHtml, saranaHtml, taHtml } from "./modal.js";
+import { mountPicks } from "./fields.js";
+import { kompFields } from "./komp.js";
 import { hitungDoc, jenisOf, awalPeserta, mkCtx } from "./hitung.js";
 
 export function mountApp(host, cfg, data) {
@@ -24,16 +25,26 @@ export function mountApp(host, cfg, data) {
 
   function popHtml(h) {
     const t = S.pop.type;
+    if (t === "sarana") return saranaHtml(S, cfg, data);
+    if (t === "ta") return taHtml(S, cfg, data, h);
     return t === "detail" ? detailHtml(S, cfg, data, h) : t === "picker" ? pickerHtml(S, cfg, data) : t === "upload" ? uploadHtml(S, cfg, data) : mppaHtml(S, cfg, data, h);
+  }
+
+  /** Pilihan roda untuk komponen biaya: indeks baris dipetakan ke m.komp[i].ang. */
+  function mountKomp(root, m) {
+    const f = kompFields(cfg, m);
+    mountPicks(root, f, cfg, (k) => m.komp[+k.slice(4)].ang || "", (k, v) => { m.komp[+k.slice(4)].ang = v || null; draw(); });
   }
 
   function draw() {
     const h = S.doc && (S.screen === "editor") ? hitungDoc(cfg, data, S.doc) : null;
     $(".pv-body").innerHTML = S.screen === "daftar" ? daftarHtml(S, cfg) : S.screen === "wizard" ? wizardHtml(S, cfg, data) : editorHtml(S, cfg, data, h);
-    if (S.screen === "wizard" && cfg.wizard[S.wiz.i].kind === "isian") {
+    if (S.screen === "wizard" && cfg.wizard[S.wiz.i].f) {
       const f = cfg.wizard[S.wiz.i].f;
       mountPicks($(".pv-body"), f, cfg, (k) => S.wiz.m[k], (k, v) => { S.wiz.m[k] = v; draw(); });
+      if (S.wiz.m.komp && f.some((x) => x.t === "komp")) mountKomp($(".pv-body"), S.wiz.m);
     }
+    if (S.screen === "editor" && S.doc.meta.komp) mountKomp($(".pv-body"), S.doc.meta);
     const pop = $(".pv-pop");
     pop.innerHTML = S.pop ? popHtml(h) : "";
     if (S.pop?.type === "detail") {
@@ -52,7 +63,10 @@ export function mountApp(host, cfg, data) {
     if (j.cara === "otomatis") {
       const c = mkCtx(cfg, data, doc);
       doc.peserta = data.peg.filter((p) => ev(j.layak, { ...c, p })).map((p) => awalPeserta(cfg, data, doc, p.npk));
-    }
+    } else if (m.sel) doc.peserta = m.sel.map((n) => awalPeserta(cfg, data, doc, n));
+    if (cfg.komponenBiaya) doc.meta.komp ||= cfg.komponenBiaya.map((k) => ({ ...k, ang: null }));
+    const h = hitungDoc(cfg, data, doc);
+    doc.n = h.aktif; doc.total = h.bruto;
     S.rows.unshift(doc); S.doc = doc; S.screen = "editor"; S.wiz = null;
   }
 
@@ -84,7 +98,26 @@ export function mountApp(host, cfg, data) {
     kembali: () => { S.wiz.i--; },
     buat: () => { if (wizValid(S, cfg, data)) create(); },
     daftar: () => { S.screen = "daftar"; S.pop = null; S.wiz = null; },
-    lihat: (a) => { S.doc = S.rows.find((r) => r.id === a); S.screen = "editor"; },
+    lihat: (a) => {
+      S.doc = S.rows.find((r) => r.id === a); S.screen = "editor";
+      if (cfg.komponenBiaya) S.doc.meta.komp ||= cfg.komponenBiaya.map((k) => ({ ...k, ang: null }));
+    },
+    wpk: (a) => { const s = S.wiz.m.sel; S.wiz.m.sel = s.includes(a) ? s.filter((x) => x !== a) : [...s, a]; },
+    sarana: (a) => { S.pop = { type: "sarana", leg: +a }; },
+    "sarana-pilih": (a) => {
+      const leg = (S.wiz ? S.wiz.m : S.doc.meta).legs[S.pop.leg], o = (cfg.sarana[leg.moda] || [])[+a];
+      Object.assign(leg, { sarana: o.n, jam: o.jam, tiba: o.tiba, tarif: o.tarif, kelas: o.kelas });
+      S.pop = null;
+    },
+    "komp+": () => {
+      const m = S.wiz ? S.wiz.m : S.doc.meta, k = S.kmp || {};
+      if (!k.n) return;
+      m.komp.push({ k: "x" + m.komp.length, l: k.n, ang: null, custom: true, jumlah: +k.j || 0 });
+      S.kmp = {};
+    },
+    "komp-": (a) => { (S.wiz ? S.wiz.m : S.doc.meta).komp.splice(+a, 1); },
+    ta: () => { S.pop = { type: "ta", stage: 0 }; },
+    "ta-ok": () => { S.pop.stage = 1; S.doc.meta.taTerkirim = true; },
     hapus: (a) => { S.rows = S.rows.filter((r) => r.id !== a); },
     leg: (a, b) => { S.wiz.m.legs[a].moda = b; },
     "leg+": () => { const l = S.wiz.m.legs; l.push({ moda: "darat", asal: l.at(-1)?.tujuan || "", tujuan: "Lokasi kegiatan" }); },
@@ -123,6 +156,7 @@ export function mountApp(host, cfg, data) {
     const el = e.target, k = el.dataset.fi, v = el.value;
     if (el.dataset.li !== undefined) { S.wiz.m.legs[+el.dataset.li][el.dataset.lk] = v; return; }
     if (!k) return;
+    if (k === "kn" || k === "kj") { S.kmp = { ...S.kmp, [k === "kn" ? "n" : "j"]: el.dataset.num ? Number(v.replace(/\D/g, "")) || 0 : v }; return; }
     if (k === "q") { S.filter.q = v; draw(); refocus('[data-fi="q"]', v.length); }
     else if (k === "pq") { S.pop.q = v; draw(); refocus('[data-fi="pq"]', v.length); }
     else if (S.pop?.type === "detail") {
@@ -131,10 +165,12 @@ export function mountApp(host, cfg, data) {
       host.querySelector("[data-calc]").innerHTML = calcHtml(cfg, S.doc, row);
     } else if (S.wiz) {
       S.wiz.m[k] = el.dataset.num ? Number(v.replace(/\D/g, "")) || 0 : v;
-      const b = host.querySelector('[data-t="lanjut"],[data-t="buat"]');
+      const b = host.querySelector('[data-t="lanjut"],[data-t="buat"]'), er = host.querySelector("[data-err]");
+      if (er) er.innerHTML = aturanHtml(cfg.wizard[S.wiz.i], mkCtx(cfg, data, { meta: S.wiz.m }));
       if (b) b.disabled = !wizValid(S, cfg, data);
     }
   });
+  host.addEventListener("change", (e) => { if (e.target.type === "date") draw(); });
 
   draw();
   return { act, el: host, state: () => S, reset: () => { fresh(); draw(); } };

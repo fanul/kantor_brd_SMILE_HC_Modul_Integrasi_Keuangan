@@ -31,10 +31,20 @@ export function markActive(slug) {
   }
 }
 
+const wide = () => matchMedia("(min-width: 1100px)").matches;
+
+/** Di layar lebar menu bisa diminimalkan; pilihannya diingat per perangkat. */
+function setMini(v) {
+  document.querySelector(".app").classList.toggle("mini", v);
+  $("ham").setAttribute("aria-expanded", String(!v));
+  try { localStorage.setItem("brd.menu.mini", v ? "1" : "0"); } catch { /* mode privat */ }
+}
+
 export function initSidebar() {
-  $("ham").addEventListener("click", () => setMenu(true));
+  try { if (wide() && localStorage.getItem("brd.menu.mini") === "1") setMini(true); } catch { /* abaikan */ }
+  $("ham").addEventListener("click", () => (wide() ? setMini(false) : setMenu(true)));
   $("scrim").addEventListener("click", () => setMenu(false));
-  $("xs").addEventListener("click", () => setMenu(false));
+  $("xs").addEventListener("click", () => (wide() ? setMini(true) : setMenu(false)));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
   $("nav").addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
 }

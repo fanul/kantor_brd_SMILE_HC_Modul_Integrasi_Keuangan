@@ -29,6 +29,28 @@ export function detailHtml(S, cfg, data, h) {
   return wrapM("detail", row.p.nama, `${row.p.npk} · ${row.p.unit} · Gol ${row.p.gol}, Grade ${row.p.grade}`, body, foot, true);
 }
 
+export function saranaHtml(S, cfg, data) {
+  const m = S.wiz ? S.wiz.m : S.doc.meta, leg = m.legs[S.pop.leg], list = cfg.sarana[leg.moda] || [];
+  const body = `<table class="pv-t" data-t="sarana-daftar"><thead><tr><th>Sarana</th><th>Berangkat</th><th>Tiba</th><th>Kelas</th><th>Tarif</th><th></th></tr></thead><tbody>` +
+    list.map((o, i) => `<tr class="${o.n === leg.sarana ? "tot" : ""}"><td>${esc(o.n)}</td><td>${esc(o.jam)}</td><td>${esc(o.tiba)}</td><td>${esc(o.kelas)}</td><td class="num">${rp(o.tarif)}</td>` +
+      `<td><button type="button" class="nb" data-act="sarana-pilih" data-a1="${i}" data-t="so:${i}">Pilih</button></td></tr>`).join("") + "</tbody></table>" +
+    `<p class="pv-note">Pagu moda mengikuti jabatan (Lampiran III). Pilihan di atas pagu butuh surat lewat pagu. Jam dan tarif adalah contoh dari Travel Agent atau OTA, tarif final dari penyedia.</p>`;
+  return wrapM("sarana", `Pilih sarana: ${leg.asal} → ${leg.tujuan}`, `Moda ${leg.moda}`, body, '<button type="button" class="nb" data-act="tutup">Batal</button>', true);
+}
+
+export function taHtml(S, cfg, data, h) {
+  const legs = S.doc.meta.legs || [];
+  if (S.pop.stage === 1) {
+    return wrapM("ta", "Permintaan terkirim", S.doc.nama, `<div class="pv-memo" data-t="ta-hasil"><p>Permintaan dikirim ke Travel Agent. Konfirmasi ketersediaan dan alternatif kembali ke Traveler untuk disetujui, lalu e-ticket dan Voucher Hotel diunggah ke SPPD.</p></div>`,
+      '<button type="button" class="mk-btn" data-act="tutup" data-t="ta-tutup">Selesai</button>');
+  }
+  const body = `<table class="pv-t"><thead><tr><th>Rute</th><th>Sarana</th><th>Berangkat</th><th>Tarif</th></tr></thead><tbody>` +
+    legs.map((g) => `<tr><td>${esc(g.asal)} → ${esc(g.tujuan)}</td><td>${esc(g.sarana || "belum dipilih")}</td><td>${esc(g.jam || "-")}</td><td class="num">${g.tarif ? rp(g.tarif) : "-"}</td></tr>`).join("") + "</tbody></table>" +
+    `<table class="pv-t"><thead><tr><th>Traveler</th><th>NPK</th><th>Identitas</th></tr></thead><tbody>${h.rows.map((r) => `<tr><td>${esc(r.p.nama)}</td><td>${r.p.npk}</td><td>KTP ****${r.p.npk.slice(-4)}</td></tr>`).join("")}</tbody></table>` +
+    `<p class="pv-note">Lampiran: SPPD (PDF) sebagai pengganti Travel Order. Tujuan, jadwal, kelas, nama, dan identitas sesuai kebutuhan SPD-27.</p>`;
+  return wrapM("ta", "Permintaan ke Travel Agent", S.doc.kode, body, '<button type="button" class="nb" data-act="tutup">Batal</button><button type="button" class="mk-btn" data-act="ta-ok" data-t="ta-ok">Kirim permintaan</button>', true);
+}
+
 export function pickerHtml(S, cfg, data) {
   const j = jenisOf(cfg, S.doc), have = new Set(S.doc.peserta.map((r) => r.npk)), q = (S.pop.q || "").toLowerCase();
   const c = mkCtx(cfg, data, S.doc);

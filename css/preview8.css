@@ -1,0 +1,113 @@
+/* Preview: aturan tanggal, komponen biaya dan saldo, estimasi peserta, sarana */
+
+.pv-err,
+.pv-info {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.pv-err {
+  background: #ffe1e8;
+  color: #9c2146;
+}
+
+.pv-info {
+  background: #e6f1ff;
+  color: #1f4f8f;
+}
+
+.pv-komp {
+  display: grid;
+  gap: 10px;
+}
+
+.pv-komp .pv-t td {
+  vertical-align: middle;
+}
+
+.pv-komp .yp {
+  min-width: 220px;
+}
+
+.pv-komp-add {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.pv-komp-add .pv-in.sm {
+  width: 190px;
+}
+
+.pv-saldo-g {
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(250px,1fr));
+  gap: 10px;
+}
+
+.pv-saldo {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 2px solid var(--line);
+  background: var(--card);
+}
+
+.pv-saldo.neg {
+  border-color: #ee6f92;
+}
+
+.pv-bar {
+  height: 8px;
+  border-radius: 8px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.pv-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 8px;
+  background: linear-gradient(90deg,#3fb27a,#eaa92a);
+}
+
+.pv-saldo.neg .pv-bar i {
+  background: #ee6f92;
+}
+
+.pv-est {
+  display: grid;
+  justify-items: end;
+  gap: 1px;
+  flex: none !important;
+  text-align: right;
+}
+
+.pv-est small {
+  margin: 0;
+}
+
+.pv-pkl.wide {
+  max-height: 340px;
+}
+
+.pv-sum.flat {
+  position: static;
+  box-shadow: none;
+  margin-top: 8px;
+}
+
+.pv-add.sm {
+  min-height: 30px;
+  padding: 0 10px;
+  font-size: 12.5px;
+}
+
+.pv-t tr.tot td {
+  font-weight: 900;
+}

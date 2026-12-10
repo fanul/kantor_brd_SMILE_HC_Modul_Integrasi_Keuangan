@@ -176,8 +176,16 @@
     align-self: start;
   }
   .ham,
-  .xs,
   .scrim {
     display: none;
+  }
+  .app.mini {
+    grid-template-columns: minmax(0,1fr);
+  }
+  .app.mini .side {
+    display: none;
+  }
+  .app.mini .ham {
+    display: grid;
   }
 }
