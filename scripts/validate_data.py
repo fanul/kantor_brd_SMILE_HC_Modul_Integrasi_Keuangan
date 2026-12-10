@@ -9,7 +9,7 @@ import re
 import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sumber")
-SPECIAL = {"beranda", "preview-remunerasi", "preview-sppd", "preview-pelatihan"}
+SPECIAL = {"beranda", "preview-remunerasi", "preview-sppd", "preview-pelatihan", "audit"}
 errors = []
 
 

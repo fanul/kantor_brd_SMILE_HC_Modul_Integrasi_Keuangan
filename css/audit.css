@@ -1,0 +1,163 @@
+/* Wizard keputusan audit */
+
+.au {
+  display: grid;
+  gap: 14px;
+  max-width: 860px;
+}
+
+.au h2 {
+  margin: 4px 0 8px;
+}
+
+.au h3 {
+  margin: 14px 0 8px;
+  font-size: 15px;
+}
+
+.au-fil {
+  display: grid;
+  gap: 10px;
+}
+
+.au-fil small {
+  display: block;
+  font-weight: 800;
+  color: var(--mut);
+  margin-bottom: 4px;
+}
+
+.au-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.au-chips button {
+  font: inherit;
+  font-weight: 800;
+  font-size: 13px;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 99px;
+  border: 2px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.au-chips button[aria-pressed=true] {
+  border-color: var(--a);
+  background: var(--t);
+}
+
+.au-act {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.au-prog,
+.au-cnt {
+  color: var(--mut);
+  margin: 6px 0;
+}
+
+.au-top {
+  display: grid;
+  gap: 6px;
+}
+
+.au-bar {
+  height: 8px;
+  border-radius: 8px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.au-bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg,#9a85ec,#6f59d4);
+  transition: width .35s;
+}
+
+.au-top > span {
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--mut);
+}
+
+.au-dots {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+
+.au-dot {
+  all: unset;
+  display: block;
+  box-sizing: border-box;
+  cursor: pointer;
+  width: 14px;
+  height: 14px;
+  border-radius: 5px;
+  background: var(--line);
+  border: 2px solid transparent;
+}
+
+.au-dot.kerja {
+  background: #3fb27a;
+}
+
+.au-dot.tunggu {
+  background: #eaa92a;
+}
+
+.au-dot.biarkan {
+  background: #8f86c4;
+}
+
+.au-dot.on {
+  border-color: var(--ink);
+}
+
+.au-dot:focus-visible {
+  outline: 3px solid var(--a);
+}
+
+.au-badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.au-b {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: var(--t);
+  font-weight: 800;
+  font-size: 12px;
+}
+
+.au-b.ok {
+  background: #dcf5e6;
+  color: #1f6b45;
+}
+
+.au-b.t-tinggi {
+  background: #ffe1e8;
+  color: #9c2146;
+}
+
+.au-b.t-sedang {
+  background: #fff1cf;
+  color: #7a5200;
+}
+
+.au-b.t-rendah {
+  background: #e6f1ff;
+  color: #1f4f8f;
+}

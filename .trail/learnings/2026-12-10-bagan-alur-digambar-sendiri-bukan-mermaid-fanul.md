@@ -3,7 +3,7 @@ title: "Bagan alur digambar sendiri, bukan mermaid"
 author: Fanul
 date: 2026-12-10
 branch: main
-cost: { minutes: 63, tokens: 615525 }
+cost: { minutes: 69, tokens: 777261 }
 id: l-0b321d78
 scope: repo
 status: active
@@ -26,3 +26,4 @@ Alur proses dan Mockup digabung menjadi grup Preview (Remunerasi, SPPD, Pelatiha
 Alur proses dan Mockup digabung menjadi grup Preview because isinya hampir sama dan pemilik BRD ingin satu halaman per modul dengan tab Frontend dan Backend. Prototipe di `js/preview/fe/app.js` memakai act() yang sama untuk klik pengguna dan tur otomatis, otherwise tur bisa menyimpang dari UI. Rumus hitung ada di sumber/data/preview.json dan dievaluasi `js/preview/ekspresi.js` because nominal dan tarif tidak boleh ditulis terbuka di repo publik. Evaluator mengizinkan kurung siku karena rumus memakai indeks seperti m.legs[0]. Backend di `js/preview/be/player.js` membaca sumber/data/backend.json. Alamat lama #/alur dan #/mockup dialihkan di `js/router.js`. Di jsdom, Event global Node bukan Event jsdom, jadi event sintetik dibuat dari ownerDocument.defaultView.
 Sinkron frontend dan backend memakai satu pintu: act() di `js/preview/fe/app.js` memanggil onEvent(nama) dan `js/preview/index.js` memetakannya lewat preview.json ke rentang langkah `js/preview/be/player.js`. Saat tur melompat dengan seek, app.senyap(true) dipakai because tanpa itu setiap langkah instan memutar ulang backend dan menimpa skenario yang benar. Ponsel kedua (`js/preview/fe/hpaksi.js`) mengubah status dokumen lewat act yang sama, otherwise status di web dan di ponsel bisa berbeda. Aturan Function di ekspresi.js menolak panah => , jadi rumus yang butuh iterasi dibuat sebagai fungsi bantu di fn.js (misalnya tanpaSarana).
 Sistem skenario beranimasi lama (alur.json, layar.json, js/ui/adegan.js) dihapus after luar negeri masuk prototipe, because tidak ada lagi alur yang hanya diperagakan di sana dan dua cara memperagakan hal yang sama saling menyimpang. Tarif luar negeri di preview.json adalah angka contoh karena Lampiran II tidak ada di data; otherwise angka karangan bisa dikira tarif Perdir. Pendamping memakai pdpAlasan di `js/preview/fe/modal.js` sebagai satu-satunya tempat aturan pasangan sesama karyawan dan urutan keluarga inti, sehingga tombol, tur, dan backend memakai alasan yang sama. Aksi formulir dipisah ke `js/preview/fe/aksiform.js` because app.js melewati batas 200 baris.
+Halaman audit hanya merekam keputusan (brd.audit.v1) dan menyalin ringkasan ke chat, because audit tidak boleh mengubah BRD atau Preview sebelum pemilik memutuskan. Data temuan ada di sumber/data/audit.json (terenkripsi), dibuat dari skrip scratch.

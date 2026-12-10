@@ -9,9 +9,11 @@ export const SPECIAL = [
     ringkas: "Preview SPPD. Frontend: tabel CRUD, wizard jenis dan anggaran, rute lebih dari satu moda, peserta per baris. Backend: validasi, perhitungan komponen, dan persetujuan berjenjang." },
   { slug: "preview-pelatihan", judul: "Pelatihan", grup: "Preview", ikon: "cap", aksen: "#eaa92a", latar: "#fff1cf",
     ringkas: "Preview Pelatihan. Frontend: tabel kegiatan, wizard jenis program, partisipan dan perannya. Backend: matriks hak, SPPD induk dan anak, serta presensi QR." },
+  { slug: "audit", judul: "Keputusan audit", grup: "Audit", ikon: "check", aksen: "#d6567f", latar: "#ffe3ec",
+    ringkas: "Temuan audit BRD terhadap Perdir, catatan pemilik, dan Preview. Putuskan satu per satu; tidak ada yang diubah sebelum Anda memutuskan." },
 ];
 
-export const GROUPS = ["Mulai", "Dokumen", "Bab 1", "Bab 2 Kebutuhan Operasional", "Bab 3", "Preview", "Lampiran"];
+export const GROUPS = ["Mulai", "Dokumen", "Bab 1", "Bab 2 Kebutuhan Operasional", "Bab 3", "Preview", "Audit", "Lampiran"];
 
 export function orderedPages(halaman) {
   const all = [...SPECIAL, ...halaman];

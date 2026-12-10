@@ -11,6 +11,7 @@ import { renderHome } from "./ui/home.js";
 import { renderFlows } from "./ui/flow.js";
 import { mountMockSlots } from "./mock/index.js";
 import { renderPreview } from "./preview/index.js";
+import { renderAudit } from "./ui/audit.js";
 
 const cache = {};
 const REDIR = { alur: "preview-sppd", mockup: "preview-sppd" };
@@ -57,6 +58,7 @@ export async function route() {
   try {
     if (slug === "beranda") renderHome(view);
     else if (slug.startsWith("preview-")) await renderPreview(view, slug.slice(8));
+    else if (slug === "audit") await renderAudit(view);
     else {
       view.innerHTML = wrap(await fragments(p));
       makeSections(view);
