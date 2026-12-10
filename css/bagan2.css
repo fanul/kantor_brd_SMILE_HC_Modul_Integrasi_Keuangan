@@ -1,0 +1,100 @@
+/* Bagan alur: mode putar (sorotan simpul dan garis) dan keterangan langkah */
+
+.bagan-svg.play .bn {
+  opacity: .26;
+  transition: opacity .35s;
+}
+
+.bagan-svg.play .bn.seen {
+  opacity: .78;
+}
+
+.bagan-svg.play .bn.lit {
+  opacity: 1;
+}
+
+.bagan-svg.play .bn.lit .sh {
+  stroke: #6f59d4;
+  stroke-width: 3.4;
+  filter: drop-shadow(0 0 9px rgba(111,89,212,.6));
+}
+
+.bagan-svg.play .eg {
+  opacity: .16;
+  transition: opacity .35s;
+}
+
+.bagan-svg.play .eg.on {
+  opacity: .8;
+}
+
+.bagan-svg.play .eg.now {
+  opacity: 1;
+}
+
+.bagan-svg.play .eg.now .ed {
+  stroke: #6f59d4;
+  stroke-width: 3;
+  stroke-dasharray: 8 6;
+  animation: bgflow .8s linear infinite;
+}
+
+@keyframes bgflow {
+  to { stroke-dashoffset: -28; }
+}
+
+.bg-cap {
+  position: absolute;
+  z-index: 2;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  border-radius: 16px;
+  padding: 10px 14px;
+  background: color-mix(in srgb,var(--t) 94%,transparent);
+  box-shadow: 0 6px 20px var(--sh);
+  cursor: default;
+}
+
+.cap-h {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--mut);
+}
+
+.cap-h .chip {
+  font-size: 12px;
+  font-weight: 900;
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.cap-t {
+  margin: 2px 0 0;
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.cap-x {
+  margin: 2px 0 0;
+  color: var(--mut);
+  font-size: 14px;
+}
+
+.cap-b {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bagan-svg .ed {
+    animation: none !important;
+  }
+}

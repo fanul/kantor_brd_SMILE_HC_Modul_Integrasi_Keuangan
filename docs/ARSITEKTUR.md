@@ -7,7 +7,7 @@ Situs statis (HTML, CSS, dan modul ES tanpa build) yang menampilkan BRD dari fra
 1. **Data terpisah dari kode.** Kebutuhan, pertanyaan, langkah alur, dan daftar halaman ada di `sumber/data/`. Kode tidak menyimpan isi BRD.
 2. **Satu file, satu tanggung jawab.** Setiap file `.html`, `.css`, `.js`, `.py`, dan `.yml` paling banyak 200 baris (dicek `scripts/check_loc.py`).
 3. **Lapisan satu arah.** `terkunci/` (ambil dan dekripsi) → `state.js` (keadaan) → `router.js` (susun halaman) → `ui/*.js` (komponen). Komponen tidak mengambil data sendiri; semua lewat `state.jget` dan `secure.getText`.
-4. **Tanpa ketergantungan.** Tidak ada npm atau bundler. Satu-satunya pustaka luar adalah mermaid, disalin ke `vendor/` supaya diagram tampil tanpa internet.
+4. **Tanpa ketergantungan.** Tidak ada npm atau bundler. Tidak ada pustaka luar. Diagram digambar oleh kode sendiri di `js/bagan/`, jadi tampil tanpa internet.
 5. **Kontrak data dicek mesin.** `scripts/validate_data.py` memeriksa `sumber/` di komputer penyunting sebelum `kunci`. GitHub Actions memeriksa batas 200 baris dan memastikan `terkunci/` hanya berisi file terenkripsi.
 
 ## Struktur folder
@@ -27,7 +27,7 @@ js/
 sumber/                 teks asli (TIDAK ikut git): halaman/<halaman>/NN-judul.html (satu <h2> per fragmen)
                         dan data/ (halaman, kebutuhan, pertanyaan, alur, mockdata JSON dan CSV tabel Perdir)
 terkunci/               hasil enkripsi sumber/ (*.enc) dan kunci.json (salt, jumlah putaran, tanda uji sandi)
-vendor/mermaid.min.js   pustaka diagram
+js/bagan/              penggambar bagan (parse, susun, rute, tata, gambar, kamera, panel)
 scripts/                check_loc.py, validate_data.py (membaca sumber/), kunci.mjs (kunci dan buka), komentar.py (baca komentar)
 docs/ARSITEKTUR.md      dokumen ini
 .github/workflows/      cek.yml (Data dan kode), pages.yml (Terbitkan situs)
@@ -38,7 +38,7 @@ docs/ARSITEKTUR.md      dokumen ini
 1. `main.js` membaca `terkunci/kunci.json`. Bila perangkat belum menyimpan kunci yang cocok, `ui/gate.js` meminta kata sandi. Lalu empat file JSON didekripsi dan menu serta kotak cari digambar.
 2. `router.js` membaca hash `#/halaman/jangkar`. Untuk halaman biasa, fragmen `terkunci/halaman/<halaman>/*.html.enc` diambil paralel, didekripsi, dan dibungkus menjadi `<section class="sec">` (satu per `<h2>`, bisa dilipat).
 3. Penampung `<div class="req-slot" data-ids="REM-01,...">` diisi daftar kebutuhan dari `kebutuhan.json`, lalu filter prioritas dan sumber dipasang di bar atas. `<div class="pert-slot">` diisi daftar pertanyaan. `<div class="mock-slot" data-mock="sppd-form">` memasang mockup.
-4. Blok `<pre class="mermaid">` dirender mermaid. Tiap diagram mendapat tombol **Putar alur** (menyorot simpul berurutan) dan **Perbesar**.
+4. Blok `<pre class="mermaid">` tetap ditulis dengan sintaks mermaid (flowchart, stateDiagram-v2, erDiagram), tetapi dibaca `js/bagan/parse.js` dan digambar sendiri. Tiap bagan punya kamera (seret untuk geser, tombol +/−, Ctrl + gulir), tombol **Putar alur** yang menyorot simpul satu per satu sambil memperbesar dan menggeser kamera ke simpul itu, serta **Perbesar**. Klik simpul untuk melompat ke langkah itu.
 5. Jangkar (`#/sppd/SPD-14`, `#/pertanyaan/Q09`) membuka bagian yang terlipat, menggulir, dan memberi kilat.
 
 ## Kontrak data
