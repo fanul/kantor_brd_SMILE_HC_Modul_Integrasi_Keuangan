@@ -1,0 +1,40 @@
+/* Susunan halaman Alur proses: panggung adegan dan penjelasan */
+
+.al {
+  display: grid;
+  gap: 14px;
+}
+
+.al-grid {
+  display: grid;
+  grid-template-columns: minmax(0,1.35fr) minmax(0,1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.al-stage {
+  padding: 16px;
+  border-radius: 26px;
+  background: linear-gradient(160deg,var(--t),var(--main));
+}
+
+.al-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.al-bar .cnt {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--mut);
+}
+
+@media(max-width: 980px) {
+  .al-grid {
+    grid-template-columns: 1fr;
+  }
+}

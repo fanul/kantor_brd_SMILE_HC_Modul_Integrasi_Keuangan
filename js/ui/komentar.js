@@ -7,17 +7,27 @@ const REPO = "fanul/kantor_brd_SMILE_HC_Modul_Integrasi_Keuangan";
 const GH = `https://github.com/${REPO}`;
 let menu = null;
 
-/** Cari bagian paling spesifik di bawah kursor: kebutuhan, pertanyaan, bagian, lalu halaman. */
+const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "bagian";
+const textOf = (el) => (el.querySelector("h1, h2, h3, h4, .lb, b, strong")?.textContent || el.textContent).trim().replace(/\s+/g, " ").slice(0, 60);
+
+/** Cari bagian paling spesifik di bawah kursor di halaman mana pun (isi, menu, bilah atas, footer). */
 export function targetOf(el) {
   const slug = state.cur || "beranda";
-  const hit = el.closest(".rq, .pq, .sec");
-  if (!hit) return { ref: slug, label: slug, slug };
-  if (hit.matches(".rq, .pq")) {
-    const t = hit.querySelector("h3, .ttl, strong, b");
-    return { ref: `${slug}/${hit.id}`, label: `${hit.id}${t ? " " + t.textContent.trim().slice(0, 60) : ""}`, slug };
-  }
-  const h = hit.querySelector("h2");
-  return { ref: `${slug}/${hit.id}`, label: h ? h.textContent.trim() : hit.id, slug };
+  const pick = (ref, label) => ({ ref: `${slug}/${ref}`, label, slug });
+  const named = el.closest("[data-ref]");
+  if (named) return pick(named.dataset.ref, named.dataset.label || named.dataset.ref);
+  const hit = el.closest(".rq, .pq");
+  if (hit) return pick(hit.id, `${hit.id} ${textOf(hit)}`.slice(0, 70));
+  const sec = el.closest(".sec");
+  if (sec) return pick(sec.id, sec.querySelector("h2")?.textContent.trim() || sec.id);
+  const fig = el.closest("figure.diagram");
+  if (fig) return pick("diagram-" + slugify(fig.querySelector("figcaption")?.textContent || "gambar"), fig.querySelector("figcaption")?.textContent.trim() || "Diagram");
+  const card = el.closest(".tile, .step, .mk, .clay, .pg-card, section, article");
+  if (card && el.closest("#view")) return pick(slugify(textOf(card)), textOf(card));
+  if (el.closest("#nav")) { const a = el.closest("a, button"); return { ref: "menu/" + slugify(a?.textContent || "menu"), label: "Menu: " + (a?.textContent.trim() || ""), slug }; }
+  if (el.closest("#head")) return pick("judul-halaman", "Judul halaman");
+  if (el.closest(".foot")) return { ref: "footer", label: "Footer", slug };
+  return { ref: slug, label: slug, slug };
 }
 
 export function issueUrl(t, teks, kutipan) {
@@ -71,9 +81,10 @@ function openMenu(x, y, t, kutipan) {
 }
 
 export function initKomentar() {
-  const view = document.getElementById("view");
-  view.addEventListener("contextmenu", (e) => {
-    if (e.shiftKey || e.target.closest("input, textarea, a[href^='http']")) return; // Shift + klik kanan: menu bawaan browser
+  // Seluruh situs, dari beranda sampai halaman terakhir, termasuk menu dan bilah atas.
+  document.addEventListener("contextmenu", (e) => {
+    // Shift + klik kanan, kolom ketik, layar sandi, formulir komentar, dan tautan luar tetap memakai menu bawaan browser
+    if (e.shiftKey || e.target.closest("#q, .gate, .kom, .ctx, textarea, input[type=password], a[href^='http']")) return;
     e.preventDefault();
     const r = e.target.getBoundingClientRect();
     const x = e.clientX || r.left, y = e.clientY || r.bottom;

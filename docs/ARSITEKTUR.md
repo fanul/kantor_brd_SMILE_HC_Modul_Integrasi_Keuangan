@@ -70,6 +70,16 @@ Tema mengikuti dasbor Sumber Data (clay pastel ungu, tema terang tetap).
 4. **Dropdown memakai pemilih roda** `js/ui/wheelpick.js`, bukan `<select>`. Filter halaman ada di bar atas dengan tombol "Atur ulang" dan kalimat "Menampilkan X dari Y".
 5. **Tulisan** memakai bahasa Indonesia yang lugas: kalimat aktif, angka dan nama yang konkret, tanpa pembuka basa-basi, tanpa tanda pisah panjang berulang, dan tanpa kalimat penutup yang mengulang. Yang tidak diketahui ditulis tidak diketahui, lalu dimasukkan ke Pertanyaan.
 
+## Adegan alur proses
+
+Halaman Alur memainkan layar aplikasi untuk setiap langkah (29 adegan). Rujukan desain: prinsip animasi UI dari huashu-design (alchaincyf, MIT): UI dibangun ulang dari HTML bukan gambar, urutan muncul mengikuti chrome, kerangka, isi, lalu angka, mengetik dengan kecepatan tangan manusia (kursor tetap menyala saat mengetik, berkedip setelah selesai), kursor sebagai pemeran dengan lintasan melengkung dan riak saat klik, kursor selalu di dalam layar (batas aman 8%), dan satu adegan hanya memperlihatkan satu langkah. Arah visual tetap tema clay situs ini, jadi tahap "tiga arah desain" dari skill itu tidak dipakai.
+
+- `sumber/data/layar.json`: kunci `"<alur>-<langkah>"`. Tiap adegan: `dev` (`web` atau `phone`), `url`, `ui` (daftar elemen), `aksi` (naskah waktu).
+- Elemen (`js/ui/layar.js`): `h`, `f` (kolom ketik), `pil`, `row`, `list`, `kartu`, `tab`, `num`, `chip`, `btn`, `steps`, `bar`, `peta`, `cek`, `note`, `stamp`, `qr`. `h:1` membuat elemen tersembunyi sampai ditampilkan. Sub-id: `list`, `pil`, `steps`, `tab`, dan `kartu` memakai `id.indeks`.
+- Aksi (`js/ui/adegan.js`): `tunggu`, `tampil`, `sembunyi`, `gerak`, `klik`, `pilih`, `ketik`, `isi`, `angka`, `status`, `centang`, `tolak`, `bar`, `kelas`, `tag` (label aturan), `toast`.
+- `scripts/validate_data.py` memastikan setiap langkah punya adegan dan setiap aksi menunjuk elemen yang ada. Nama dan nominal pada adegan adalah contoh rekaan; tarif mengikuti Lampiran III Grade 10-13.
+- Bila `prefers-reduced-motion` aktif, adegan langsung menampilkan hasil akhir.
+
 ## Komentar pembaca
 
 `js/ui/komentar.js` menangkap klik kanan di area isi. Elemen terdekat dicari dari yang paling spesifik: kebutuhan (`.rq`), pertanyaan (`.pq`), bagian (`.sec`), lalu halaman. Id-nya menjadi rujukan `halaman/bagian`, misalnya `sppd/SPD-14`. Menu menawarkan tambah komentar (formulir lalu GitHub Issue baru di tab baru dengan label `komentar`) dan lihat komentar bagian itu (pencarian Issue). Shift + klik kanan tetap membuka menu bawaan browser. Alasan memakai Issue: situs statis tanpa server, dan komentar tetap terlacak, bisa ditutup, dan bisa dibaca mesin lewat `scripts/komentar.py`. Konsekuensinya komentar publik dan butuh akun GitHub. Teks yang diblok pembaca tidak pernah ikut otomatis, karena isinya hasil dekripsi.

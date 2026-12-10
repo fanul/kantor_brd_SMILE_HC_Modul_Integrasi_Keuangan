@@ -22,6 +22,43 @@ def err(msg):
     errors.append(msg)
 
 
+VERBA = {"tunggu", "tampil", "sembunyi", "gerak", "klik", "pilih", "ketik", "isi", "angka", "status", "centang", "tolak", "bar", "kelas", "tag", "toast"}
+SUB = {"list": "i", "pil": "o", "steps": "i", "tab": "rows", "kartu": "rows"}
+
+
+def ids_of(els):
+    out = set()
+    for e in els:
+        if e["k"] == "row":
+            out |= ids_of(e["c"])
+        if e.get("id"):
+            out.add(e["id"])
+            for n in range(len(e.get(SUB.get(e["k"], "-"), []))):
+                out.add(f"{e['id']}.{n}")
+    return out
+
+
+def check_layar(alur):
+    """Setiap langkah alur punya adegan, dan setiap aksi menunjuk elemen yang ada."""
+    layar = load("layar.json")
+    for i, f in enumerate(alur):
+        for j, _ in enumerate(f["langkah"]):
+            s = layar.get(f"{i}-{j}")
+            if not s:
+                err(f"adegan {i}-{j} hilang")
+                continue
+            ids = ids_of(s["ui"])
+            for a in s["aksi"]:
+                if a[0] not in VERBA:
+                    err(f"adegan {i}-{j}: aksi {a[0]} tidak dikenal")
+                elif a[0] not in ("tunggu", "toast"):
+                    for t in a[1].split(","):
+                        if t not in ids:
+                            err(f"adegan {i}-{j}: {a[0]} menunjuk {t} yang tidak ada")
+    for k in set(layar) - {f"{i}-{j}" for i, f in enumerate(alur) for j, _ in enumerate(f["langkah"])}:
+        err(f"adegan {k} tidak punya langkah")
+
+
 def main():
     halaman, req, pert, alur = (load(n) for n in ("halaman.json", "kebutuhan.json", "pertanyaan.json", "alur.json"))
     slugs = {p["slug"] for p in halaman}
@@ -75,6 +112,7 @@ def main():
         for d in re.findall(r'href="(data/[^"]+)"', t):
             if not os.path.exists(os.path.join(ROOT, d)):
                 err(f"{s}: berkas {d} tidak ada")
+    check_layar(alur)
     for e in errors:
         print("x", e)
     print(f"{len(halaman)} halaman, {len(req)} kebutuhan, {len(pert)} pertanyaan, {len(errors)} galat")

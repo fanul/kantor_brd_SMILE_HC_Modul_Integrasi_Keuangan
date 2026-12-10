@@ -23,6 +23,8 @@ export function renderMock(view) {
   const show = (k) => {
     const m = MOCKS.find((x) => x.k === k);
     view.querySelectorAll("[data-m]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.m === k)));
+    $("mx").dataset.ref = "layar-" + k;
+    $("mx").dataset.label = "Mockup " + m.t;
     $("mt").textContent = m.t;
     $("md").textContent = m.d;
     const box = document.createElement("div");

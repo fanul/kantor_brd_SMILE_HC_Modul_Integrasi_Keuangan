@@ -13,7 +13,7 @@ Batasnya: file terenkripsi bisa diunduh siapa pun, jadi kekuatan perlindungan sa
 
 ## Isi situs
 
-Beranda memuat ringkasan dan kemajuan pertanyaan. Setiap bab punya kebutuhan yang bisa difilter menurut prioritas dan sumber; klik sebuah kebutuhan untuk melihat detail dan pertanyaan terkaitnya. Halaman **Alur proses** memutar empat proses bisnis langkah demi langkah, dan halaman **Mockup** berisi enam layar yang bisa dicoba. Kotak cari menjangkau 151 kebutuhan, 39 pertanyaan, dan semua judul bagian (tekan `/`).
+Beranda memuat ringkasan dan kemajuan pertanyaan. Setiap bab punya kebutuhan yang bisa difilter menurut prioritas dan sumber; klik sebuah kebutuhan untuk melihat detail dan pertanyaan terkaitnya. Halaman **Alur proses** memutar empat proses bisnis langkah demi langkah, dan tiap langkah punya adegan layar aplikasi (web dan ponsel) yang dimainkan seperti operator sungguhan (ketik, klik, hasil hitung, aturan yang aktif), dan halaman **Mockup** berisi enam layar yang bisa dicoba. Kotak cari menjangkau 151 kebutuhan, 39 pertanyaan, dan semua judul bagian (tekan `/`).
 
 ## Menjalankan di komputer
 
@@ -25,7 +25,7 @@ Lalu buka http://localhost:8000. Halaman tidak bisa dibuka langsung dari file ka
 
 ## Komentar
 
-Klik kanan pada bagian, kebutuhan, atau pertanyaan, lalu pilih **Tambah komentar di sini**. Formulir membuka GitHub Issue (perlu akun GitHub) berjudul `[komentar] sppd/SPD-14: ...`. Isi issue publik, jadi pembaca diminta tidak menulis nominal atau data pegawai. Teks yang diblok hanya ikut bila pembaca mencentangnya. Untuk membaca komentar:
+Klik kanan di mana saja, dari Beranda sampai halaman terakhir (isi, menu, judul, adegan alur, mockup, footer), lalu pilih **Tambah komentar di sini**. Formulir membuka GitHub Issue (perlu akun GitHub) berjudul `[komentar] sppd/SPD-14: ...`. Isi issue publik, jadi pembaca diminta tidak menulis nominal atau data pegawai. Teks yang diblok hanya ikut bila pembaca mencentangnya. Untuk membaca komentar:
 
 ```bash
 python3 scripts/komentar.py               # semua yang terbuka
