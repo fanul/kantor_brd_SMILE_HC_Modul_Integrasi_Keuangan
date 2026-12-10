@@ -23,7 +23,7 @@ js/
   router.js             #/halaman/jangkar, memuat fragmen, memasang komponen
   pages.js              halaman buatan kode (Beranda, Alur, Mockup) dan urutan kelompok menu
   ui/                   gate (layar kata sandi), komentar (klik kanan), sidebar, search, req, pert, toc, home, flow, alur, dialog, icons, wheelpick
-  mock/                 kit dan enam mockup (satu file per layar)
+  mock/                 kit dan sepuluh mockup (satu file per layar), dikelompokkan di index.js menurut modul
 sumber/                 teks asli (TIDAK ikut git): halaman/<halaman>/NN-judul.html (satu <h2> per fragmen)
                         dan data/ (halaman, kebutuhan, pertanyaan, alur, mockdata JSON dan CSV tabel Perdir)
 terkunci/               hasil enkripsi sumber/ (*.enc) dan kunci.json (salt, jumlah putaran, tanda uji sandi)

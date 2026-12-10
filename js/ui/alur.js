@@ -5,10 +5,12 @@ import { mountScene } from "./adegan.js";
 
 const pageOfReq = (id) => state.kebutuhan.find((r) => r.id === id)?.halaman || "sppd";
 let layar = null;
+// Urutan modul: Remunerasi, SPPD (dalam dan luar negeri), Pelatihan. f = indeks alur di alur.json.
+const MOD = [{ l: "Remunerasi", f: [2], ik: "wallet" }, { l: "SPPD", f: [0, 1], s: ["Dalam negeri", "Luar negeri"], ik: "plane" }, { l: "Pelatihan", f: [3], ik: "cap" }];
 
 export async function renderAlur(view) {
   layar ||= await jget("data/layar.json");
-  let cur = 0, step = 0, auto = false, speed = 1, ctl = null, nextT = null, token = 0;
+  let cur = MOD[0].f[0], step = 0, auto = false, speed = 1, ctl = null, nextT = null, token = 0;
   const flow = () => state.alur[cur];
 
   const stopAll = () => { token++; clearTimeout(nextT); ctl?.stop(); };
@@ -36,7 +38,9 @@ export async function renderAlur(view) {
   function draw() {
     const f = flow(), s = f.langkah[step];
     setAccent(f.aksen, f.latar);
-    const tabs = state.alur.map((x, i) => `<button class="nb" data-t="${i}" aria-pressed="${i === cur}">${esc(x.judul)}</button>`).join("");
+    const mi = MOD.findIndex((m) => m.f.includes(cur));
+    const tabs = MOD.map((m, i) => `<button class="nb" data-mo="${i}" aria-pressed="${i === mi}">${iconSvg(m.ik, 15)} ${m.l}</button>`).join("") +
+      (MOD[mi].s ? `<span class="sp">${MOD[mi].f.map((x, i) => `<button class="nb" data-t="${x}" aria-pressed="${x === cur}">${MOD[mi].s[i]}</button>`).join("")}</span>` : "");
     const steps = f.langkah.map((l, i) => `<button class="step ${i === step ? "on" : i < step ? "done" : ""}" data-s="${i}" data-ref="proses${cur + 1}-langkah${i + 1}" data-label="${esc(f.judul)}, langkah ${i + 1}: ${esc(l.judul)}" aria-label="Langkah ${i + 1}: ${esc(l.judul)}">` +
       `<div class="ico">${iconSvg(l.ikon)}</div>${i + 1}. ${esc(l.judul)}<small>${esc(l.aktor)}</small></button>`).join("");
     const rules = (s.aturan || []).map((id) => `<a class="src" href="${linkTo(pageOfReq(id), id)}">${id}</a>`).join("");
@@ -59,8 +63,9 @@ export async function renderAlur(view) {
   const go = (n) => { step = Math.max(0, Math.min(flow().langkah.length - 1, n)); draw(); };
 
   view.onclick = (e) => {
-    const t = e.target.closest("[data-t]"), s = e.target.closest("[data-s]"), a = e.target.closest("[data-a]")?.dataset.a, sp = e.target.closest("[data-sp]");
-    if (t) { auto = false; cur = +t.dataset.t; step = 0; draw(); }
+    const mo = e.target.closest("[data-mo]"), t = e.target.closest("[data-t]"), s = e.target.closest("[data-s]"), a = e.target.closest("[data-a]")?.dataset.a, sp = e.target.closest("[data-sp]");
+    if (mo) { auto = false; cur = MOD[+mo.dataset.mo].f[0]; step = 0; draw(); }
+    else if (t) { auto = false; cur = +t.dataset.t; step = 0; draw(); }
     else if (s) { auto = false; go(+s.dataset.s); }
     else if (a === "prev") { auto = false; go(step - 1); }
     else if (a === "next") { auto = false; go(step + 1); }

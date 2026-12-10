@@ -13,7 +13,7 @@ Batasnya: file terenkripsi bisa diunduh siapa pun, jadi kekuatan perlindungan sa
 
 ## Isi situs
 
-Beranda memuat ringkasan dan kemajuan pertanyaan. Setiap bab punya kebutuhan yang bisa difilter menurut prioritas dan sumber; klik sebuah kebutuhan untuk melihat detail dan pertanyaan terkaitnya. Halaman **Alur proses** memutar empat proses bisnis langkah demi langkah, dan tiap langkah punya adegan layar aplikasi (web dan ponsel) yang dimainkan seperti operator sungguhan (ketik, klik, hasil hitung, aturan yang aktif), dan halaman **Mockup** berisi enam layar yang bisa dicoba. Kotak cari menjangkau 151 kebutuhan, 39 pertanyaan, dan semua judul bagian (tekan `/`).
+Beranda memuat ringkasan dan kemajuan pertanyaan. Setiap bab punya kebutuhan yang bisa difilter menurut prioritas dan sumber; klik sebuah kebutuhan untuk melihat detail dan pertanyaan terkaitnya. Halaman **Alur proses** memutar empat proses bisnis langkah demi langkah, dan tiap langkah punya adegan layar aplikasi (web dan ponsel) yang dimainkan seperti operator sungguhan (ketik, klik, hasil hitung, aturan yang aktif), dan halaman **Mockup** dikelompokkan menurut modul (Remunerasi, SPPD, Pelatihan) dengan sepuluh layar yang bisa dicoba. Tab Alur memakai urutan modul yang sama. Kotak cari menjangkau 151 kebutuhan, 39 pertanyaan, dan semua judul bagian (tekan `/`).
 
 ## Menjalankan di komputer
 
