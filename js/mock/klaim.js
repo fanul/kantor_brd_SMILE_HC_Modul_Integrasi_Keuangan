@@ -1,4 +1,4 @@
-// Mockup web: klaim atau pertanggungjawaban, daftar dokumen, batas 10 hari kerja, dan transportasi darat tanpa bukti.
+// Mockup web: klaim atau pertanggungjawaban, daftar dokumen, batas 10 hari kerja (terlambat lewat persetujuan HC), dan transportasi darat tanpa bukti.
 import { jget } from "../state.js";
 import { frame, pills, bindPills, chip, rp } from "./kit.js";
 
@@ -20,14 +20,14 @@ export async function mountKlaim(el) {
     const done = Object.values(s.docs).filter(Boolean).length, p = PAIR[s.pair];
     const late = s.hari > 10, flags = [];
     if (s.bukti === "tidak") flags.push(chip("Tanpa bukti", "warn"));
-    if (late) flags.push(chip("Lewat 10 hari kerja", "bad"));
+    if (late) flags.push(chip("Lewat 10 hari kerja: ditandai terlambat, perlu persetujuan HC", "warn"));
     if (done < DOC.length) flags.push(chip(`${DOC.length - done} dokumen belum lengkap`, "bad"));
     el.querySelector("#o").innerHTML = `<h4>Hasil klaim</h4><div class="mk-big">${s.bukti === "tidak" ? rp(p[2]) : "Sesuai bukti"}</div>
       <small>${s.bukti === "tidak" ? `Tarif tabel Lampiran IV: ${p[0]}, ${p[1]} km` : "Diganti sesuai bukti yang sah, dibatasi ketentuan Perdir"}</small>
       <div class="mk-bar"><i style="width:${(done / DOC.length) * 100}%"></i></div><small>${done} dari ${DOC.length} dokumen lengkap</small>
       <div class="mk-msg">${flags.join("") || chip("Siap diverifikasi", "ok")}</div>
       <p class="sm">${s.jalur === "pk" ? "Persekot dipertanggungjawabkan: sisa dikembalikan, kekurangan dibayar." : "Penggantian dibayar setelah verifikasi."}</p>
-      <button class="mk-btn" ${done === DOC.length && !late ? "" : "disabled"}>Kirim ke verifikasi Keuangan</button>`;
+      <button class="mk-btn" ${done === DOC.length ? "" : "disabled"}>${late ? "Kirim lewat persetujuan HC" : "Kirim ke verifikasi Keuangan"}</button>`;
   };
   el.addEventListener("change", (e) => { const d = e.target.dataset.d; if (d) { s.docs[d] = e.target.checked; draw(); } });
   el.addEventListener("input", (e) => { if (e.target.id === "hr") { s.hari = +e.target.value; draw(); } });

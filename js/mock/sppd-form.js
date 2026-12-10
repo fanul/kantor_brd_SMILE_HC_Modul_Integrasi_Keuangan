@@ -26,7 +26,7 @@ export async function mountSppdForm(el) {
     const msg = [];
     if (!(days >= 1)) msg.push(chip("Tanggal pulang lebih awal dari berangkat", "bad"));
     if (late > 3) msg.push(chip(`Backdate ${late} hari: ditolak (batas 3 hari kalender)`, "bad"));
-    else if (late > 0) msg.push(chip(`Backdate ${late} hari: butuh persetujuan atasan langsung`, "warn"));
+    else if (late > 0) msg.push(chip(`Backdate ${late} hari: butuh persetujuan berjenjang (atasan langsung dan Kepala Unit)`, "warn"));
     if (s.tabrak === "ketat") msg.push(chip("Tanggal bertabrakan: pengajuan ditolak (1 hari 1 SPPD)", "bad"));
     if (s.tabrak === "longgar") msg.push(chip("Tabrakan terdeteksi: uang saku dibayar sekali per hari, ditanggung SPPD dengan uang saku lebih besar", "warn"));
     const ok = days >= 1 && late <= 3 && s.tabrak !== "ketat";

@@ -4,7 +4,7 @@ import { wheelPick } from "../../ui/wheelpick.js";
 import { esc, opsi, rp } from "./fn.js";
 import { kompHtml } from "./komp.js";
 
-const MODA = [["udara", "Udara"], ["darat", "Darat"], ["laut", "Laut"]];
+const MODA = [["udara", "Udara"], ["kereta", "Kereta api"], ["bus", "Bus"], ["laut", "Laut"]];
 
 function legs(f, val, cfg) {
   const list = Array.isArray(val) ? val : [];

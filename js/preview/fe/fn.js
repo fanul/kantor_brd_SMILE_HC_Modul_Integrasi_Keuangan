@@ -51,7 +51,21 @@ export function makeFn(cfg, data) {
     lv: (g) => (g >= 17 ? "L1" : g >= 14 ? "L2" : g >= 9 ? "L3" : "L4"),
     lnT: (neg, k, lvl) => { const t = data.tarifLn?.[neg]; return t ? (lvl ? t[k][lvl] : t[k]) : 0; },
     lnMusim: (neg) => !!data.tarifLn?.[neg]?.musim,
-    modaOf: (m) => ({ udara: "pesawat", darat: "bus", laut: "kapal" }[m] || "pesawat"),
+    /** Musim dingin menurut negara dan bulan keberangkatan (Perdir 16 Ps.11(2)). */
+    lnDingin: (neg, tgl) => !!data.tarifLn?.[neg]?.musim?.includes(+String(tgl).slice(5, 7)),
+    tahun: (tgl) => +String(tgl).slice(0, 4),
+    /** Jenis d memakai Lampiran III (enam negara berbatasan), selebihnya Lampiran II. Tingkat struktural menurut jabatan, lainnya menurut grade. */
+    lnBatas: (neg) => !!data.tarifLnB?.[neg],
+    lnTarif: (d, p, k) => {
+      if (d.kegLn === "d") { const t = data.tarifLnB?.[d.negara]; return t ? t[k][p.kel === "asdep" ? "t2" : p.kel === "kabag" ? "t3" : p.grade >= 14 ? "n1418" : p.grade >= 9 ? "n913" : "n18"] : 0; }
+      const t = data.tarifLn?.[d.negara]; return t ? t[k][p.grade >= 17 ? "L1" : p.grade >= 14 ? "L2" : p.grade >= 9 ? "L3" : "L4"] : 0;
+    },
+    lnTiket: (d) => (d.kegLn === "d" ? data.tarifLnB?.[d.negara]?.tiket : data.tarifLn?.[d.negara]?.tiket) || 0,
+    /** Pakaian jas dan musim dingin menurut tingkat jabatan (Lampiran IV): asdep dan setingkat t2, kabid dan setingkat t3, selebihnya non struktural. */
+    tingkatJas: (p) => (p.kel === "asdep" ? "t2" : p.kel === "kabag" ? "t3" : "ns"),
+    modaOf: (m) => ({ udara: "pesawat", kereta: "ka", bus: "bus", darat: "bus", laut: "kapal" }[m] || "pesawat"),
+    /** Bantuan transportasi sekali per perjalanan, dari rute yang berhak (Perdir 26 Ps.19(3)b dan (4)b). */
+    bantMax: (m) => Math.max(0, ...(m.legs || []).map((g) => data.tarif.bantuan[{ udara: "pesawat", kereta: "ka", bus: "bus", laut: "kapal" }[g.moda] || "bus"] || 0)),
     angg: ang, refl: (k) => (cfg.ref || []).find((r) => r[0] === k)?.[1] || "-",
     opl: (lst, v) => (cfg[lst] || []).find((o) => o[0] === v)?.[1] || v,
     // Honorarium instruktur dan penguji internal menurut jabatan (Perdir 36 Ps.14(1)): t1 Deputi Direktur, t2 Kakacab/Asdep/Analis, t3 Kabid, t4 staf
