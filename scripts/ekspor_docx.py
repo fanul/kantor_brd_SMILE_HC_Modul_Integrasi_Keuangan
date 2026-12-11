@@ -20,8 +20,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ekspor.blok import Konversi, _rapikan, inline  # noqa: E402
 from ekspor.docx_xml import Dokumen  # noqa: E402
 from ekspor.pohon import urai  # noqa: E402
+from ekspor.sketsa import nomor_berikut, tambah as sketsa  # noqa: E402
 
 AKAR = Path(__file__).resolve().parent.parent
+MODUL = {"remunerasi": ("rem", "2.2"), "sppd": ("sppd", "2.3"), "pelatihan": ("pel", "2.4")}  # halaman modul yang mendapat sketsa layar
 URUT = ["Dokumen", "Bab 1", "Bab 2 Kebutuhan Operasional", "Bab 3", "Lampiran"]
 
 
@@ -77,6 +79,8 @@ def main():
     d = Dokumen("BRD Modul Keuangan SMILE-HC", f"BRD Modul Keuangan SMILE-HC · {ver} · bukan dokumen resmi sampai ditandatangani")
     sampul(d, ver, tgl, a.alamat, os.environ.get("BRD_SANDI"))
     k = Konversi(d, keb, pert)
+    pv = sumber / "data" / "preview.json"
+    preview = json.loads(pv.read_text(encoding="utf-8")) if pv.exists() else None
     jumlah = 0
     for grup in URUT:
         for h in [x for x in halaman if x["grup"] == grup]:
@@ -89,6 +93,9 @@ def main():
                 if h["slug"] == "dokumen": pohon.anak = [x for x in pohon.anak if not (hasattr(x, "tag") and x.tag == "h2")]
                 for x in k.xml(pohon):
                     d.tambah(x)
+            if h["slug"] in MODUL and preview:
+                kunci, prefix = MODUL[h["slug"]]
+                sketsa(d, kunci, preview[kunci], nomor_berikut(sumber, h["slug"], prefix))
             jumlah += 1
     Path(a.keluar).parent.mkdir(parents=True, exist_ok=True)
     d.simpan(a.keluar)
