@@ -1,10 +1,10 @@
 // Tampilan wizard keputusan audit: pengantar, satu temuan per langkah, dan ringkasan.
 import { esc } from "../state.js";
 
-export const KEL = { A: "Preview perlu diperbaiki", B: "BRD tidak selaras", C: "Belum diperagakan", D: "Cek dokumen asli" };
+export const KEL = { A: "Preview perlu diperbaiki", B: "BRD tidak selaras", C: "Belum diperagakan", D: "Cek dokumen asli", E: "Konfirmasi narasi" };
 const TING = { tinggi: "Tinggi", sedang: "Sedang", rendah: "Rendah" };
 export const TUNGGU = ["tunda", "owner", "anda"];
-export const BIARKAN = ["biarkan", "luar", "contoh", "label", "public", "blok", "info", "asumsi", "q36", "tanpa-kanwil"];
+export const BIARKAN = ["biarkan", "luar", "contoh", "label", "public", "blok", "info", "asumsi", "q36", "tanpa-kanwil", "benar"];
 
 export const opsiOf = (it, k) => it.opsi.find((o) => o.k === k);
 export function golongan(it, d) {
@@ -18,7 +18,7 @@ const chips = (name, opts, cur) => `<div class="au-chips" role="group" aria-labe
 export function introHtml(S) {
   const n = S.items.length, done = S.items.filter((i) => S.dec[i.id]?.o).length;
   return `<section class="clay au-intro" data-ref="audit-pengantar" data-label="Pengantar keputusan audit"><h2>Putuskan temuan audit</h2>` +
-    `<p>${n} temuan dari audit BRD terhadap Perdir, catatan pemilik, dan Preview. <b>Tidak ada yang diubah sebelum Anda memutuskan.</b> Pilih satu tindakan untuk tiap temuan, tulis catatan bila perlu, lalu salin ringkasannya.</p>` +
+    `<p>${n} butir dari audit BRD terhadap Perdir, catatan pemilik, dan Preview, ditambah konfirmasi hasil penyelarasan narasi dengan template. <b>Tidak ada yang diubah sebelum Anda memutuskan.</b> Pilih satu tindakan untuk tiap temuan, tulis catatan bila perlu, lalu salin ringkasannya.</p>` +
     `<p class="au-prog"><b>${done}</b> dari ${n} sudah diputuskan. Pilihan tersimpan di perangkat ini.</p>` +
     `<div class="au-fil"><div><small>Kelompok</small>${chips("kel", [["semua", "Semua"], ...Object.entries(KEL)], S.filter.kel)}</div>` +
     `<div><small>Tingkat</small>${chips("ting", [["semua", "Semua"], ...Object.entries(TING)], S.filter.ting)}</div>` +
