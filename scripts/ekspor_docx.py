@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ekspor import artefak, gambar_nama, sampul as sp, sketsa  # noqa: E402
 from ekspor.blok import Konversi  # noqa: E402
 from ekspor.docx_xml import Dokumen  # noqa: E402
-from ekspor.susun import KETERLACAKAN_LAMA, fragmen, tulis  # noqa: E402
+from ekspor.susun import KETERLACAKAN_LAMA, bab_induk, fragmen, tulis  # noqa: E402
 from ekspor.susun import artefak as is_artefak  # noqa: E402
 
 AKAR = Path(__file__).resolve().parent.parent
@@ -43,26 +43,28 @@ def _files(sumber, h):
 
 
 def utama(sumber, halaman, keb, pert, preview, sketsa_png, ver, tgl, alamat, sandi, sketsa_otomatis):
-    d = Dokumen(sp.JUDUL, f"{sp.JUDUL} · {ver} · bukan dokumen resmi sampai ditandatangani")
+    """Urutan seperti template: sampul + Daftar Isi, Riwayat Perubahan, Akses ke Sistem, lalu bab-bab."""
+    d = Dokumen(sp.JUDUL)
     sp.sampul(d, ver, tgl)
-    sp.akses(d, alamat, sandi)
-    sp.daftar_isi(d)
     k = Konversi(d, keb, pert, sketsa_png, artefak=False)
-    jumlah = 0
+    files = [f for f in fragmen(sumber, "dokumen") if "riwayat" in f.name]
+    if files:  # halaman tanpa nomor, tidak masuk daftar isi
+        sp.judul_isi(d, "Riwayat Perubahan")
+        _isi_tanpa_judul(d, k, files)
+    sp.akses(d, alamat, sandi)
+    jumlah, bab = 0, set()
     for h in halaman:
-        if is_artefak(h): continue
-        if h["slug"] == "dokumen":  # hanya Riwayat Perubahan, sebagai halaman tanpa nomor seperti template
-            files = [f for f in fragmen(sumber, "dokumen") if "riwayat" in f.name]
-            if files:
-                d.paragraf([("Riwayat Perubahan", {})], gaya_p="JudulIsi")
-                _isi_tanpa_judul(d, k, files)
-            continue
-        if not tulis(d, k, h["judul"], _files(sumber, h)): continue
+        if is_artefak(h) or h["slug"] == "dokumen": continue
+        files = _files(sumber, h)
+        if not files: continue
+        induk = bab_induk(h, bab)
+        if induk: d.judul_h(1, induk)
+        tulis(d, k, h["judul"], files)
         jumlah += 1
         if sketsa_otomatis and h["slug"] in MODUL and preview:
             kunci, prefix = MODUL[h["slug"]]
             sketsa.tambah(d, kunci, preview[kunci], sketsa.nomor_berikut(sumber, h["slug"], prefix), preview["peg"])
-        if h["slug"] == "penutup": sp.pendukung(d, alamat)
+        if h["slug"] == "penutup" and not any("Dokumen pendukung" in f.read_text(encoding="utf-8") for f in files): sp.pendukung(d, alamat)
     return d, jumlah
 
 
@@ -88,7 +90,7 @@ def main():
         sys.exit("sumber/ tidak ditemukan. Jalankan dulu: BRD_SANDI=... node scripts/kunci.mjs buka")
     halaman, keb, pert, preview = muat(sumber)
     ver, tgl = sp.versi(sumber)
-    png = gambar_nama.semua(preview) if preview else {}
+    png = gambar_nama.semua(preview, monokrom=True) if preview else {}
     d, jumlah = utama(sumber, halaman, keb, pert, preview, png, ver, tgl, a.alamat, os.environ.get("BRD_SANDI"), a.sketsa_otomatis or sketsa.AKTIF)
     keluar = Path(a.keluar or Path(a.folder) / UTAMA)
     keluar.parent.mkdir(parents=True, exist_ok=True)

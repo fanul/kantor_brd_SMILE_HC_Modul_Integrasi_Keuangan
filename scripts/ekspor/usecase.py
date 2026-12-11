@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw
 from .wireframe import font
 
 S = 2  # faktor supersampling
-GARIS, TEKS, OVAL, BATAS = "#3A3A4C", "#1F1B3A", "#F3EFFF", "#8B74E8"
+GARIS, TEKS, OVAL, BATAS = "#000000", "#000000", "#FFFFFF", "#000000"  # hitam putih seperti gambar UML template
 OV_H, JEDA, ATAS = 46, 12, 70
 
 
@@ -25,7 +25,7 @@ def _bungkus(d, s, maks, f):
 
 def _aktor(d, x, y, nama, f):
     """Stick figure berpusat di x, kepala di y."""
-    w = 2 * S
+    w = S + 1
     d.ellipse([x - 13 * S, y, x + 13 * S, y + 26 * S], outline=GARIS, width=w)
     d.line([x, y + 26 * S, x, y + 70 * S], fill=GARIS, width=w)
     d.line([x - 26 * S, y + 40 * S, x + 26 * S, y + 40 * S], fill=GARIS, width=w)
@@ -37,7 +37,7 @@ def _aktor(d, x, y, nama, f):
 
 
 def _oval(d, cx, cy, lebar, teks, f):
-    d.ellipse([cx - lebar / 2, cy - OV_H * S / 2, cx + lebar / 2, cy + OV_H * S / 2], fill=OVAL, outline=GARIS, width=2 * S)
+    d.ellipse([cx - lebar / 2, cy - OV_H * S / 2, cx + lebar / 2, cy + OV_H * S / 2], fill=OVAL, outline=GARIS, width=S + 1)
     baris = _bungkus(d, teks, lebar - 50 * S, f)[:2]
     for i, b in enumerate(baris):
         d.text((cx, cy + (i - (len(baris) - 1) / 2) * 15 * S), b, fill=TEKS, font=f, anchor="mm")
@@ -51,7 +51,7 @@ def gambar(kiri, fungsi_kiri, kanan=None, fungsi_kanan=(), judul="SMILE-HC Modul
     im = Image.new("RGB", (W * S, H * S), "white"); d = ImageDraw.Draw(im)
     f, fb = font(13 * S), font(14 * S, True)
     bx0, bx1 = (180 if dua else 200), (820 if dua else 960)
-    d.rounded_rectangle([bx0 * S, 20 * S, bx1 * S, (H - 12) * S], radius=14 * S, outline=BATAS, width=2 * S)
+    d.rectangle([bx0 * S, 20 * S, bx1 * S, (H - 12) * S], outline=BATAS, width=S)
     d.text(((bx0 + bx1) / 2 * S, 42 * S), judul, fill=TEKS, font=fb, anchor="mm")
 
     def kolom(fungsi, cx, lebar, ax, ay, sisi):
@@ -60,7 +60,7 @@ def gambar(kiri, fungsi_kiri, kanan=None, fungsi_kanan=(), judul="SMILE-HC Modul
         for i, t in enumerate(fungsi):
             cy = (y0 + i * (OV_H + JEDA)) * S
             tepi = cx * S - sisi * lebar * S / 2
-            d.line([ax, ay, tepi, cy], fill=GARIS, width=3)
+            d.line([ax, ay, tepi, cy], fill=GARIS, width=S + 1)
             _oval(d, cx * S, cy, lebar * S, t, f)
 
     ay = (H / 2 - 70) * S

@@ -12,6 +12,7 @@ except ImportError:  # pragma: no cover
     Image = None
 
 FONT = ["/System/Library/Fonts/Supplemental/Arial.ttf", "/System/Library/Fonts/Helvetica.ttc", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "C:/Windows/Fonts/arial.ttf"]
+HITAM, PUTIH = "#000000", "#FFFFFF"  # monokrom seperti diagram template: kotak putih bergaris hitam, panah hitam
 PENUTUP = {"[[": "]]", "[(": ")]", "((": "))", "[": "]", "(": ")", "{": "}"}
 NODE = re.compile(r'^([A-Za-z_]\w*)\s*(\[\[|\[\(|\(\(|\[|\(|\{)\s*(?:"(.*)"|(.*?))\s*(\]\]|\)\]|\)\)|\]|\)|\})\s*$', re.S)
 EDGE = re.compile(r'^(.*?)\s*(<-->|-->|---|-\.->|==>)\s*(?:\|"?([^|]*?)"?\|\s*)?(.*)$')
@@ -147,8 +148,8 @@ def gambar(src):
     W = int(max([kanan] + [b[3] for b in kotak] + [v + 230 for v in samping.values()]) + 40); H = int(max([pos[k][1] + ukuran[k][2] for k in pos] + [b[4] for b in kotak]) + 40)
     im = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(im)
     for judul, x0, y0, x1, y1 in kotak:
-        d.rounded_rectangle([x0, y0, x1, y1], radius=16, fill="#FAF8FF", outline="#B9AEE6", width=2)
-        d.text((x0 + 14, y0 + 12), judul, fill="#5B45C9", font=_font(15))
+        d.rectangle([x0, y0, x1, y1], fill=PUTIH, outline=HITAM, width=1)
+        d.text((x0 + 14, y0 + 12), judul, fill=HITAM, font=_font(15))
     def tengah(k): return pos[k][0] + ukuran[k][1] / 2, pos[k][1] + ukuran[k][2] / 2
     def tepi(k, tx, ty):
         cx, cy = tengah(k); w, h = ukuran[k][1] / 2, ukuran[k][2] / 2
@@ -160,29 +161,29 @@ def gambar(src):
         tl = _bungkus(d, lab, fk, 190); lw = max(d.textlength(x, font=fk) for x in tl) + 8
         if ratakiri: mx += lw / 2 + 8
         d.rectangle([mx - lw / 2, my - 9 * len(tl) - 2, mx + lw / 2, my + 9 * len(tl) + 2], fill="white")
-        for i, x in enumerate(tl): d.text((mx, my + (i - (len(tl) - 1) / 2) * 16), x, fill="#3F3A63", font=fk, anchor="mm")
+        for i, x in enumerate(tl): d.text((mx, my + (i - (len(tl) - 1) / 2) * 16), x, fill=HITAM, font=fk, anchor="mm")
     for a, b, lab in sisi:
         if a == b: continue
         (ax, ay), (bx, by) = tengah(a), tengah(b)
         if (a, b, lab) in samping:
             xr = samping[(a, b, lab)]; sx, ex = pos[a][0] + ukuran[a][1], pos[b][0] + ukuran[b][1]
-            d.line([(sx, ay), (xr, ay), (xr, by), (ex, by)], fill="#6F59D4", width=2)
-            d.polygon([(ex, by), (ex + 11, by - 5), (ex + 11, by + 5)], fill="#6F59D4")
+            d.line([(sx, ay), (xr, ay), (xr, by), (ex, by)], fill=HITAM, width=2)
+            d.polygon([(ex, by), (ex + 11, by - 5), (ex + 11, by + 5)], fill=HITAM)
             if lab: label(xr, ay + (by - ay) * .22, lab, True)
             continue
         mid = ((ax + bx) / 2, (ay + by) / 2)
         p1, p2 = tepi(a, bx, by), tepi(b, ax, ay)
-        d.line([p1, p2], fill="#6F59D4", width=2)
+        d.line([p1, p2], fill=HITAM, width=2)
         ang = math.atan2(p2[1] - p1[1], p2[0] - p1[0])
-        d.polygon([p2, (p2[0] - 11 * math.cos(ang - .4), p2[1] - 11 * math.sin(ang - .4)), (p2[0] - 11 * math.cos(ang + .4), p2[1] - 11 * math.sin(ang + .4))], fill="#6F59D4")
+        d.polygon([p2, (p2[0] - 11 * math.cos(ang - .4), p2[1] - 11 * math.sin(ang - .4)), (p2[0] - 11 * math.cos(ang + .4), p2[1] - 11 * math.sin(ang + .4))], fill=HITAM)
         if lab: label(mid[0], mid[1], lab)
     for k in simpul:
         x, y = pos[k]; w, h = ukuran[k][1], ukuran[k][2]; bentuk = simpul[k][1]
-        if bentuk == "{": d.polygon([(x + w / 2, y), (x + w, y + h / 2), (x + w / 2, y + h), (x, y + h / 2)], fill="#FFF1CF", outline="#C99A1E")
-        elif bentuk in ("(", "(("): d.rounded_rectangle([x, y, x + w, y + h], radius=h // 2 if h < 50 else 18, fill="#DCF5E6", outline="#3FB27A", width=2)
-        else: d.rounded_rectangle([x, y, x + w, y + h], radius=10, fill="#ECE6FF", outline="#8B74E8", width=2)
+        if bentuk == "{": d.polygon([(x + w / 2, y), (x + w, y + h / 2), (x + w / 2, y + h), (x, y + h / 2)], fill=PUTIH, outline=HITAM, width=2)
+        elif bentuk in ("(", "(("): d.rounded_rectangle([x, y, x + w, y + h], radius=h // 2 if h < 50 else 18, fill=PUTIH, outline=HITAM, width=2)
+        else: d.rectangle([x, y, x + w, y + h], fill=PUTIH, outline=HITAM, width=2)
         t = ukuran[k][0]
-        for i, x2 in enumerate(t): d.text((x + w / 2, y + h / 2 + (i - (len(t) - 1) / 2) * 24), x2, fill="#2A2547", font=f, anchor="mm")
+        for i, x2 in enumerate(t): d.text((x + w / 2, y + h / 2 + (i - (len(t) - 1) / 2) * 24), x2, fill=HITAM, font=f, anchor="mm")
     buf = io.BytesIO(); im.save(buf, "PNG", dpi=(150, 150))
     return buf.getvalue(), W, H
 

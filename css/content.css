@@ -148,3 +148,22 @@
   font-variant-numeric: tabular-nums;
 }
 
+.view table.ttd {
+  max-width: 640px;
+  margin: 18px auto;
+}
+
+.view table.ttd :is(th,td) {
+  border-bottom: 0;
+  text-align: center;
+  background: transparent;
+  font-weight: 700;
+}
+
+.view table.ttd tbody tr:nth-child(n+2) td {
+  height: 70px;
+  vertical-align: bottom;
+  font-weight: 500;
+  color: var(--ink);
+}
+

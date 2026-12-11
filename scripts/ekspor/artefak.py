@@ -15,12 +15,12 @@ KELOMPOK = [("REM", "Remunerasi"), ("SPD", "Perjalanan Dinas"), ("PEL", "Pelatih
 
 
 def _dok(judul, ver, tgl):
-    d = Dokumen(f"{sp.JUDUL} · Artefak {judul}", f"{sp.JUDUL} · Artefak {judul} · {ver}")
+    """Sampul bergaya sama dengan dokumen utama (Daftar Isi di halaman yang sama), lalu halaman Tentang artefak ini."""
+    d = Dokumen(f"{sp.JUDUL} · Artefak {judul}")
     sp.sampul(d, ver, tgl, sub=f"Artefak: {judul}")
-    d.paragraf([("Tentang artefak ini", {})], gaya_p="JudulIsi")
+    sp.judul_isi(d, "Tentang artefak ini")
     d.paragraf([(f"Artefak ini adalah dokumen pendukung BRD {sp.JUDUL} (file {UTAMA}) dengan versi yang sama. "
-                 "Isi dokumen utama merujuk ke artefak ini lewat ID kebutuhan, misalnya (SPD-14), dan ID pertanyaan, misalnya (Q30).", {})])
-    sp.daftar_isi(d)
+                 "Situs BRD merujuk ke artefak ini lewat ID kebutuhan, misalnya SPD-14, dan ID pertanyaan, misalnya Q30.", {})])
     return d
 
 

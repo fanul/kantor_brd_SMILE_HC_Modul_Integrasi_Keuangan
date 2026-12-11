@@ -35,16 +35,17 @@ def urai_er(baris):
 
 def tabel(d, simpul, sisi):
     """Diagram ER sebagai dua tabel: entitas beserta atributnya, dan hubungan antar entitas dengan kardinalitasnya."""
-    kep = lambda *h: [[d.para_xml([(x, {"b": True})])] for x in h]
+    sel = lambda t, f=None: d.para_xml([(t, f or {})], gaya_p="Sel")
+    kep = lambda *h: [[sel(x, {"b": True})] for x in h]
     ent = [kep("Entitas", "Atribut")]
     for lab, _ in simpul.values():
         nama, *attr = lab.split("\n")
-        ent.append([[d.para_xml([(nama, {"b": True})])], [d.para_xml([(x, {"kode": True})]) for x in attr] or [d.para_xml([("(atribut tidak dirinci)", {"i": True, "warna": "7A7399"})])]])
+        ent.append([[sel(nama, {"b": True})], [sel(x, {"kode": True, "sz": 18}) for x in attr] or [sel("(atribut tidak dirinci)", {"i": True})]])
     rel = [kep("Entitas", "Hubungan", "Entitas terkait", "Kardinalitas")]
     nm = lambda k: simpul[k][0].split("\n")[0]
     for a, c, lab in sisi:
         m = re.match(r"^(.*) \((.*) : (.*)\)$", lab)
         teks, kiri, kanan = m.groups() if m else (lab, "", "")
-        rel.append([[d.para_xml([(nm(a), {})])], [d.para_xml([(teks, {"i": True})])], [d.para_xml([(nm(c), {})])], [d.para_xml([(f"{kiri} : {kanan}", {})])]])
+        rel.append([[sel(nm(a))], [sel(teks, {"i": True})], [sel(nm(c))], [sel(f"{kiri} : {kanan}")]])
     legenda = "Kardinalitas dibaca dari entitas pertama ke entitas kedua: 1 = tepat satu, 0..1 = nol atau satu, 0..N = nol sampai banyak, 1..N = satu sampai banyak."
-    return [d.tabel_xml(ent, [3, 7]), d.para_xml([], jarak=(0, 80)), d.tabel_xml(rel, [3, 3, 3, 2]), d.para_xml([(legenda, {"kecil": True, "warna": "7A7399"})])]
+    return [d.tabel_xml(ent, [3, 7]), d.para_xml([], jarak=(0, 80)), d.tabel_xml(rel, [3, 3, 3, 2]), d.para_xml([(legenda, {})], gaya_p="Tajuk")]

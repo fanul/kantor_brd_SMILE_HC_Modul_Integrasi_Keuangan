@@ -7,7 +7,7 @@ GB = re.compile(r"(?:^|/)([a-z]+-[a-z]+)\.png$")
 
 
 def _catatan(d, teks):
-    return d.para_xml([(teks, {"i": True, "warna": "7A7399"})], rata="center")
+    return d.para_xml([(teks, {"i": True})], gaya_p="Tajuk")
 
 
 def figur_usecase(d, a):

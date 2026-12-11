@@ -9,6 +9,7 @@ graft/
 *.sqlite
 node_modules/
 .DS_Store
+__pycache__/
 
 # Cache grafik trail, bisa dibuat ulang
 /graft/

@@ -8,6 +8,8 @@ Template: `BRD Modul Kehadiran v1.0.docx` (folder Downloads pemilik). Keputusan 
 - Tambahan: use case per peran, diagram alur per fitur, bagian Menu Karyawan dan Menu Admin di tiap fitur, lampiran Daftar Istilah dan Kode.
 - Dihapus dari dokumen utama dan jadi artefak terpisah: Pertanyaan terbuka Q1 sampai Q47, matriks keterlacakan + template parameter HCP + sumber dokumen + metode ekstraksi, dan tabel kebutuhan per ID.
 
+Lanjutan: alur penceritaan, pilihan kata, dan format Word mengikuti template penuh, lihat `docs/PANDUAN-GAYA.md`.
+
 ## Struktur target (urutan bab)
 
 Sampul (tabel metadata: Kode Dokumen, Divisi = Deputi Bidang Human Capital, Versi, Tanggal Pembuatan), Daftar Isi, Riwayat Perubahan, lalu:

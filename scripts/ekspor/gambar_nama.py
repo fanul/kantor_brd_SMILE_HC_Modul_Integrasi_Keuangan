@@ -3,6 +3,7 @@
 semua(preview) -> {"sppd-editor": png_bytes, ...}. Dipakai ekspor Word dan scripts/ekspor_gambar.py (situs).
 Nama: {rem|sppd|pel}-{daftar|wizard|editor|hp|detail|picker|upload|konfirmasi}, ditambah sppd-sarana, sppd-ta, sppd-batal, pel-pendamping.
 """
+import io
 import re
 import struct
 
@@ -51,13 +52,26 @@ def satu(nama, preview):
     return getattr(pop, tipe)(cfg, peg)
 
 
-def semua(preview):
-    """Semua sketsa yang bisa dibuat dari preview.json. Nama yang gagal (data preview kurang) dilewati."""
+def semua(preview, monokrom=False):
+    """Semua sketsa yang bisa dibuat dari preview.json. Nama yang gagal (data preview kurang) dilewati.
+    monokrom=True (ekspor Word): warna ungu tema situs diganti abu, seperti gambar template; nomor tanda tetap merah."""
     hasil = {}
     for n in nama_valid():
         try: hasil[n] = satu(n, preview)[0]
         except (KeyError, IndexError, TypeError, AttributeError): continue
+        if monokrom: hasil[n] = tanpa_ungu(hasil[n])
     return hasil
+
+
+def tanpa_ungu(png):
+    """Piksel bernada ungu (hue sekitar 225 sampai 305 derajat) diganti abu dengan kecerahan yang sama. wireframe*.py tidak diubah."""
+    from PIL import Image, ImageChops
+    im = Image.open(io.BytesIO(png)).convert("RGB")
+    h, s, _ = im.convert("HSV").split()
+    topeng = ImageChops.multiply(h.point(lambda x: 255 if 160 <= x <= 216 else 0), s.point(lambda x: 255 if x > 18 else 0))
+    abu = im.convert("L").convert("RGB")
+    b = io.BytesIO(); Image.composite(abu, im, topeng).save(b, "PNG", dpi=(150, 150))
+    return b.getvalue()
 
 
 def ukuran(png):
