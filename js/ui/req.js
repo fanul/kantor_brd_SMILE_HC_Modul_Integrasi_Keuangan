@@ -20,22 +20,30 @@ export function renderReqSlots(view) {
     slot.innerHTML = `<ul class="rl">${rows.map(item).join("")}</ul>`;
   }
   view.querySelectorAll(".rq").forEach((li) => {
-    const open = (e) => { if (!e.target.closest("a")) detail(li.id); };
+    const open = (e) => { if (!e.target.closest("a")) detailKebutuhan(li.id); };
     li.addEventListener("click", open);
     li.addEventListener("keydown", (e) => { if (e.key === "Enter") open(e); });
   });
 }
 
-function detail(id) {
-  const r = byId()[id], p = pageOf(r.halaman);
+/** Halaman tempat tabel ID kebutuhan berada: artefak "kebutuhan" bila ada, bila tidak halaman modulnya. */
+export const tempatKebutuhan = (r) => (pageOf("kebutuhan") ? "kebutuhan" : r.halaman);
+
+/** Dialog detail satu kebutuhan. Dipanggil dari daftar kebutuhan dan dari rujukan ID di teks (ui/rujuk.js). */
+export function detailKebutuhan(id) {
+  const r = byId()[id];
+  if (!r) return;
+  const p = pageOf(r.halaman), daftar = tempatKebutuhan(r);
   const qs = r.q.map((q) => `<a class="q" href="${linkTo("pertanyaan", q)}">${q}</a>`).join(" ") || "Tidak ada";
+  const ke = (slug, l) => (slug && slug !== state.cur ? ` <a class="nb" href="${linkTo(slug, r.id)}">${l}</a>` : "");
   const body = `<div class="tx">${r.teks}</div><p><b>Prioritas:</b> ${PRIO[r.prio]}</p>` +
     `<p><b>Sumber:</b> ${r.sumber.map((s) => `<span class="src">${esc(s)}</span>`).join("") || "Tidak dicatat"}</p>` +
     `<p><b>Pertanyaan terkait:</b> ${qs}</p>` +
-    `<p><button class="nb" id="cp">Salin link</button> <a class="nb" href="${linkTo(r.halaman, r.id)}">Buka di halaman</a></p>`;
+    `<p><button class="nb" id="cp">Salin link</button>${ke(p && r.halaman, `Buka di ${p?.judul || "halaman modul"}`)}` +
+    `${daftar !== r.halaman ? ke(daftar, "Lihat di daftar kebutuhan") : ""}</p>`;
   showDialog({ icon: p?.ikon, title: r.id, subtitle: p?.judul, body, accent: p && { a: p.aksen, t: p.latar } });
   $("cp").onclick = () => {
-    navigator.clipboard?.writeText(location.href.split("#")[0] + linkTo(r.halaman, r.id));
+    navigator.clipboard?.writeText(location.href.split("#")[0] + linkTo(daftar, r.id));
     $("cp").textContent = "Link tersalin";
   };
 }

@@ -13,9 +13,16 @@ export const SPECIAL = [
     ringkas: "Temuan audit BRD terhadap Perdir, catatan pemilik, dan Preview. Putuskan satu per satu; tidak ada yang diubah sebelum Anda memutuskan." },
 ];
 
-export const GROUPS = ["Mulai", "Dokumen", "Bab 1", "Bab 2 Kebutuhan Operasional", "Bab 3", "Preview", "Audit", "Lampiran"];
+export const GROUPS = ["Mulai", "Dokumen", "Bab 1", "Bab 2 Kebutuhan Operasional", "Bab 3", "Lampiran", "Artefak", "Preview", "Audit"];
 
+/** Keterangan kecil di bawah nama grup menu. Artefak adalah dokumen pendukung yang diekspor sebagai file Word sendiri. */
+export const GROUP_NOTE = { Artefak: "Dokumen pendukung, terpisah dari dokumen utama" };
+
+/** Halaman dalam urutan grup menu. Grup yang belum terdaftar di GROUPS ditaruh di akhir supaya tidak hilang dari menu. */
 export function orderedPages(halaman) {
   const all = [...SPECIAL, ...halaman];
-  return GROUPS.flatMap((g) => all.filter((p) => p.grup === g));
+  const lain = [...new Set(all.map((p) => p.grup))].filter((g) => !GROUPS.includes(g));
+  return [...GROUPS, ...lain].flatMap((g) => all.filter((p) => p.grup === g));
 }
+
+export const isArtefak = (p) => p?.grup === "Artefak";

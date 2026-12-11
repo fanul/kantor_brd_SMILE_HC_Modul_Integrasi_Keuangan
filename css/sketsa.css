@@ -1,0 +1,90 @@
+/* Sketsa layar terenkripsi (figure.wf, js/ui/gambar.js) dan rujukan ID kebutuhan di teks (button.rid, js/ui/rujuk.js) */
+
+figure.wf {
+  margin: 14px 0;
+  padding: 12px;
+  border-radius: 20px;
+  background: var(--main);
+  text-align: center;
+}
+
+figure.wf img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  cursor: zoom-in;
+}
+
+figure.wf.wf-hp img {
+  max-width: min(100%,300px);
+}
+
+figure.wf img:focus-visible {
+  outline: 3px solid var(--a);
+  outline-offset: 3px;
+}
+
+/* Kotak abu selama gambar didekripsi */
+figure.wf.wf-muat img {
+  width: 100%;
+  aspect-ratio: 1000/560;
+  background: var(--line);
+  color: transparent;
+  cursor: progress;
+}
+
+figure.wf.wf-hp.wf-muat img {
+  width: min(100%,300px);
+  aspect-ratio: 360/640;
+}
+
+figure.wf.wf-gagal img {
+  display: none;
+}
+
+figure.wf figcaption {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--mut);
+}
+
+.wf-err {
+  margin: 0 0 6px;
+}
+
+.db .wf-big {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+
+button.rid {
+  all: unset;
+  cursor: pointer;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: var(--t);
+  color: color-mix(in srgb,var(--a) 80%,#2b2350);
+  font-weight: 800;
+  font-size: .92em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  scroll-margin-top: 90px;
+}
+
+button.rid:hover {
+  background: color-mix(in srgb,var(--a) 22%,var(--t));
+}
+
+button.rid:focus-visible {
+  outline: 3px solid var(--a);
+  outline-offset: 2px;
+}

@@ -5,6 +5,9 @@ from . import wireframe, wireframe_pop as pop
 from .legenda import SKETSA
 from .legenda_pop import POPUP
 
+# Subbagian "Sketsa Layar dan Komponen UI" otomatis di akhir halaman modul. Mati sejak redesain: fragmen memuat sketsa
+# lewat figure.wf (lihat gambar_nama.py). Nyalakan dengan ekspor_docx.py --sketsa-otomatis atau ubah ke True.
+AKTIF = False
 POPUP_TIPE = {"detail", "picker", "upload", "konfirmasi", "sarana", "ta", "batal", "pendamping"}
 
 

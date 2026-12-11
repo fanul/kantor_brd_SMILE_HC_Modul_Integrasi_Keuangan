@@ -9,6 +9,9 @@ import { renderReqSlots, mountReqFilters } from "./ui/req.js";
 import { renderPertanyaan } from "./ui/pert.js";
 import { renderHome } from "./ui/home.js";
 import { renderFlows } from "./ui/flow.js";
+import { renderUseCases } from "./ui/usecase.js";
+import { renderGambar } from "./ui/gambar.js";
+import { renderRujukan } from "./ui/rujuk.js";
 import { mountMockSlots } from "./mock/index.js";
 import { renderPreview } from "./preview/index.js";
 import { renderAudit } from "./ui/audit.js";
@@ -127,6 +130,9 @@ export async function route() {
       mountReqFilters(view);
       await tick(); if (batal()) return;
       mountMockSlots(view);
+      renderRujukan(view);
+      renderUseCases(view);
+      renderGambar(view); // tidak ditunggu: sketsa muncul sendiri setelah didekripsi
       renderChips(view);
       await renderFlows(view);
     }

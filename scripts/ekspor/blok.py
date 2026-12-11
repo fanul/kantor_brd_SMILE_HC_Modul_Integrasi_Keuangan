@@ -2,6 +2,7 @@
 import re
 
 from . import diagram, er
+from .figur import figur_usecase, figur_wf
 from .pohon import Simpul
 
 BLOK = {"p", "div", "ul", "ol", "table", "figure", "h2", "h3", "h4", "pre", "section", "li", "dl", "details"}
@@ -52,8 +53,10 @@ def _tanpa_mock(anak):
 
 
 class Konversi:
-    def __init__(self, dok, kebutuhan, pertanyaan):
+    def __init__(self, dok, kebutuhan, pertanyaan, sketsa=None, artefak=False):
+        """sketsa: nama -> png (gambar_nama.semua). artefak=False: req-slot dan pert-slot tidak dirender (dokumen utama)."""
         self.d, self.keb, self.pert = dok, {k["id"]: k for k in kebutuhan}, pertanyaan
+        self.sketsa, self.artefak = sketsa or {}, artefak
 
     # ---- satu simpul menjadi daftar XML paragraf/tabel (dipakai di dalam sel juga) ----
     def xml(self, n, num=None, tebal=False):
@@ -77,8 +80,8 @@ class Konversi:
 
     def blok(self, a, num=None):
         d, t, k = self.d, a.tag, a.kelas
-        if "req-slot" in k: return self.kebutuhan_tabel((a.attrs.get("data-ids") or "").split(","))
-        if "pert-slot" in k: return self.pertanyaan_blok()
+        if "req-slot" in k: return self.kebutuhan_tabel((a.attrs.get("data-ids") or "").split(",")) if self.artefak else []
+        if "pert-slot" in k: return self.pertanyaan_blok() if self.artefak else []
         if "mock-slot" in k: return []
         if t in ("h2", "h3", "h4"): return [d.para_xml(_rapikan(inline(a)), gaya_p={"h2": "Heading2", "h3": "Heading3", "h4": "Heading4"}[t])]
         if t == "p": return [d.para_xml(_rapikan(inline(a)), num=num)] if _rapikan(inline(a)) else []
@@ -134,6 +137,8 @@ class Konversi:
 
     def gambar(self, a):
         d, out = self.d, []
+        if "usecase" in a.kelas: return figur_usecase(d, a) + self._caption(a)
+        if "wf" in a.kelas: return figur_wf(d, a, self.sketsa) + self._caption(a)
         pre = next(a.cari("pre"), None)
         if pre is not None:
             src = pre.teks(mentah=True)

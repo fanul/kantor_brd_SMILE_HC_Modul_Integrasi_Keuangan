@@ -1,7 +1,7 @@
 // Menu samping: halaman dikelompokkan per bab. Di layar lebar menu selalu terbuka.
 import { state, $, esc } from "../state.js";
 import { iconSvg } from "./icons.js";
-import { orderedPages } from "../pages.js";
+import { orderedPages, GROUP_NOTE } from "../pages.js";
 
 function setMenu(open) {
   $("side").classList.toggle("open", open);
@@ -13,8 +13,12 @@ function setMenu(open) {
 export function renderSidebar() {
   let last = "", html = "";
   for (const p of orderedPages(state.halaman)) {
-    if (p.grup !== last) { html += `<li class="gl" role="presentation">${esc(p.grup)}</li>`; last = p.grup; }
-    const st = p.slug === "pertanyaan" ? `<span class="st">${state.pertanyaan.filter((q) => q.status !== "terjawab").length}</span>` : "";
+    if (p.grup !== last) {
+      const note = GROUP_NOTE[p.grup] ? `<small class="gn">${esc(GROUP_NOTE[p.grup])}</small>` : "";
+      html += `<li class="gl" role="presentation">${esc(p.grup)}${note}</li>`; last = p.grup;
+    }
+    const st = p.slug === "pertanyaan" ? `<span class="st">${state.pertanyaan.filter((q) => q.status !== "terjawab").length}</span>`
+      : p.slug === "kebutuhan" ? `<span class="st">${state.kebutuhan.length}</span>` : "";
     html += `<li><a href="#/${p.slug}" data-slug="${p.slug}">${iconSvg(p.ikon, 20)}<span>${esc(p.judul)}</span>${st}</a></li>`;
   }
   $("nav").innerHTML = html;

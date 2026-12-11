@@ -19,5 +19,8 @@ export function closeDialog() {
 
 export function initDialog() {
   $("dx").addEventListener("click", closeDialog);
-  $("dlg").addEventListener("click", (e) => { if (e.target === $("dlg")) closeDialog(); });
+  $("dlg").addEventListener("click", (e) => {
+    // Klik di luar kartu, atau pada link ke halaman lain di dalam dialog, menutup dialog.
+    if (e.target === $("dlg") || e.target.closest?.('#db a[href^="#/"]')) closeDialog();
+  });
 }

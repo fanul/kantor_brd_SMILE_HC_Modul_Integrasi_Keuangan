@@ -1,6 +1,10 @@
 // Beranda: kartu modul, kemajuan pertanyaan, urutan rilis, dan pekerjaan yang menunggu.
-import { state, $, linkTo } from "../state.js";
+import { state, $, linkTo, pageOf } from "../state.js";
 import { iconSvg } from "./icons.js";
+import { SPECIAL } from "../pages.js";
+
+/** Tombol ke halaman lain, hanya bila halamannya ada (struktur menu bisa berubah lewat halaman.json). */
+const ke = (slug, l) => (pageOf(slug) || SPECIAL.some((p) => p.slug === slug) ? `<a class="nb" href="${linkTo(slug)}">${l}</a>` : "");
 
 const MODUL = [
   { k: "REM", slug: "remunerasi", l: "Remunerasi", ik: "wallet", a: "#3fb27a", t: "#dcf5e6", s: "Gaji, tunjangan, rumah jabatan, MPP" },
@@ -27,10 +31,12 @@ export function renderHome(view) {
   view.innerHTML = `<div class="tiles">${tiles}</div>` +
     `<div class="row2"><section class="clay"><h2>Kemajuan pertanyaan</h2><div class="rl2"><div class="ring" style="--p:${p};--q:${q}"><div><span><b>${c("terjawab")}</b>dari ${n}</span></div></div>` +
     `<div class="legend2"><span><i style="background:#3fb27a"></i>${c("terjawab")} terjawab</span><span><i style="background:#eaa92a"></i>${c("sebagian")} sebagian</span>` +
-    `<span><i style="background:#ee6f92"></i>${c("terbuka")} belum dijawab</span><a class="nb" href="#/pertanyaan">Lihat pertanyaan</a></div></div></section>` +
+    `<span><i style="background:#ee6f92"></i>${c("terbuka")} belum dijawab</span>${ke("pertanyaan", "Lihat pertanyaan")}</div></div></section>` +
     `<section class="clay"><h2>Urutan rilis</h2><ol class="tl">${rilis}</ol></section></div>` +
     `<section class="clay"><h2>Menunggu HCP</h2><p>Dua tabel belum bisa diisi dari dokumen yang ada. HCP perlu melengkapinya sebelum rilis pertama.</p>` +
-    `<div class="wait"><a class="nb" href="#/template">Buka template tabel</a><a class="nb" href="#/remunerasi">Baca aturan remunerasi</a></div></section>` +
-    `<section class="clay"><h2>Mulai dari mana?</h2><div class="wait"><a class="nb" href="#/preview-remunerasi">Preview Remunerasi</a><a class="nb" href="#/preview-sppd">Preview SPPD</a><a class="nb" href="#/preview-pelatihan">Preview Pelatihan</a>` +
-    `<a class="nb" href="#/sppd">Baca kebutuhan SPPD</a><a class="nb" href="#/dokumen">Riwayat perubahan</a></div></section>`;
+    `<div class="wait">${ke("template", "Buka template tabel")}${ke("remunerasi", "Baca aturan remunerasi")}</div></section>` +
+    `<section class="clay"><h2>Mulai dari mana?</h2><div class="wait">${ke("preview-remunerasi", "Preview Remunerasi")}${ke("preview-sppd", "Preview SPPD")}${ke("preview-pelatihan", "Preview Pelatihan")}` +
+    `${ke("sppd", "Baca modul SPPD")}${ke("dokumen", "Riwayat perubahan")}</div></section>` +
+    `<section class="clay"><h2>Artefak</h2><p>Dokumen pendukung yang terpisah dari dokumen utama dan diekspor sebagai file Word sendiri.</p>` +
+    `<div class="wait">${ke("kebutuhan", "Daftar kebutuhan per ID")}${ke("pertanyaan", "Pertanyaan terbuka")}${ke("keterlacakan", "Matriks keterlacakan")}${ke("template", "Template parameter HCP")}</div></section>`;
 }

@@ -73,14 +73,29 @@ def check_be(k, m):
                 pass
 
 
+SKETSA = {"rem": ("hp", "unggah"), "sppd": ("hp", "unggah", "sarana", "alasanBatal"), "pel": ("hp", "unggah")}  # data yang dibaca scripts/ekspor_gambar.py
+
+
+def check_rek_sketsa(k, m, ids):
+    for r in m.get("rek", []):
+        for i in re.findall(r"\b(?:REM|SPD|PEL|NFR|ARS|INT)-\d{2,3}\b", r[-1] if isinstance(r, list) else ""):
+            if i not in ids:
+                err(f"{k}/rek: kebutuhan {i} tidak ada di kebutuhan.json")
+    for kunci in SKETSA[k]:
+        if kunci not in m:
+            err(f"{k}: tanpa '{kunci}', sketsa {k} untuk figure.wf tidak bisa dibuat")
+
+
 def main():
     pv, be = load("preview.json"), load("backend.json")
+    ids = {r["id"] for r in load("kebutuhan.json")}
     for k in ("rem", "sppd", "pel"):
         check_modul(k, pv[k])
         check_be(k, be[k])
+        check_rek_sketsa(k, pv[k], ids)
     for e in errors:
         print("x", e)
-    print(f"preview: 3 modul, backend: {sum(len(s['langkah']) for m in be.values() for s in m['skenario'])} langkah, {len(errors)} galat")
+    print(f"preview: 3 modul, backend: {sum(len(s['langkah']) for m in be.values() for s in m['skenario'])} langkah, {len(errors)} error")
     return 1 if errors else 0
 
 

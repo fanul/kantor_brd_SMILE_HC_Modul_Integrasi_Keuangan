@@ -1,105 +1,102 @@
 #!/usr/bin/env python3
-"""Ekspor BRD (situs statis) menjadi dokumen Word.
+"""Ekspor BRD (situs statis) menjadi dokumen Word: dokumen utama dan tiga artefak.
 
-Pakai:  BRD_SANDI=... python3 scripts/ekspor_docx.py [--keluar ekspor/BRD-SMILE-HC-Modul-Payment.docx]
-BRD_SANDI (password situs) dicetak di halaman akses dokumen. Tanpa env itu, halaman akses menyuruh menghubungi pemilik dokumen.
+Pakai:  BRD_SANDI=... python3 scripts/ekspor_docx.py [--folder ekspor] [--tanpa-artefak] [--sketsa-otomatis]
+Hasil di ekspor/: BRD-SMILE-HC-Modul-Payment.docx dan SMILE-HC-Modul-Payment-Artefak-{Daftar-Kebutuhan,Pertanyaan-Terbuka,Keterlacakan-dan-Sumber}.docx.
+BRD_SANDI (password situs) dicetak di halaman Akses ke Sistem dokumen utama. Tanpa env itu, halaman akses menyuruh menghubungi pemilik dokumen.
 
 Sumbernya `sumber/` (teks asli, tidak ikut git). Bila belum ada:
   BRD_SANDI=... node scripts/kunci.mjs buka
 Hasilnya berisi teks asli, jadi folder `ekspor/` ada di .gitignore dan tidak boleh di-commit.
-Tanpa pustaka luar: .docx ditulis langsung (zipfile). Diagram digambar dengan PIL bila tersedia, bila tidak menjadi tabel keterangan.
+Tanpa pustaka luar: .docx ditulis langsung (zipfile). Diagram, use case, dan sketsa digambar dengan PIL.
 """
 import argparse
 import json
 import os
-import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from ekspor.blok import Konversi, _rapikan, inline  # noqa: E402
+from ekspor import artefak, gambar_nama, sampul as sp, sketsa  # noqa: E402
+from ekspor.blok import Konversi  # noqa: E402
 from ekspor.docx_xml import Dokumen  # noqa: E402
-from ekspor.pohon import urai  # noqa: E402
-from ekspor.sketsa import nomor_berikut, tambah as sketsa  # noqa: E402
+from ekspor.susun import KETERLACAKAN_LAMA, fragmen, tulis  # noqa: E402
+from ekspor.susun import artefak as is_artefak  # noqa: E402
 
 AKAR = Path(__file__).resolve().parent.parent
-MODUL = {"remunerasi": ("rem", "2.2"), "sppd": ("sppd", "2.3"), "pelatihan": ("pel", "2.4")}  # halaman modul yang mendapat sketsa layar
-URUT = ["Dokumen", "Bab 1", "Bab 2 Kebutuhan Operasional", "Bab 3", "Lampiran"]
+MODUL = {"remunerasi": ("rem", "2.1.1"), "sppd": ("sppd", "2.1.2"), "pelatihan": ("pel", "2.1.3")}  # untuk sketsa otomatis (nonaktif)
+ALAMAT = "https://fanul.github.io/kantor_brd_SMILE_HC_Modul_Integrasi_Keuangan/"
+UTAMA = artefak.UTAMA
 
 
 def muat(sumber):
     j = lambda n: json.loads((sumber / "data" / f"{n}.json").read_text(encoding="utf-8"))
-    return j("halaman"), j("kebutuhan"), j("pertanyaan")
+    pv = sumber / "data" / "preview.json"
+    return j("halaman"), j("kebutuhan"), j("pertanyaan"), (json.loads(pv.read_text(encoding="utf-8")) if pv.exists() else None)
 
 
-def versi(sumber):
-    t = (sumber / "halaman/dokumen/01-riwayat-perubahan.html").read_text(encoding="utf-8")
-    m = re.search(r"<tr><td>([^<]*)</td><td>([^<]*)</td>", t.split("<tbody>")[1])
-    return (m.group(1), m.group(2)) if m else ("draft", "")
+def _files(sumber, h):
+    files = fragmen(sumber, h["slug"])
+    if h["slug"] == "lampiran":  # isi keterlacakan lama pindah ke artefak
+        files = [f for f in files if not any(p in f.name for p in KETERLACAKAN_LAMA)]
+    return files
 
 
-ALAMAT = "https://fanul.github.io/kantor_brd_SMILE_HC_Modul_Integrasi_Keuangan/"
+def utama(sumber, halaman, keb, pert, preview, sketsa_png, ver, tgl, alamat, sandi, sketsa_otomatis):
+    d = Dokumen(sp.JUDUL, f"{sp.JUDUL} · {ver} · bukan dokumen resmi sampai ditandatangani")
+    sp.sampul(d, ver, tgl)
+    sp.akses(d, alamat, sandi)
+    sp.daftar_isi(d)
+    k = Konversi(d, keb, pert, sketsa_png, artefak=False)
+    jumlah = 0
+    for h in halaman:
+        if is_artefak(h): continue
+        if h["slug"] == "dokumen":  # hanya Riwayat Perubahan, sebagai halaman tanpa nomor seperti template
+            files = [f for f in fragmen(sumber, "dokumen") if "riwayat" in f.name]
+            if files:
+                d.paragraf([("Riwayat Perubahan", {})], gaya_p="JudulIsi")
+                _isi_tanpa_judul(d, k, files)
+            continue
+        if not tulis(d, k, h["judul"], _files(sumber, h)): continue
+        jumlah += 1
+        if sketsa_otomatis and h["slug"] in MODUL and preview:
+            kunci, prefix = MODUL[h["slug"]]
+            sketsa.tambah(d, kunci, preview[kunci], sketsa.nomor_berikut(sumber, h["slug"], prefix), preview["peg"])
+        if h["slug"] == "penutup": sp.pendukung(d, alamat)
+    return d, jumlah
 
 
-def akses(d, alamat, sandi):
-    """Halaman akses ke situs BRD. Sandi dibaca dari env BRD_SANDI saat ekspor dan tidak pernah ditulis di kode atau repo."""
-    d.judul_h(1, "Akses ke Sistem BRD")
-    d.paragraf([("BRD ini juga tersedia sebagai situs interaktif yang berisi dokumen yang sama, ditambah Preview Remunerasi, SPPD, dan Pelatihan yang bisa dicoba langsung.", {})])
-    cel = lambda t, b=False: [d.para_xml([(t, {"b": b})])]
-    d.tambah(d.tabel_xml([[cel("Alamat", True), [d.para_xml([(alamat, {"url": alamat})])]],
-                          [cel("Password", True), cel(sandi or "Hubungi pemilik dokumen untuk mendapatkan password.")]], [2, 8], header=False))
-    d.paragraf([("Cara masuk", {"b": True})], jarak=(200, 60))
-    for i, t in enumerate(["Buka alamat di atas lewat browser (Chrome, Edge, atau Safari).", "Masukkan password pada kotak yang muncul.", "Pilih bagian dari menu di sisi kiri. Menu Preview berisi simulasi alur yang bisa diputar atau dicoba sendiri."], 1):
-        d.paragraf([(f"{i}. {t}", {})])
-    d.paragraf([("Dokumen ini memuat password, jadi jangan disebarkan di luar pemilik dokumen dan pihak yang berwenang.", {"i": True, "warna": "B0302F"})], jarak=(200, 0))
-
-
-def sampul(d, ver, tgl, alamat, sandi):
-    d.paragraf([("SMILE-HC Modul Payment", {})], gaya_p="Title")
-    d.paragraf([("Remunerasi, Perjalanan Dinas (SPPD), dan Pelatihan", {"b": True, "warna": "5B45C9"})], rata="center", jarak=(0, 400))
-    d.paragraf([(f"Versi {ver}", {})], rata="center")
-    d.paragraf([(tgl, {})], rata="center", jarak=(0, 1600))
-    d.paragraf([("Bukan dokumen resmi sampai ditandatangani tiga pemilik dokumen.", {"i": True, "warna": "7A7399"})], rata="center")
-    akses(d, alamat, sandi)
-    d.paragraf([("Daftar Isi", {})], gaya_p="JudulIsi")
-    d.toc()
+def _isi_tanpa_judul(d, k, files):
+    from ekspor.pohon import urai
+    for f in files:
+        pohon = urai(f.read_text(encoding="utf-8"))
+        pohon.anak = [x for x in pohon.anak if not (hasattr(x, "tag") and x.tag == "h2")]
+        for x in k.xml(pohon): d.tambah(x)
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Ekspor BRD menjadi .docx")
+    ap = argparse.ArgumentParser(description="Ekspor BRD menjadi .docx (dokumen utama dan tiga artefak)")
     ap.add_argument("--sumber", default=str(AKAR / "sumber"))
     ap.add_argument("--alamat", default=ALAMAT, help="alamat situs BRD yang dicantumkan di dokumen")
-    ap.add_argument("--keluar", default=str(AKAR / "ekspor" / "BRD-SMILE-HC-Modul-Payment.docx"))
+    ap.add_argument("--folder", default=str(AKAR / "ekspor"), help="folder hasil")
+    ap.add_argument("--keluar", help="jalur dokumen utama (bawaan: <folder>/" + UTAMA + ")")
+    ap.add_argument("--tanpa-artefak", action="store_true", help="hanya dokumen utama")
+    ap.add_argument("--sketsa-otomatis", action="store_true", help="tambahkan subbagian Sketsa Layar dan Komponen UI lama di halaman modul")
     a = ap.parse_args()
     sumber = Path(a.sumber)
     if not (sumber / "data" / "halaman.json").exists():
         sys.exit("sumber/ tidak ditemukan. Jalankan dulu: BRD_SANDI=... node scripts/kunci.mjs buka")
-    halaman, keb, pert = muat(sumber)
-    ver, tgl = versi(sumber)
-    d = Dokumen("SMILE-HC Modul Payment", f"SMILE-HC Modul Payment · {ver} · bukan dokumen resmi sampai ditandatangani")
-    sampul(d, ver, tgl, a.alamat, os.environ.get("BRD_SANDI"))
-    k = Konversi(d, keb, pert)
-    pv = sumber / "data" / "preview.json"
-    preview = json.loads(pv.read_text(encoding="utf-8")) if pv.exists() else None
-    jumlah = 0
-    for grup in URUT:
-        for h in [x for x in halaman if x["grup"] == grup]:
-            frag = sorted((sumber / "halaman" / h["slug"]).glob("*.html"))
-            if h["slug"] == "dokumen": frag = [f for f in frag if "riwayat" in f.name]
-            if not frag: continue
-            d.judul_h(1, "Riwayat Perubahan" if h["slug"] == "dokumen" else h["judul"])
-            for f in frag:
-                pohon = urai(f.read_text(encoding="utf-8"))
-                if h["slug"] == "dokumen": pohon.anak = [x for x in pohon.anak if not (hasattr(x, "tag") and x.tag == "h2")]
-                for x in k.xml(pohon):
-                    d.tambah(x)
-            if h["slug"] in MODUL and preview:
-                kunci, prefix = MODUL[h["slug"]]
-                sketsa(d, kunci, preview[kunci], nomor_berikut(sumber, h["slug"], prefix), preview["peg"])
-            jumlah += 1
-    Path(a.keluar).parent.mkdir(parents=True, exist_ok=True)
-    d.simpan(a.keluar)
-    print(f"{jumlah} halaman diekspor, {len(d.media)} diagram, ke {a.keluar}")
+    halaman, keb, pert, preview = muat(sumber)
+    ver, tgl = sp.versi(sumber)
+    png = gambar_nama.semua(preview) if preview else {}
+    d, jumlah = utama(sumber, halaman, keb, pert, preview, png, ver, tgl, a.alamat, os.environ.get("BRD_SANDI"), a.sketsa_otomatis or sketsa.AKTIF)
+    keluar = Path(a.keluar or Path(a.folder) / UTAMA)
+    keluar.parent.mkdir(parents=True, exist_ok=True)
+    d.simpan(str(keluar))
+    print(f"{jumlah} halaman, {len(d.media)} gambar: {keluar}")
+    if a.tanpa_artefak: return
+    for jalur, n in artefak.buat_semua(keluar.parent, sumber, halaman, keb, pert, png, ver, tgl):
+        print(f"artefak, {n} gambar: {jalur}")
 
 
 if __name__ == "__main__":

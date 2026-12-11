@@ -1,15 +1,18 @@
 // Pencarian global: kebutuhan, pertanyaan, dan judul bagian. Panah atas/bawah, Enter, Escape.
 import { state, $, esc, plain, linkTo } from "../state.js";
 import { iconSvg } from "./icons.js";
+import { tempatKebutuhan } from "./req.js";
+import { isArtefak } from "../pages.js";
 
 let idx = [], hits = [], hi = 0;
 
 function build() {
+  // Kebutuhan menuju tabel ID di artefak "kebutuhan"; halaman artefak diberi label Artefak supaya terbedakan dari dokumen utama.
   idx = [
-    ...state.kebutuhan.map((r) => ({ k: "Kebutuhan", id: r.id, t: r.id, s: plain(r.teks), to: linkTo(r.halaman, r.id), ik: "check" })),
+    ...state.kebutuhan.map((r) => ({ k: "Kebutuhan", id: r.id, t: r.id, s: plain(r.teks), to: linkTo(tempatKebutuhan(r), r.id), ik: "check" })),
     ...state.pertanyaan.map((q) => ({ k: "Pertanyaan", id: q.id, t: q.judul, s: plain(q.tanya), to: linkTo("pertanyaan", q.id), ik: "help" })),
-    ...state.halaman.flatMap((p) => [{ k: "Halaman", id: p.slug, t: p.judul, s: p.ringkas, to: linkTo(p.slug), ik: p.ikon },
-      ...p.bagian.map((b) => ({ k: "Bagian", id: b.id, t: b.judul, s: p.judul, to: linkTo(p.slug, b.id), ik: "list" }))]),
+    ...state.halaman.flatMap((p) => [{ k: isArtefak(p) ? "Artefak" : "Halaman", id: p.slug, t: p.judul, s: p.ringkas || "", to: linkTo(p.slug), ik: p.ikon },
+      ...(p.bagian || []).map((b) => ({ k: "Bagian", id: b.id, t: b.judul, s: p.judul, to: linkTo(p.slug, b.id), ik: "list" }))]),
   ];
   for (const x of idx) x.h = (x.t + " " + x.s).toLowerCase();
 }

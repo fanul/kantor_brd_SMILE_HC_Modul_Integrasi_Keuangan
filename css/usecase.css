@@ -1,0 +1,120 @@
+/* Diagram use case (js/ui/usecase.js) dan keterangan grup menu Artefak. Warna mengikuti bagan.css. */
+
+figure.usecase {
+  margin: 14px 0;
+  padding: 12px;
+  border-radius: 20px;
+  background: var(--main);
+}
+
+figure.usecase figcaption {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--mut);
+}
+
+.uc-box {
+  overflow-x: auto;
+  border-radius: 16px;
+  background: radial-gradient(circle,var(--line) 1.2px,transparent 1.4px) 0 0/22px 22px,var(--card);
+  border: 1px solid var(--line);
+}
+
+.uc-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.uc-sys {
+  fill: color-mix(in srgb,var(--t) 45%,transparent);
+  stroke: var(--a);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 5;
+}
+
+.uc-st {
+  font: 800 13.5px Nunito,system-ui,sans-serif;
+  fill: var(--ink);
+}
+
+.uc-ln {
+  fill: none;
+  stroke: color-mix(in srgb,var(--a) 80%,#2b2350);
+  stroke-width: 1.6;
+}
+
+.uc-ln.kanan {
+  stroke: color-mix(in srgb,#ee6f92 80%,#2b2350);
+}
+
+.uc-ov ellipse {
+  fill: var(--card);
+  stroke: color-mix(in srgb,var(--a) 75%,transparent);
+  stroke-width: 1.8;
+}
+
+.uc-ov.kanan ellipse {
+  fill: color-mix(in srgb,#ffe3ea 50%,var(--card));
+  stroke: color-mix(in srgb,#ee6f92 75%,transparent);
+}
+
+.uc-ov:hover ellipse {
+  fill: var(--t);
+  stroke: #6f59d4;
+}
+
+.uc-ov.kanan:hover ellipse {
+  fill: #ffe3ea;
+  stroke: #ee6f92;
+}
+
+.uc-ov text {
+  font: 700 13px Nunito,system-ui,sans-serif;
+  fill: var(--ink);
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.uc-akt circle,
+.uc-akt path {
+  fill: var(--card);
+  stroke: #6f59d4;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.uc-akt.kanan circle,
+.uc-akt.kanan path {
+  stroke: #ee6f92;
+}
+
+.uc-an {
+  font: 800 13px Nunito,system-ui,sans-serif;
+  fill: var(--ink);
+  text-anchor: middle;
+}
+
+/* Daftar asli tetap ada untuk pembaca layar, pencarian, dan komentar, tetapi tidak tampil. */
+.uc-sr {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.nav .gl .gn {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.3;
+}
