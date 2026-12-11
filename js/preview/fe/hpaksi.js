@@ -1,9 +1,10 @@
 // Aksi pada ponsel kedua: notifikasi masuk, setuju atau tolak berjenjang, pembayaran Keuangan, dan absen QR.
 import { hitungDoc } from "./hitung.js";
-import { rantai } from "./modal.js";
+import { rantai, statusTahap } from "./rantai.js";
 import { makeFn, rp, perluLna } from "./fn.js";
 
-export const hpBaru = () => ({ notifs: [], view: "lock", cur: null, alasan: null, tolak: false });
+/** cfg.hp.awal: tugas persetujuan yang sudah ada di ponsel sebelum sesi dimulai (SPPD contoh yang menunggu persetujuan). */
+export const hpBaru = (cfg) => ({ notifs: (cfg?.hp?.awal || []).map((n, i) => ({ ...n, waktu: `08.${String(15 + i * 7).padStart(2, "0")}`, done: false, hasil: "" })), view: "lock", cur: null, alasan: null, tolak: false });
 
 /** Gaji dibayar tanggal 25. Bila bukan hari kerja, dibayar pada hari kerja sebelumnya (Perdir 8 Ps.5(2), REM-21). */
 export function tglBayar(par) {
@@ -23,7 +24,7 @@ export function hpMulai(S, cfg, data) {
   const h = hitungDoc(cfg, data, S.doc);
   if (cfg.id === "sppd") {
     const r = rantai(S, cfg, h);
-    S.doc.meta.rantai = r; S.doc.meta.langkah = 0;
+    S.doc.meta.rantai = r; S.doc.meta.langkah = 0; S.doc.status = statusTahap(cfg, r[0]);
     notify(S, { jenis: "setuju", ref: S.doc.id, who: r[0], judul: "SPPD menunggu persetujuan", isi: `${S.doc.nama} · ${h.aktif} peserta · ${rp(h.bruto)}` });
   } else notify(S, { jenis: "bayar", ref: S.doc.id, who: "Keuangan", judul: "MPPA siap dibayar", isi: `${cfg.mppa.nomor} · ${S.doc.nama} · ${rp(h.neto)}` });
 }
@@ -52,7 +53,7 @@ export function hpActs(get, cfg, data) {
       if (d.meta.langkah < r.length) {
         const next = r[d.meta.langkah];
         n.hasil = `Disetujui. Diteruskan ke ${next}.`;
-        d.status = /Kepala Unit/.test(next) ? "kepala" : "atasan";
+        d.status = statusTahap(cfg, next);
         notify(S, { jenis: "setuju", ref: d.id, who: next, judul: "SPPD menunggu persetujuan", isi: n.isi });
         S.toast = `${r[d.meta.langkah - 1]} menyetujui. Menunggu ${next}.`;
       } else {

@@ -44,15 +44,17 @@ class Konversi(DataBlok):
         self.d, self.keb, self.pert = dok, {k["id"]: k for k in kebutuhan}, pertanyaan
         self.sketsa, self.artefak = sketsa or {}, artefak
         self.buang = None if artefak else Pembuang(())  # pola umum [A-Z]{3}-nn: INT dan MPA tidak ada di kebutuhan.json
-        self.sel, self.ttd = 0, False  # kedalaman sel tabel dan mode tabel tanda tangan
+        self.sel, self.ttd, self.geser = 0, False, 0  # kedalaman sel tabel, mode tabel tanda tangan, geser tingkat heading
         self.atur_judul(1, 1)
 
     # ---- tingkat heading mengikuti nomor judul, seperti template (1. = H1, 1.1 = H2, 2.1.1 = H3, ...) ----
+    # geser (diatur susun.tulis per halaman): 1 di halaman modul bernomor 2.1.N.M, sehingga 2.1.N.M = H3
     def atur_judul(self, tingkat, tag): self.h_tingkat, self.h_tag = tingkat, tag
 
     def tingkat(self, teks, tag):
         n = tingkat_nomor(teks)
         if n:
+            n -= self.geser
             self.atur_judul(n, tag)
             return max(2, min(n, 5))
         return max(2, min(self.h_tingkat + tag - self.h_tag, 5))

@@ -13,13 +13,14 @@ TIPE = (XML + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/cont
         '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'
         '<Default Extension="png" ContentType="image/png"/>'
         + "".join(f'<Override PartName="/word/{n}.xml" ContentType="{W}{t}+xml"/>' for n, t in
-                  (("document", "document.main"), ("styles", "styles"), ("numbering", "numbering"), ("settings", "settings"), ("header1", "header"), ("footer1", "footer")))
+                  (("document", "document.main"), ("styles", "styles"), ("numbering", "numbering"), ("settings", "settings"), ("header1", "header"), ("footer1", "footer"), ("footer2", "footer")))
         + '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>')
 REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/"
 RELS = (XML + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
         f'<Relationship Id="rId1" Type="{REL}officeDocument" Target="word/document.xml"/>'
         '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>')
-TETAP = [("styles", "styles.xml"), ("numbering", "numbering.xml"), ("settings", "settings.xml"), ("header", "header1.xml"), ("footer", "footer1.xml")]
+# rId4 header kosong, rId5 footer isi (Page N), rId6 footer kosong untuk section sampul + Daftar Isi
+TETAP = [("styles", "styles.xml"), ("numbering", "numbering.xml"), ("settings", "settings.xml"), ("header", "header1.xml"), ("footer", "footer1.xml"), ("footer", "footer2.xml")]
 SETTINGS = XML + f'<w:settings {NS}><w:updateFields w:val="true"/><w:defaultTabStop w:val="720"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>'
 
 # ---- halaman (twips): US Letter, margin 1 inci, header dan footer 0,5 inci ----

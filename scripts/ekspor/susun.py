@@ -46,15 +46,25 @@ def bab_induk(h, sudah):
     return None if tingkat_nomor(h["judul"]) <= 1 else f"{m.group(1)}. {m.group(2)}"
 
 
+def _terdalam(teks):
+    """Kedalaman nomor judul terdalam di fragmen (h2-h6), mis. 4 bila ada "2.1.2.3 ..."."""
+    return max([tingkat_nomor(re.sub(r"<[^>]+>", "", h)) for t in teks for h in re.findall(r"<h[2-6][^>]*>(.*?)</h[2-6]>", t, re.S)] or [0])
+
+
 def tulis(d, k, judul, files, buang_h2=False):
     """Judul halaman sebagai heading menurut nomornya (1. = H1, 2.1 = H2, 2.1.2 = H3; tanpa nomor = H1), lalu isi fragmen.
+    Halaman modul yang punya fitur bernomor empat tingkat (2.1.2.3) digeser satu tingkat ke atas seperti template
+    (2.1.N = H2, fitur 2.1.N.M = H3, Ketentuan/Alur/Menu = H4), supaya Daftar Isi 1-3 berhenti di fitur.
     h2 pertama yang sama dengan judul halaman tidak diulang."""
     if not files: return False
+    teks = [f.read_text(encoding="utf-8") for f in files]
     n = tingkat_nomor(judul) or 1
+    k.geser = 1 if n >= 3 and _terdalam(teks) >= 4 else 0
+    n -= k.geser
     d.judul_h(n, judul)
     k.atur_judul(n, 1)
-    for i, f in enumerate(files):
-        pohon = urai(f.read_text(encoding="utf-8"))
+    for i, t in enumerate(teks):
+        pohon = urai(t)
         h2 = _h2_awal(pohon)
         if h2 is not None and (buang_h2 or (i == 0 and _norm(h2.teks()) == _norm(judul))):
             pohon.anak = [x for x in pohon.anak if x is not h2]

@@ -58,7 +58,8 @@ export async function renderPreview(view, slug) {
   app.fokus = pg.fokus;
   app.tunggu = () => rantai;
   const resetAsli = app.reset;
-  app.reset = () => { resetAsli(); seen = 0; rantai = Promise.resolve(); pg.fokus("web", true); };
+  seen = app.state().hp.notifs.length; // tugas persetujuan bawaan tidak dihitung sebagai notifikasi baru
+  app.reset = () => { resetAsli(); seen = app.state().hp.notifs.length; rantai = Promise.resolve(); pg.fokus("web", true); };
   mountTour(app, cfg.tur, view.querySelector("#pvTour"), stage);
 
   const full = (on) => {

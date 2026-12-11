@@ -1,8 +1,9 @@
-// Ponsel kedua pada Preview: notifikasi untuk atasan, Traveler, Keuangan, Deputi Learning, kantor cabang, dan pegawai,
+// Ponsel kedua pada Preview: notifikasi untuk penyetuju, Traveler, Keuangan, Deputi Learning, kantor cabang, dan pegawai,
 // lengkap dengan aksi setuju, tolak, absen, klaim, verifikasi, bayar, dan absen QR.
 import { frame } from "../../mock/kit.js";
 import { esc, rp, rentang } from "./fn.js";
 import { hitungDoc } from "./hitung.js";
+import { tahapHtml, namaPemohon } from "./rantai.js";
 
 const docOf = (S, n) => S.rows.find((r) => r.id === n.ref);
 const btn = (act, label, cls = "mk-btn") => `<button type="button" class="${cls}" data-act="${act}" data-t="${act}">${esc(label)}</button>`;
@@ -25,9 +26,9 @@ function setuju(S, cfg, data, n) {
       `<button type="button" class="mk-btn" data-act="hp-tolak-ok" data-t="hp-tolak-ok" ${S.hp.alasan == null ? "disabled" : ""}>Kirim penolakan</button><button type="button" class="nb" data-act="hp-kembali">Batal</button>`;
   }
   const aksi = n.done ? hasil(n) : `<div class="pvh-btn">${btn("hp-setuju", "Setujui")}${btn("hp-tolak", "Tolak", "nb")}</div>`;
-  return `<h4>${esc(doc.nama)}</h4>${kv([["Nomor", doc.kode], ["Tujuan", doc.meta.tujuan], ["Tanggal", rentang(doc.meta.b, doc.meta.p)], ["Peserta", h.rows.map((x) => x.p.nama).join(", ")], ["Estimasi", rp(h.bruto)]])}` +
+  return `<h4>${esc(doc.nama)}</h4>${kv([["Nomor", doc.kode], ["Pemohon", namaPemohon(cfg, data, doc)], ["Tujuan", doc.meta.tujuan], ["Tanggal", rentang(doc.meta.b, doc.meta.p)], ["Peserta", h.rows.map((x) => x.p.nama).join(", ")], ["Estimasi", rp(h.bruto)], ["Tahap", `${Math.min(pos + 1, r.length)} dari ${r.length}: ${r[pos] || "selesai"}`]])}` +
     `${flags.length ? `<div class="pv-chips2">${flags.map((f) => `<span class="mc ${f.split("|")[0]}">${esc(f.split("|")[1])}</span>`).join("")}</div>` : ""}` +
-    `<div class="pvh-rantai">${r.map((x, i) => `<span class="${i < pos ? "ok" : i === pos ? "on" : ""}">${esc(x)}</span>`).join("")}</div>${aksi}`;
+    `${tahapHtml(cfg, r, pos)}${aksi}`;
 }
 
 const DETAIL = {

@@ -21,7 +21,7 @@ UPLOAD = lambda tambah: [
 KONFIRMASI = lambda tombol, ket, kb: [
     (1, "Daftar akibat", ket, kb),
     (2, "Peringatan", "Setelah dikonfirmasi, angka tidak bisa diubah. Koreksi dilakukan lewat peristiwa baru, misalnya rapel.", "-"),
-    (3, f"Tombol \"{tombol}\"", "Menjalankan aksi, mengubah status dokumen, dan mengirim notifikasi ke ponsel pihak berikutnya. Batal menutup popup tanpa perubahan.", "-"),
+    (3, f"Tombol \"{tombol}\"", "Menjalankan aksi, mengubah status dokumen, dan mengirim notifikasi ke mobile pihak berikutnya. Batal menutup popup tanpa perubahan.", "-"),
 ]
 
 POPUP = {
@@ -53,7 +53,7 @@ POPUP = {
             (2, "Pilihan cakupan", "Seluruh perjalanan, atau sebagian hari saja.", "SPD-34"),
             (3, "Tombol Batalkan", "Status SPPD menjadi Dibatalkan (bila seluruhnya). Kehadiran dan Payroll menerima notifikasi kompensasi uang makan untuk hari yang batal. Keputusan pembayarannya ada di sana, bukan di modul ini.", "SPD-35"),
         ]),
-        ("Popup konfirmasi Ajukan SPPD", "konfirmasi", KONFIRMASI("Ajukan SPPD", "SPPD dikirim ke penyetuju berjenjang. Status menjadi Menunggu atasan, dan penyetuju menerima notifikasi di ponselnya.", "SPD-01")),
+        ("Popup konfirmasi Ajukan SPPD", "konfirmasi", KONFIRMASI("Ajukan SPPD", "SPPD dikirim ke atasan langsung, lalu Kepala Unit Kerja. Status menjadi Menunggu atasan langsung, dan penyetuju menerima notifikasi di mobile.", "SPD-01")),
     ],
     "pel": [
         ("Layar detail karyawan (popup)", "detail", DETAIL("Peran, kota asal, hari hadir, dan jam latihan, ditambah isian khusus peran: honor negosiasi untuk instruktur eksternal, jumlah sesi untuk coach, atau jumlah assesee.",

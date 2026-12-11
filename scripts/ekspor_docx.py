@@ -3,6 +3,7 @@
 
 Pakai:  BRD_SANDI=... python3 scripts/ekspor_docx.py [--folder ekspor] [--tanpa-artefak] [--sketsa-otomatis]
 Hasil di ekspor/: BRD-SMILE-HC-Modul-Payment.docx dan SMILE-HC-Modul-Payment-Artefak-{Daftar-Kebutuhan,Pertanyaan-Terbuka,Keterlacakan-dan-Sumber}.docx.
+Riwayat Perubahan tidak diekspor (hanya dibaca untuk versi dan tanggal sampul).
 BRD_SANDI (password situs) dicetak di halaman Akses ke Sistem dokumen utama. Tanpa env itu, halaman akses menyuruh menghubungi pemilik dokumen.
 
 Sumbernya `sumber/` (teks asli, tidak ikut git). Bila belum ada:
@@ -43,14 +44,11 @@ def _files(sumber, h):
 
 
 def utama(sumber, halaman, keb, pert, preview, sketsa_png, ver, tgl, alamat, sandi, sketsa_otomatis):
-    """Urutan seperti template: sampul + Daftar Isi, Riwayat Perubahan, Akses ke Sistem, lalu bab-bab."""
+    """Sampul + Daftar Isi (section 1, tanpa footer), lalu Akses ke Sistem dan bab-bab (section 2, Page mulai 1).
+    Riwayat Perubahan tidak ikut ke Word (keputusan 11 Des 2026); tabelnya hanya dibaca sp.versi() untuk versi dan tanggal sampul."""
     d = Dokumen(sp.JUDUL)
     sp.sampul(d, ver, tgl)
     k = Konversi(d, keb, pert, sketsa_png, artefak=False)
-    files = [f for f in fragmen(sumber, "dokumen") if "riwayat" in f.name]
-    if files:  # halaman tanpa nomor, tidak masuk daftar isi
-        sp.judul_isi(d, "Riwayat Perubahan")
-        _isi_tanpa_judul(d, k, files)
     sp.akses(d, alamat, sandi)
     jumlah, bab = 0, set()
     for h in halaman:
@@ -66,14 +64,6 @@ def utama(sumber, halaman, keb, pert, preview, sketsa_png, ver, tgl, alamat, san
             sketsa.tambah(d, kunci, preview[kunci], sketsa.nomor_berikut(sumber, h["slug"], prefix), preview["peg"])
         if h["slug"] == "penutup" and not any("Dokumen pendukung" in f.read_text(encoding="utf-8") for f in files): sp.pendukung(d, alamat)
     return d, jumlah
-
-
-def _isi_tanpa_judul(d, k, files):
-    from ekspor.pohon import urai
-    for f in files:
-        pohon = urai(f.read_text(encoding="utf-8"))
-        pohon.anak = [x for x in pohon.anak if not (hasattr(x, "tag") and x.tag == "h2")]
-        for x in k.xml(pohon): d.tambah(x)
 
 
 def main():

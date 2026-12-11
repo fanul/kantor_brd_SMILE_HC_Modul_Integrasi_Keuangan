@@ -54,3 +54,22 @@
   color: var(--mut);
   font-weight: 800;
 }
+
+/* Pita tahap persetujuan SPPD di layar isian (rantai dari js/preview/fe/rantai.js) */
+.pv-tahap {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 2px solid var(--line);
+}
+
+.pv-tahap small {
+  color: var(--mut);
+  font-weight: 800;
+}
+
+.pv-tahap .pv-note {
+  margin: 0;
+}

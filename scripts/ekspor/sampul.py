@@ -1,4 +1,4 @@
-"""Sampul seperti template BRD Modul Kehadiran (garis tebal, Title, logo, metadata, Daftar Isi), halaman Akses ke Sistem, dan paragraf Dokumen pendukung."""
+"""Sampul seperti template BRD Modul Kehadiran (garis tebal, Title, logo, metadata, Daftar Isi) sebagai section sendiri, halaman Akses ke Sistem, dan paragraf Dokumen pendukung."""
 import re
 from pathlib import Path
 
@@ -46,10 +46,12 @@ def sampul(d, ver, tgl, sub=None):
     _meta(d, [("Kode Dokumen", "(diisi)"), ("Divisi", DIVISI), ("Versi", ver), ("Tanggal Pembuatan", tgl)])
     d.paragraf([], jarak=(0, 240))
     daftar_isi(d)
+    d.akhiri_sampul()  # section 1 (sampul + Daftar Isi) tanpa footer; isi mulai di halaman baru dengan Page 1
 
 
-def judul_isi(d, teks, baru=True):
-    """Judul halaman tanpa nomor (Daftar Isi, Riwayat Perubahan, Akses ke Sistem): Arial 18 tebal, tidak masuk daftar isi."""
+def judul_isi(d, teks, baru=False):
+    """Judul halaman tanpa nomor (Daftar Isi, Akses ke Sistem, Tentang artefak ini): Arial 18 tebal, tidak masuk daftar isi.
+    Halaman baru sesudah sampul datang dari section break nextPage, jadi bawaannya tanpa pageBreakBefore (bisa jadi halaman kosong)."""
     d.paragraf([(teks, {})], gaya_p="JudulIsi", baru=baru)
 
 
@@ -71,7 +73,7 @@ def akses(d, alamat, sandi):
 
 
 def daftar_isi(d):
-    judul_isi(d, "Daftar Isi", baru=False)
+    judul_isi(d, "Daftar Isi")
     d.toc()
 
 

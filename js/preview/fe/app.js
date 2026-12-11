@@ -18,7 +18,7 @@ export function mountApp(host, cfg, data, opts = {}) {
   const HARI = data.par.hariIni;
   let S, senyap = false; // senyap: saat tur melompat, peristiwa tidak diteruskan ke backend
   const fresh = () => {
-    S = { cfg, data, screen: "daftar", rows: structuredClone(cfg.seed), filter: {}, wiz: null, doc: null, pop: null, seq: 0, toast: "", ev: "", hp: hpBaru() };
+    S = { cfg, data, screen: "daftar", rows: structuredClone(cfg.seed), filter: {}, wiz: null, doc: null, pop: null, seq: 0, toast: "", ev: "", hp: hpBaru(cfg) };
     for (const r of S.rows) r.peserta = r.peserta.map((n) => awalPeserta(cfg, data, r, n));
   };
   fresh();
@@ -68,6 +68,7 @@ export function mountApp(host, cfg, data, opts = {}) {
   function create() {
     const m = { ...S.wiz.m }, j = cfg.jenis.find((x) => x.k === m.jenis);
     if (m.negara) m.tujuan = m.negara; // luar negeri: tujuan tampil sebagai negara
+    if (cfg.organisasi) m.pemohon ||= cfg.organisasi.pemohon; // pengguna yang sedang login menentukan atasan langsung
     const doc = { id: "N" + ++S.seq, kode: m.kode, nama: m.nama || `${j.l} baru`, jenis: m.jenis, status: "draf", n: 0, total: 0, dibuat: HARI, diubah: HARI, anggaran: m.anggaran, meta: m, peserta: [] };
     if (j.cara === "otomatis") {
       const c = mkCtx(cfg, data, doc);

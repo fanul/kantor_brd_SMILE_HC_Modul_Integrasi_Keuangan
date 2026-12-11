@@ -74,6 +74,18 @@ class Dokumen:
 
     def pindah_halaman(self): self.tambah('<w:p><w:r><w:br w:type="page"/></w:r></w:p>')
 
+    def _sect(self, hdr, ftr, jenis=""):
+        m, t = gaya.MARGIN, gaya.TEPI
+        return (f'<w:sectPr><w:headerReference w:type="default" r:id="{hdr}"/><w:footerReference w:type="default" r:id="{ftr}"/>{jenis}'
+                f'<w:pgSz w:w="{gaya.HALAMAN[0]}" w:h="{gaya.HALAMAN[1]}" w:orient="portrait"/><w:pgMar w:top="{m}" w:right="{m}" w:bottom="{m}" w:left="{m}" w:header="{t}" w:footer="{t}" w:gutter="0"/>'
+                '<w:pgNumType w:start="1"/></w:sectPr>')
+
+    def akhiri_sampul(self):
+        """Section break seperti template: sampul + Daftar Isi jadi section 1 dengan footer kosong (footer2.xml).
+        Paragraf pembawa sectPr dibuat 1 pt supaya tidak mendorong isi sampul ke halaman berikutnya."""
+        self.tambah('<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr>'
+                    f'{self._sect("rId4", "rId6")}</w:pPr></w:p>')
+
     def toc(self):
         self.tambah('<w:p><w:pPr><w:pStyle w:val="TOC1"/></w:pPr><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> TOC \\o "1-3" \\h \\z \\u </w:instrText></w:r>'
                     '<w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:rPr><w:b w:val="0"/></w:rPr><w:t>Daftar isi akan terisi saat dokumen dibuka di Word. Bila kosong: klik kanan di sini, pilih Perbarui Bidang.</w:t></w:r>'
@@ -128,11 +140,8 @@ class Dokumen:
         rel = "".join(f'<Relationship Id="rId{i + 1}" Type="{gaya.REL}{t}" Target="{f}"/>' for i, (t, f) in enumerate(gaya.TETAP))
         rel += "".join(f'<Relationship Id="rIdM{i + 1}" Type="{gaya.REL}image" Target="media/{n}"/>' for i, (n, _) in enumerate(self.media))
         rel += "".join(f'<Relationship Id="rIdT{i + 1}" Type="{gaya.REL}hyperlink" Target="{escape(u)}" TargetMode="External"/>' for i, u in enumerate(self.tautan))
-        # titlePg: sampul tanpa footer, seperti template
-        m, t = gaya.MARGIN, gaya.TEPI
-        sect = ('<w:sectPr><w:headerReference w:type="default" r:id="rId4"/><w:footerReference w:type="default" r:id="rId5"/>'
-                f'<w:pgSz w:w="{gaya.HALAMAN[0]}" w:h="{gaya.HALAMAN[1]}" w:orient="portrait"/><w:pgMar w:top="{m}" w:right="{m}" w:bottom="{m}" w:left="{m}" w:header="{t}" w:footer="{t}" w:gutter="0"/>'
-                '<w:pgNumType w:start="1"/><w:titlePg/></w:sectPr>')
+        # section isi: mulai di halaman baru (nextPage), footer "Deputi Bidang Human Capital | Page N" dengan N mulai dari 1
+        sect = self._sect("rId4", "rId5", '<w:type w:val="nextPage"/>')
         doc = f'{gaya.XML}<w:document {gaya.NS}><w:body>{"".join(self.badan)}{sect}</w:body></w:document>'
         num = gaya.NUMBERING_AWAL + "".join(
             f'<w:num w:numId="{n}"><w:abstractNumId w:val="{a}"/><w:lvlOverride w:ilvl="0"><w:startOverride w:val="1"/></w:lvlOverride></w:num>' for n, a in self.nums) + "</w:numbering>"
@@ -143,6 +152,7 @@ class Dokumen:
             z.writestr("[Content_Types].xml", gaya.TIPE); z.writestr("_rels/.rels", gaya.RELS)
             z.writestr("word/document.xml", doc); z.writestr("word/styles.xml", gaya.STYLES); z.writestr("word/numbering.xml", num)
             z.writestr("word/settings.xml", gaya.SETTINGS); z.writestr("word/header1.xml", hd); z.writestr("word/footer1.xml", self._kaki())
+            z.writestr("word/footer2.xml", f'{gaya.XML}<w:ftr {gaya.NS}><w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:p></w:ftr>')
             z.writestr("word/_rels/document.xml.rels", f'{gaya.XML}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">{rel}</Relationships>')
             z.writestr("docProps/core.xml", core)
             for n, b in self.media: z.writestr(f"word/media/{n}", b)

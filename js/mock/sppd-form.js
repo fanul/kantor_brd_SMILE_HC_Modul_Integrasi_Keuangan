@@ -26,7 +26,7 @@ export async function mountSppdForm(el) {
     const msg = [];
     if (!(days >= 1)) msg.push(chip("Tanggal pulang lebih awal dari berangkat", "bad"));
     if (late > 3) msg.push(chip(`Backdate ${late} hari: ditolak (batas 3 hari kalender)`, "bad"));
-    else if (late > 0) msg.push(chip(`Backdate ${late} hari: butuh persetujuan berjenjang (atasan langsung dan Kepala Unit)`, "warn"));
+    else if (late > 0) msg.push(chip(`Backdate ${late} hari: diberi penanda untuk penyetuju (batas 3 hari kalender)`, "warn"));
     if (s.tabrak === "ketat") msg.push(chip("Tanggal bertabrakan: pengajuan ditolak (1 hari 1 SPPD)", "bad"));
     if (s.tabrak === "longgar") msg.push(chip("Tabrakan terdeteksi: uang saku dibayar sekali per hari, ditanggung SPPD dengan uang saku lebih besar", "warn"));
     const ok = days >= 1 && late <= 3 && s.tabrak !== "ketat";
@@ -36,7 +36,8 @@ export async function mountSppdForm(el) {
       <dl><dt>Grade dan golongan</dt><dd>${P[s.peg].g}, kelompok ${g[1]} (otomatis dari database karyawan)</dd><dt>Pagu hotel per malam</dt><dd>${rp(g[5])}</dd><dt>Kelas ${s.moda === "ka" ? "kereta api" : s.moda}</dt><dd>${KELAS[s.moda]}</dd>
       <dt>Bantuan transportasi</dt><dd>${rp(help)} ${s.dinas ? "(kendaraan dinas atau pribadi: tidak diberikan)" : s.tipe !== "luar" ? "(hanya luar kota)" : ""}</dd></dl>
       <div class="mk-msg">${msg.join("") || chip("Semua aturan terpenuhi", "ok")}</div>
-      <button class="mk-btn" ${ok ? "" : "disabled"}>${ok ? "Kirim ke atasan" : "Perbaiki dulu"}</button>`;
+      <small>Persetujuan: atasan langsung, lalu Kepala Unit Kerja. Satu tahap bila atasan langsung pemohon adalah Kepala Unit Kerja (asumsi).</small>
+      <button class="mk-btn" ${ok ? "" : "disabled"}>${ok ? "Kirim ke atasan langsung" : "Perbaiki dulu"}</button>`;
   };
   const pick = wheelPick(el.querySelector("#pk"), { label: "Peserta", variant: "inline", options: () => P.map((x, i) => ({ value: i, label: `${x.n} · ${x.g}` })),
     get: () => s.peg, set: (v) => { s.peg = Number(v); s.gol = P[s.peg].k; draw(); } });

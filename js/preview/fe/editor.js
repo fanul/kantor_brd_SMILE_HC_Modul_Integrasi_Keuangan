@@ -5,6 +5,7 @@ import { chipOf } from "./daftar.js";
 import { jenisOf, mkCtx } from "./hitung.js";
 import { kompHtml } from "./komp.js";
 import { lanjutHtml, lanjutTools } from "./lanjut.js";
+import { tahapHtml, namaPemohon } from "./rantai.js";
 
 const MODA = { pesawat: "Pesawat", ka: "Kereta api", bus: "Bus", kapal: "Kapal" };
 
@@ -40,9 +41,11 @@ export function editorHtml(S, cfg, data, h) {
   const sum = j.potong?.length || j.pajak && j.pajak !== "0"
     ? `<div><small>Total gaji</small><b>${rp(h.bruto)}</b></div><div><small>Potongan iuran</small><b>${rp(h.po)}</b></div><div><small>PPh 21 (ditanggung BPJS TK)</small><b>${rp(h.pj)}</b></div><div><small>Diterima setelah iuran</small><b>${rp(h.neto)}</b></div>`
     : `<div><small>${cfg.id === "sppd" ? "Total estimasi" : "Total"}</small><b>${rp(h.bruto)}</b></div>`;
+  const r = doc.meta.rantai, tahap = cfg.id === "sppd" && r?.length
+    ? `<div class="pv-tahap" data-t="tahap"><small>Persetujuan · pemohon ${esc(namaPemohon(cfg, data, doc))} · ${doc.meta.langkah >= r.length ? "lengkap" : `tahap ${(doc.meta.langkah || 0) + 1} dari ${r.length}`}</small>${tahapHtml(cfg, r, doc.meta.langkah || 0)}</div>` : "";
   const kosong = !h.rows.length ? `<tr><td colspan="${cols.length}" class="pv-empty">Belum ada karyawan. Pakai Tambah karyawan atau Upload Excel.</td></tr>` : "";
   return `<div class="pv-ed"><div class="pv-crumb"><button type="button" class="nb" data-act="daftar" data-t="daftar">← Daftar</button><b>${esc(doc.nama)}</b>${chipOf(cfg, doc.status)}</div>` +
-    `<div class="pv-head" data-t="kepala">${head}</div><p class="pv-note">${esc(cfg.bantu[j.cara] || cfg.bantu.manual || "")}</p>` +
+    `<div class="pv-head" data-t="kepala">${head}</div>${tahap}<p class="pv-note">${esc(cfg.bantu[j.cara] || cfg.bantu.manual || "")}</p>` +
     `${rute ? `<div class="pv-chips2" data-t="rute">${rute}</div>` : ""}<div class="pv-tools">${tools}</div><div class="pv-tw"><table class="pv-t wide" data-t="peserta"><thead><tr>${thead}</tr></thead><tbody>${body || kosong}</tbody></table></div>` +
     `${doc.meta.komp ? `<h4>Komponen biaya dan saldo anggaran</h4>${kompHtml(cfg, doc.meta, h)}` : ""}${lanjutHtml(S, cfg, data, h)}` +
     `<div class="pv-sum" data-t="ringkasan"><div class="pv-chips2"><span class="mc info">${h.aktif} dihitung</span>${h.tahan ? `<span class="mc warn">${h.tahan} ditahan, tidak ikut</span>` : ""}</div><div class="pv-tot">${sum}</div>` +

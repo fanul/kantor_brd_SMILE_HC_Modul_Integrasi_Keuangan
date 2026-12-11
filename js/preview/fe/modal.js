@@ -3,6 +3,7 @@ import { ev } from "../ekspresi.js";
 import { fieldsHtml } from "./fields.js";
 import { esc, rp, tgl } from "./fn.js";
 import { jenisOf, pegOf, mkCtx } from "./hitung.js";
+import { rantai, ketTahap, namaPemohon } from "./rantai.js";
 
 export const wrapM = (t, title, sub, body, foot, wide) => `<div class="pv-ov" data-act="tutup-bg"><div class="pv-modal${wide ? " wide" : ""}" role="dialog" aria-modal="true" aria-label="${esc(title)}" data-t="${t}">` +
   `<header><div><h3>${esc(title)}</h3>${sub ? `<small>${esc(sub)}</small>` : ""}</div><button type="button" class="pv-x" data-act="tutup" data-t="tutup" aria-label="Tutup">×</button></header>` +
@@ -102,24 +103,18 @@ export function uploadHtml(S, cfg, data) {
   return wrapM("upload", "Upload Excel", "Baris error tidak diimpor dan bisa diperbaiki lalu di-upload ulang.", body, foot);
 }
 
-export function rantai(S, cfg, h) {
-  const bd = h.rows.some((r) => r.flags.some((f) => /Backdate/.test(f.l)));
-  const c = { ...mkCtx(cfg, S.data, S.doc), backdate: bd };
-  return cfg.mppa.rantai.filter(([, e]) => ev(e, c)).map((x) => x[0]);
-}
-
 export function mppaHtml(S, cfg, data, h) {
   const j = jenisOf(cfg, S.doc), sppd = cfg.id === "sppd", m = cfg.mppa, doc = S.doc;
   if (S.pop.stage === 0) {
-    const r = sppd ? rantai(S, cfg, h) : [];
-    const body = `<dl class="pv-dl"><dt>Dihitung</dt><dd>${h.aktif} orang</dd><dt>Ditahan</dt><dd>${h.tahan} orang${h.tahan ? " (tidak ikut, masuk antrean koreksi)" : ""}</dd><dt>Total</dt><dd>${rp(sppd ? h.bruto : h.neto)}</dd></dl>` +
-      (sppd ? `<div class="pv-rantai" data-t="mppa-konfirm">${r.map((x, i) => `<span>${i + 1}. ${esc(x)}</span>`).join("<i>→</i>")}</div>` : `<div data-t="mppa-konfirm"></div>`) +
+    const r = sppd ? rantai(S, cfg, h) : [], ket = [...new Set(r.map((x) => ketTahap(cfg, x)).filter(Boolean))];
+    const body = `<dl class="pv-dl">${sppd ? `<dt>Pemohon</dt><dd>${esc(namaPemohon(cfg, data, doc))}</dd>` : ""}<dt>Dihitung</dt><dd>${h.aktif} orang</dd><dt>Ditahan</dt><dd>${h.tahan} orang${h.tahan ? " (tidak ikut, masuk antrean koreksi)" : ""}</dd><dt>Total</dt><dd>${rp(sppd ? h.bruto : h.neto)}</dd></dl>` +
+      (sppd ? `<div class="pv-rantai" data-t="mppa-konfirm">${r.map((x, i) => `<span>${i + 1}. ${esc(x)}</span>`).join("<i>→</i>")}</div>${ket.map((k) => `<p class="pv-note">${esc(k)}</p>`).join("")}` : `<div data-t="mppa-konfirm"></div>`) +
       `<ol class="pv-ol">${m.langkah.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`;
     return wrapM("mppa", m.tombol, doc.nama, body, `<button type="button" class="nb" data-act="tutup">Batal</button><button type="button" class="mk-btn" data-act="mppa-ok" data-t="mppa-ok">${esc(m.tombol)}</button>`);
   }
   if (sppd) {
-    const r = rantai(S, cfg, h);
-    return wrapM("mppa", "SPPD diajukan", doc.nama, `<div class="pv-memo" data-t="mppa-memo"><p>Nomor <b>${esc(doc.kode)}</b> terbit setelah disetujui. SPPD ini sekaligus menjadi Travel Order.</p><ol class="pv-tl">${r.map((x, i) => `<li class="${i ? "" : "on"}"><i></i>${esc(x)}<small>${i ? "menunggu" : "notifikasi terkirim"}</small></li>`).join("")}</ol></div>`,
+    const r = doc.meta.rantai || rantai(S, cfg, h);
+    return wrapM("mppa", "SPPD diajukan", doc.nama, `<div class="pv-memo" data-t="mppa-memo"><p>Nomor <b>${esc(doc.kode)}</b> terbit setelah disetujui. SPPD ini sekaligus menjadi Travel Order.</p><ol class="pv-tl">${r.map((x, i) => `<li class="${i ? "" : "on"}"><i></i>${esc(x)}<small>${i ? "menunggu" : "notifikasi terkirim"}</small></li>`).join("")}</ol>${[...new Set(r.map((x) => ketTahap(cfg, x)).filter(Boolean))].map((k) => `<p class="pv-note">${esc(k)}</p>`).join("")}</div>`,
       '<button type="button" class="mk-btn" data-act="tutup" data-t="mppa-tutup">Selesai</button>');
   }
   const lines = j.komponen.filter((x) => h.kom[x.k]).map((x) => `<tr><td>${esc(x.l)}</td><td class="num">${rp(h.kom[x.k])}</td></tr>`).join("") +
