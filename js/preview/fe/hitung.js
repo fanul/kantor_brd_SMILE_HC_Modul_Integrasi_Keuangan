@@ -18,12 +18,14 @@ export function mkCtx(cfg, data, doc) {
   return { ...makeFn(cfg, data), m: doc.meta, d: doc.meta, doc, jenisL: jenisOf(cfg, doc)?.l || "" };
 }
 
-/** Isian awal seorang peserta yang baru ditambahkan (cfg.awal berisi rumus). */
+/** Isian awal seorang peserta yang baru ditambahkan (cfg.awal berisi rumus). Seed boleh berupa { npk, ov } untuk peran atau isian contoh. */
 export function awalPeserta(cfg, data, doc, npk) {
+  const isi = typeof npk === "object" ? npk.ov : null;
+  if (isi) npk = npk.npk;
   const ctx = { ...mkCtx(cfg, data, doc), p: pegOf(data, npk) };
   const ov = {};
   for (const [k, r] of Object.entries(cfg.awal || {})) ov[k] = ev(r, ctx);
-  return { npk, ov };
+  return { npk, ov: { ...ov, ...isi } };
 }
 
 export function hitungRow(cfg, data, doc, row, base) {

@@ -56,10 +56,10 @@ POPUP = {
         ("Popup konfirmasi Ajukan SPPD", "konfirmasi", KONFIRMASI("Ajukan SPPD", "SPPD dikirim ke atasan langsung, lalu Kepala Unit Kerja. Status menjadi Menunggu atasan langsung, dan penyetuju menerima notifikasi di mobile.", "SPD-01")),
     ],
     "pel": [
-        ("Layar detail karyawan (popup)", "detail", DETAIL("Peran, kota asal, hari hadir, dan jam latihan, ditambah isian khusus peran: honor negosiasi untuk instruktur eksternal, jumlah sesi untuk coach, atau jumlah assesee.",
-                                                           "Rincian hak: uang harian, honorarium, uang saku, penginapan, dan perjalanan, lengkap dengan dasar aturannya. Honor eksternal di atas batas Perdir ditahan.", "PEL-06, PEL-07, PEL-16")),
-        ("Popup tambah karyawan", "picker", PICKER("Centang satu atau banyak karyawan. Peran awalnya peserta dan bisa diubah di layar detail. Kota asal menentukan apakah SPPD anak diterbitkan.")),
-        ("Popup upload Excel", "upload", UPLOAD("NPK, peran, jam latihan, dan materi")),
+        ("Layar detail karyawan (popup)", "detail", DETAIL("Peran, kota asal, hari hadir, dan jam latihan, ditambah isian khusus peran: honor negosiasi untuk instruktur eksternal, jumlah sesi untuk coach, jumlah assesee, atau dasar penunjukan (nomor Surat Perintah Direksi, wajib) dan pilihan tiket tidak dipakai untuk panitia.",
+                                                           "Rincian hak: uang harian, honorarium, uang saku, penginapan, dan perjalanan, lengkap dengan dasar aturannya. Panitia tidak mendapat honor, hanya uang saku per hari kehadiran. Honor eksternal di atas batas Perdir ditahan, begitu pula panitia tanpa dasar penunjukan.", "PEL-06, PEL-07, PEL-08, PEL-16")),
+        ("Popup tambah karyawan", "picker", PICKER("Centang satu atau banyak karyawan. Peran awalnya peserta dan bisa diubah di layar detail. Panitia juga harus karyawan, tidak ada panitia dari luar. Kota asal menentukan apakah SPPD anak diterbitkan.")),
+        ("Popup upload Excel", "upload", UPLOAD("NPK, peran, jam latihan, materi, dan nomor Surat Perintah Direksi untuk panitia")),
         ("Popup tambah pendamping", "pendamping", [
             (1, "Tabel keluarga", "Anggota keluarga peserta pensiun dari data keluarga: nama, hubungan, dan peserta yang didampingi.", "PEL-09"),
             (2, "Status kelayakan", "Setiap baris diperiksa. Pasangan sesama karyawan: yang lebih dulu pensiun menjadi peserta dan pasangannya pendamping. Urutan keluarga inti berlaku, dan satu pendamping per peserta. Baris merah belum bisa dipilih.", "PEL-09"),

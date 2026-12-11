@@ -80,10 +80,10 @@ SKETSA = {
             ("Mengelola partisipan (editor)", "editor", [
                 (1, "Judul dan status", "Status Menunggu kajian LNA tampil bila program memerlukannya, dan perhitungan belum bisa dilanjutkan sampai kajian disetujui.", "PEL-05"),
                 (2, "Kepala dokumen", "Kode, jenis, lokasi, tanggal, anggaran, mode presensi, tanggal dibuat dan diubah.", "-"),
-                (3, "Tombol aksi", "Tambah karyawan dengan peran: peserta, instruktur, penguji, assessor, coach, Direksi, atau panitia. Upload Excel untuk banyak partisipan. Hitung ulang. Tambah pendamping (khusus pensiun): dipilih dari data keluarga.", "PEL-07, PEL-09"),
-                (4, "Tabel partisipan", "Peran menentukan rumus hak: peserta mendapat uang harian dari hari hadir, instruktur dan penguji dari jam latihan, panitia per hari.", "PEL-06 sampai PEL-08"),
-                (5, "Baris partisipan", "Klik untuk mengubah peran, hari hadir, jam latihan, atau honor hasil negosiasi. Peserta tanpa presensi ditahan. Peserta luar kota mendapat SPPD anak untuk perjalanannya.", "PEL-04"),
-                (6, "Komponen dan saldo anggaran", "Uang harian, honorarium, dan perjalanan dapat dipetakan ke mata anggaran berbeda.", "PEL-12"),
+                (3, "Tombol aksi", "Tambah karyawan dengan peran: peserta, instruktur, penguji, assessor, coach, Direksi, atau panitia. Semua partisipan, termasuk panitia, dipilih dari Database Pegawai. Upload Excel untuk banyak partisipan; NPK yang tidak ada ditolak. Hitung ulang. Tambah pendamping (khusus pensiun): dipilih dari data keluarga.", "PEL-07, PEL-09"),
+                (4, "Tabel partisipan", "Peran menentukan rumus hak: peserta mendapat uang harian dari hari hadir, instruktur dan penguji honor dari jam latihan, panitia uang saku per hari kehadiran dengan satu tarif untuk dalam dan luar kota.", "PEL-06 sampai PEL-08"),
+                (5, "Baris partisipan", "Klik untuk mengubah peran, hari hadir, jam latihan, honor hasil negosiasi, atau nomor Surat Perintah Direksi untuk panitia. Peserta dan panitia tanpa presensi ditahan, begitu pula panitia tanpa dasar penunjukan. Peserta luar kota mendapat SPPD anak untuk perjalanannya.", "PEL-04"),
+                (6, "Komponen dan saldo anggaran", "Uang harian, honorarium, uang saku, dan perjalanan dapat dipetakan ke mata anggaran berbeda.", "PEL-12"),
                 (7, "Ringkasan dan Buat MPPA", "Setelah perhitungan akhir, hasil dikunci dan item MPPA dibentuk per partisipan dan komponen. Riwayat pelatihan kembali ke Database Pegawai.", "PEL-12, PEL-17"),
             ], ("+ Tambah pendamping",)),
             ("Mobile Deputi Learning, cabang, dan partisipan", "hp", [

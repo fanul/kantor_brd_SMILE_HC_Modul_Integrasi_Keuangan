@@ -109,7 +109,7 @@ export function hpActs(get, cfg, data) {
       // Satu kali QR: seluruh hari kegiatan sekaligus. Absen harian: bertambah satu hari tiap QR, menurut kalender sampai hari ini.
       const ke = m.presensi === "harian" ? Math.min(total, (m.hariAbsen || 0) + 1) : total;
       m.hariAbsen = ke;
-      for (const r of S.doc.peserta) if (["peserta", "pendamping"].includes(r.ov.peran || "peserta")) r.ov.hadir = ke;
+      for (const r of S.doc.peserta) if (["peserta", "pendamping", "panitia"].includes(r.ov.peran || "peserta")) r.ov.hadir = ke;
       S.toast = m.presensi === "harian" ? `Presensi hari ke-${ke} dari ${total} tercatat.` : "Presensi QR tercatat untuk seluruh peserta.";
     },
   };

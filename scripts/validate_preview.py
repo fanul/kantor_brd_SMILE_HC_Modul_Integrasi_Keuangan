@@ -39,6 +39,8 @@ def check_modul(k, m):
                 err(f"{k}/kolom/{c['k']}: jenis {u} tidak ada")
     for c in m["cek"]:
         rumus(f"{k}/cek", c["rumus"])
+    for f in m.get("edit", []) + [f for j in m["jenis"] for f in j.get("edit", [])]:
+        rumus(f"{k}/edit/{f['k']}", f.get("jika"))
     for s in m["seed"]:
         if s["jenis"] not in jenis or s["status"] not in m["status"]:
             err(f"{k}/seed {s['id']}: jenis atau status tidak dikenal")

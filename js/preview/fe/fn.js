@@ -73,8 +73,6 @@ export function makeFn(cfg, data) {
     // Honorarium instruktur dan penguji internal menurut jabatan (Perdir 36 Ps.14(1)): t1 Deputi Direktur, t2 Kakacab/Asdep/Analis, t3 Kabid, t4 staf
     honJl: (p) => par.hon.jl[tingkatHon(p)],
     honMateri: (p) => par.hon.materi[tingkatHon(p)],
-    /** Jumlah hari Sabtu, Minggu, dan libur resmi dalam rentang (tarif panitia hari libur, Perdir 36 Ps.17(1)b). */
-    libur: (a, b) => { let n = 0; for (let d = new Date(`${a}T00:00:00Z`), e = new Date(`${b}T00:00:00Z`); d <= e; d.setUTCDate(d.getUTCDate() + 1)) if ([0, 6].includes(d.getUTCDay()) || (par.libur || []).includes(d.toISOString().slice(0, 10))) n++; return n; },
     min: Math.min, max: Math.max, round: Math.round,
   };
 }
