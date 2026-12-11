@@ -95,7 +95,7 @@ def main():
                     d.tambah(x)
             if h["slug"] in MODUL and preview:
                 kunci, prefix = MODUL[h["slug"]]
-                sketsa(d, kunci, preview[kunci], nomor_berikut(sumber, h["slug"], prefix))
+                sketsa(d, kunci, preview[kunci], nomor_berikut(sumber, h["slug"], prefix), preview["peg"])
             jumlah += 1
     Path(a.keluar).parent.mkdir(parents=True, exist_ok=True)
     d.simpan(a.keluar)
