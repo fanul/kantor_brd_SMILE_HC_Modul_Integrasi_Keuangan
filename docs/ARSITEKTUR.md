@@ -1,4 +1,4 @@
-# Arsitektur situs BRD Modul Keuangan
+# Arsitektur situs SMILE-HC Modul Payment
 
 Situs statis (HTML, CSS, dan modul ES tanpa build) yang menampilkan BRD dari fragmen HTML dan file JSON. Karena repo publik dan isinya internal, semua fragmen dan JSON diterbitkan terenkripsi dan didekripsi di browser. Isi dan tampilan dipisah, jadi mengubah kebutuhan atau pertanyaan cukup menyunting JSON.
 

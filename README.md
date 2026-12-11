@@ -1,6 +1,6 @@
-# BRD Modul Keuangan SMILE-HC
+# SMILE-HC Modul Payment
 
-Business Requirement Document untuk modul keuangan pada New Human Capital Information System (SMILE-HC) BPJS Ketenagakerjaan: Remunerasi, Perjalanan Dinas (SPPD), dan Pelatihan. Status: draft, bukan dokumen resmi sampai ditandatangani tiga pemilik dokumen (Deputi Direktur Keuangan, Human Capital, dan Perencanaan Strategis).
+Business Requirement Document untuk modul payment pada New Human Capital Information System (SMILE-HC) BPJS Ketenagakerjaan: Remunerasi, Perjalanan Dinas (SPPD), dan Pelatihan. Status: draft, bukan dokumen resmi sampai ditandatangani tiga pemilik dokumen (Deputi Direktur Keuangan, Human Capital, dan Perencanaan Strategis).
 
 - Situs: https://fanul.github.io/kantor_brd_SMILE_HC_Modul_Integrasi_Keuangan/
 - Arsitektur, kontrak data, dan cara menambah isi: [docs/ARSITEKTUR.md](docs/ARSITEKTUR.md)

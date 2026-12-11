@@ -46,7 +46,7 @@ export function ringkasanTeks(S) {
   for (const it of S.items) g[golongan(it, S.dec)].push(it);
   const baris = (it) => { const x = S.dec[it.id], o = x?.o && opsiOf(it, x.o); return `- ${it.id} ${it.judul}${o ? ` → ${o.l}` : ""}${x?.c ? `. Catatan: ${x.c}` : ""}`; };
   const sek = (j, l) => (g[j].length ? `\n## ${l} (${g[j].length})\n${g[j].map(baris).join("\n")}\n` : "");
-  return `Keputusan audit BRD Modul Keuangan, ${new Date().toLocaleDateString("id-ID")}\n` + sek("kerja", "Dikerjakan") + sek("tunggu", "Menunggu pemilik atau Anda") + sek("biarkan", "Dibiarkan atau di luar cakupan") + sek("belum", "Belum diputuskan");
+  return `Keputusan audit SMILE-HC Modul Payment, ${new Date().toLocaleDateString("id-ID")}\n` + sek("kerja", "Dikerjakan") + sek("tunggu", "Menunggu pemilik atau Anda") + sek("biarkan", "Dibiarkan atau di luar cakupan") + sek("belum", "Belum diputuskan");
 }
 
 export function ringkasHtml(S) {

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Ekspor BRD (situs statis) menjadi dokumen Word.
 
-Pakai:  BRD_SANDI=... python3 scripts/ekspor_docx.py [--keluar ekspor/BRD-Modul-Keuangan-SMILE-HC.docx]
+Pakai:  BRD_SANDI=... python3 scripts/ekspor_docx.py [--keluar ekspor/BRD-SMILE-HC-Modul-Payment.docx]
 BRD_SANDI (password situs) dicetak di halaman akses dokumen. Tanpa env itu, halaman akses menyuruh menghubungi pemilik dokumen.
 
 Sumbernya `sumber/` (teks asli, tidak ikut git). Bila belum ada:
@@ -55,7 +55,7 @@ def akses(d, alamat, sandi):
 
 
 def sampul(d, ver, tgl, alamat, sandi):
-    d.paragraf([("BRD Modul Keuangan SMILE-HC", {})], gaya_p="Title")
+    d.paragraf([("SMILE-HC Modul Payment", {})], gaya_p="Title")
     d.paragraf([("Remunerasi, Perjalanan Dinas (SPPD), dan Pelatihan", {"b": True, "warna": "5B45C9"})], rata="center", jarak=(0, 400))
     d.paragraf([(f"Versi {ver}", {})], rata="center")
     d.paragraf([(tgl, {})], rata="center", jarak=(0, 1600))
@@ -69,14 +69,14 @@ def main():
     ap = argparse.ArgumentParser(description="Ekspor BRD menjadi .docx")
     ap.add_argument("--sumber", default=str(AKAR / "sumber"))
     ap.add_argument("--alamat", default=ALAMAT, help="alamat situs BRD yang dicantumkan di dokumen")
-    ap.add_argument("--keluar", default=str(AKAR / "ekspor" / "BRD-Modul-Keuangan-SMILE-HC.docx"))
+    ap.add_argument("--keluar", default=str(AKAR / "ekspor" / "BRD-SMILE-HC-Modul-Payment.docx"))
     a = ap.parse_args()
     sumber = Path(a.sumber)
     if not (sumber / "data" / "halaman.json").exists():
         sys.exit("sumber/ tidak ditemukan. Jalankan dulu: BRD_SANDI=... node scripts/kunci.mjs buka")
     halaman, keb, pert = muat(sumber)
     ver, tgl = versi(sumber)
-    d = Dokumen("BRD Modul Keuangan SMILE-HC", f"BRD Modul Keuangan SMILE-HC · {ver} · bukan dokumen resmi sampai ditandatangani")
+    d = Dokumen("SMILE-HC Modul Payment", f"SMILE-HC Modul Payment · {ver} · bukan dokumen resmi sampai ditandatangani")
     sampul(d, ver, tgl, a.alamat, os.environ.get("BRD_SANDI"))
     k = Konversi(d, keb, pert)
     pv = sumber / "data" / "preview.json"

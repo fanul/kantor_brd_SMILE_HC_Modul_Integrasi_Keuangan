@@ -92,7 +92,7 @@ function goAnchor(a) {
 function header(p) {
   setAccent(p.aksen, p.latar);
   $("head").innerHTML = `<div class="ico">${iconSvg(p.ikon, 28)}</div><h1>${esc(p.judul)}</h1><p>${esc(p.ringkas || "")}</p>`;
-  document.title = `${p.judul} · BRD Modul Keuangan`;
+  document.title = `${p.judul} · SMILE-HC Modul Payment`;
   markActive(p.slug);
 }
 

@@ -54,7 +54,7 @@ const DETAIL = {
   },
   kompensasi: (S, cfg, data, n) => {
     const doc = docOf(S, n), b = doc.meta.batal || {};
-    return `<h4>Kompensasi uang makan</h4>${kv([["SPPD", doc.kode], ["Hari dibatalkan", String(b.hari || "-")], ["Alasan", b.alasan || "-"]])}<p class="pv-note">Hari yang batal diberi flag pada Kehadiran. Keputusan pembayaran kompensasi ada di Kehadiran dan Payroll, bukan di modul Keuangan (SPD-35, Q15).</p>`;
+    return `<h4>Kompensasi uang makan</h4>${kv([["SPPD", doc.kode], ["Hari dibatalkan", String(b.hari || "-")], ["Alasan", b.alasan || "-"]])}<p class="pv-note">Hari yang batal diberi flag pada Kehadiran. Keputusan pembayaran kompensasi ada di Kehadiran dan Payroll, bukan di modul Payment (SPD-35, Q15).</p>`;
   },
   lna: (S, cfg, data, n) => {
     const doc = docOf(S, n);
