@@ -13,7 +13,7 @@ export const SPECIAL = [
     ringkas: "Temuan audit BRD terhadap Perdir, catatan pemilik, dan Preview. Putuskan satu per satu; tidak ada yang diubah sebelum Anda memutuskan." },
 ];
 
-export const GROUPS = ["Mulai", "Dokumen", "Bab 1", "Bab 2 Kebutuhan Operasional", "Bab 3", "Lampiran", "Artefak", "Preview", "Audit"];
+export const GROUPS = ["Mulai", "Dokumen", "Bab 1", "Bab 2 Kebutuhan Operasional", "Bab 3", "Lampiran", "Preview", "Audit", "Artefak"];
 
 /** Keterangan kecil di bawah nama grup menu. Artefak adalah dokumen pendukung yang diekspor sebagai file Word sendiri. */
 export const GROUP_NOTE = { Artefak: "Dokumen pendukung, terpisah dari dokumen utama" };
