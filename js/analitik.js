@@ -25,7 +25,7 @@ export function mulaiAnalitik() {
   document.head.append(el);
   gtag("js", new Date());
   gtag("config", GA_ID, { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false });
-  if (!sessionStorage.getItem("brd.akses")) { sessionStorage.setItem("brd.akses", "1"); gtag("event", "akses_dibuka"); }
+  try { if (!sessionStorage.getItem("brd.akses")) { sessionStorage.setItem("brd.akses", "1"); gtag("event", "akses_dibuka"); } } catch { gtag("event", "akses_dibuka"); } // penyimpanan sesi bisa diblokir browser
   catatHalaman();
   addEventListener("hashchange", () => setTimeout(catatHalaman, 50));
   // Waktu aktif: satu ketukan per menit selama tab terlihat, supaya lama akses bisa dibaca per menit di laporan.
