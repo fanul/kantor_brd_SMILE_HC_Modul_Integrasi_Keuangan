@@ -1,7 +1,7 @@
 """Mengubah pohon HTML BRD menjadi paragraf, daftar, tabel, kotak catatan, dan gambar di dokumen Word (format template Kehadiran)."""
 import re
 
-from . import diagram, er, gaya
+from . import bersih, diagram, er, gaya
 from .data_blok import DataBlok, tanpa_mock as _tanpa_mock
 from .figur import figur_usecase, figur_wf
 from .pohon import Simpul
@@ -61,7 +61,7 @@ class Konversi(DataBlok):
 
     # ---- paragraf: buang ID (dokumen utama), lalu gaya sesuai konteks (badan, sel, tanda tangan) ----
     def p(self, pot, gaya_p=None, **kw):
-        if self.buang: pot = self.buang.potongan(pot)
+        if self.buang: pot = bersih.buang_keluhan_ocr(self.buang.potongan(pot))  # dokumen utama: tanpa ID kebutuhan dan tanpa keluhan OCR
         pot = _rapikan(pot)
         if not pot: return None
         if gaya_p is None and self.sel: gaya_p = "Ttd" if self.ttd else "Sel"

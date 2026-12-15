@@ -3,6 +3,8 @@ import io
 
 from PIL import Image, ImageDraw, ImageFont
 
+from .bersih import perdir
+
 FONT = ["/System/Library/Fonts/Supplemental/Arial.ttf", "/System/Library/Fonts/Helvetica.ttc", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "C:/Windows/Fonts/arial.ttf"]
 FONT_B = ["/System/Library/Fonts/Supplemental/Arial Bold.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "C:/Windows/Fonts/arialbd.ttf"] + FONT
 ABU, GARIS, TEKS, TANDA = "#F1F1F5", "#9A9AAE", "#3A3A4C", "#D6336C"
@@ -24,7 +26,7 @@ class Kanvas:
         self.d.rounded_rectangle([x, y, x + w, y + h], radius=r, fill=isi, outline=garis, width=tebal)
 
     def teks(self, x, y, s, u=14, warna=TEKS, tebal=False, anchor="lm"):
-        self.d.text((x, y), s, fill=warna, font=font(u, tebal), anchor=anchor)
+        self.d.text((x, y), perdir(s), fill=warna, font=font(u, tebal), anchor=anchor)
 
     def lebar(self, s, u=14, tebal=False): return self.d.textlength(s, font=font(u, tebal))
 

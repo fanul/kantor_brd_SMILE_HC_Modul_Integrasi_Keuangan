@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from ekspor import artefak, gambar_nama, sampul as sp, sketsa  # noqa: E402
+from ekspor import artefak, bersih, gambar_nama, sampul as sp, sketsa  # noqa: E402
 from ekspor.blok import Konversi  # noqa: E402
 from ekspor.docx_xml import Dokumen  # noqa: E402
 from ekspor.susun import KETERLACAKAN_LAMA, bab_induk, fragmen, tulis  # noqa: E402
@@ -86,6 +86,7 @@ def main():
     keluar.parent.mkdir(parents=True, exist_ok=True)
     d.simpan(str(keluar))
     print(f"{jumlah} halaman, {len(d.media)} gambar: {keluar}")
+    for k in bersih.DIBUANG: print("  keluhan OCR dibuang:", k)
     if a.tanpa_artefak: return
     for jalur, n in artefak.buat_semua(keluar.parent, sumber, halaman, keb, pert, png, ver, tgl):
         print(f"artefak, {n} gambar: {jalur}")

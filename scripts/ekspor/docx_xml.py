@@ -3,7 +3,7 @@ import struct
 import zipfile
 from xml.sax.saxutils import escape
 
-from . import gaya
+from . import bersih, gaya
 
 EMU = 9525  # satu piksel pada 96 dpi
 JC = '<w:jc w:val="center"/>'
@@ -37,7 +37,7 @@ class Dokumen:
     def runs(self, potongan):
         """potongan: daftar (teks, format). Teks "\\n" menjadi baris baru, "\\t" tab, format {"url": ...} menjadi tautan."""
         x = ""
-        for teks, f in potongan:
+        for teks, f in bersih.potongan_perdir(potongan):
             if teks == "\n": x += "<w:r><w:br/></w:r>"; continue
             if teks == "\t": x += f"<w:r>{_rpr(f)}<w:tab/></w:r>"; continue
             r = f'<w:r>{_rpr(f)}<w:t xml:space="preserve">{escape(teks)}</w:t></w:r>'
