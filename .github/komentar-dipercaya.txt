@@ -1,4 +1,5 @@
-# Login GitHub yang komentarnya digarap otomatis tiap jam (satu per baris).
-# Komentar dari akun lain baru digarap setelah pemilik repo memberinya label "garap".
+# Login GitHub yang komentarnya boleh mengubah isi, tampilan, dan kode lewat garap otomatis tiap jam (satu per baris).
+# Komentar dari akun lain tetap digarap, tetapi hanya teks di sumber/ yang berubah dan balasannya baku.
+# Beri label "garap" untuk menaikkan satu komentar ke tingkat ini.
 # Tambah login di sini hanya untuk orang yang memang boleh menyuruh perubahan masuk ke BRD.
 fanul

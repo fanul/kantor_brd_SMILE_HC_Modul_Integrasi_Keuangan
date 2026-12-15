@@ -1,9 +1,12 @@
 """Pilih komentar terbuka yang boleh digarap otomatis dan tulis antreannya.
 
 Dipakai workflow "Garap komentar" (.github/workflows/komentar.yml). Komentar adalah Issue publik dari
-siapa saja yang punya akun GitHub, jadi hanya dua jenis yang diambil:
-  1. penulisnya ada di .github/komentar-dipercaya.txt, atau
-  2. berlabel "garap" (hanya yang punya hak tulis di repo yang bisa memberi label).
+siapa saja yang punya akun GitHub, jadi semuanya diproses tetapi dengan dua tingkat:
+  - dipercaya: penulisnya ada di .github/komentar-dipercaya.txt, atau berlabel "garap" (hanya yang punya hak tulis
+    yang bisa memberi label). Boleh mengubah isi, tampilan, dan kode, dan ringkasannya tampil di komentar.
+  - tidak dipercaya: hanya teks di sumber/ yang berubah (hanya terkunci/ yang dikirim), dan balasannya baku tanpa
+    teks bebas dari model.
+Satu putaran hanya berisi satu tingkat: yang dipercaya didahulukan, yang lain menunggu giliran jam berikutnya.
 Yang berlabel "perlu-konfirmasi" dilewati sampai labelnya dicabut.
 
 Pemakaian: GH_TOKEN=... python3 scripts/komentar_antrean.py .komentar/antrean.json
@@ -46,6 +49,7 @@ def dipercaya(path=DAFTAR):
 def saring(items, daftar):
     """Kembalikan (antrean, dilewati). Murni, supaya mudah diuji tanpa jaringan."""
     pilih, lewati = [], []
+    dikenal = lambda r, label: r["oleh"].lower() in daftar or "garap" in label
     for i in items:
         r = parse(i)
         if not r:
@@ -53,12 +57,13 @@ def saring(items, daftar):
         label = {x["name"] for x in i.get("labels", [])}
         if "perlu-konfirmasi" in label:
             lewati.append((i["number"], "menunggu konfirmasi"))
-        elif r["oleh"].lower() not in daftar and "garap" not in label:
-            lewati.append((i["number"], "penulis belum dipercaya dan belum berlabel garap"))
         else:
-            r.update(nomor=i["number"], teks=r["teks"][:PANJANG], kutipan=r["kutipan"][:PANJANG])
+            r.update(nomor=i["number"], teks=r["teks"][:PANJANG], kutipan=r["kutipan"][:PANJANG], dipercaya=dikenal(r, label))
             pilih.append(r)
     pilih.sort(key=lambda r: r["nomor"])
+    if any(r["dipercaya"] for r in pilih):
+        lewati += [(r["nomor"], "menunggu giliran, yang dipercaya digarap lebih dulu") for r in pilih if not r["dipercaya"]]
+        pilih = [r for r in pilih if r["dipercaya"]]
     return pilih[:MAKS], lewati
 
 
@@ -75,6 +80,7 @@ def main(argv):
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a") as f:
             f.write(f"ada={'true' if antrean else 'false'}\n")
+            f.write(f"dipercaya={'true' if antrean and antrean[0]['dipercaya'] else 'false'}\n")
     return 0
 
 

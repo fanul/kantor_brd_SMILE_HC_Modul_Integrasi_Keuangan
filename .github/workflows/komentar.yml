@@ -1,5 +1,8 @@
 # Cek komentar pembaca tiap jam dan garap yang layak dengan pakem proyek (.github/komentar-prompt.md).
-# Komentar = GitHub Issue berlabel "komentar". Yang digarap: penulis di .github/komentar-dipercaya.txt atau berlabel "garap".
+# Komentar = GitHub Issue berlabel "komentar". Semua digarap, dalam dua tingkat: penulis di .github/komentar-dipercaya.txt atau
+# berlabel "garap" boleh mengubah isi, tampilan, dan kode; penulis lain hanya mengubah teks di sumber/ (hanya terkunci/ yang
+# dikirim) dan dibalas dengan kalimat baku. Satu putaran satu tingkat, yang dipercaya didahulukan.
+# Yang sudah terpenuhi oleh teks sekarang ditutup dengan rujukan commit atau catatan learning yang terverifikasi.
 # Syarat sekali atur: secret repo BRD_SANDI (kata sandi BRD) dan ANTHROPIC_API_KEY.
 # Claude tidak pernah memegang BRD_SANDI maupun token GitHub: buka, kunci, commit, dan push dijalankan langkah biasa.
 # Push memakai GITHUB_TOKEN, yang tidak memicu workflow lain, jadi pemeriksaan "Data dan kode" diulang di sini
@@ -32,6 +35,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Cari komentar yang boleh digarap
@@ -57,9 +61,11 @@ jobs:
         with:
           node-version: 22
 
-      - name: Pasang Claude Code
+      - name: Pasang Claude Code dan trail
         if: steps.antrean.outputs.ada == 'true'
-        run: npm install -g @anthropic-ai/claude-code
+        run: |
+          npm install -g @anthropic-ai/claude-code @trailhq/trail-code
+          trail telemetry disable || true
 
       - name: Buka teks asli BRD
         if: steps.antrean.outputs.ada == 'true'
@@ -76,7 +82,8 @@ jobs:
         run: |
           claude -p "$(cat .github/komentar-prompt.md)" --permission-mode acceptEdits --max-turns 80 --max-budget-usd 5 \
             --allowedTools "Read" "Edit" "Write" "Glob" "Grep" \
-            "Bash(python3 scripts/validate_data.py)" "Bash(python3 scripts/check_loc.py)"
+            "Bash(python3 scripts/validate_data.py)" "Bash(python3 scripts/check_loc.py)" \
+            "Bash(trail grep:*)" "Bash(git log:*)" "Bash(git show:*)"
 
       # Skrip dan konfigurasi dikembalikan ke versi di main sebelum dijalankan lagi dengan sandi atau token.
       - name: Buang perubahan di jalur terlindungi
@@ -109,7 +116,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- terkunci js css docs .trail/learnings README.md index.html
+          if [ "${{ steps.antrean.outputs.dipercaya }}" = "true" ]; then
+            git add -A -- terkunci js css docs .trail/learnings README.md index.html
+          else
+            git add -A -- terkunci  # penulis tidak dipercaya: hanya teks sumber yang boleh berubah
+          fi
           if git diff --cached --quiet; then echo "ada=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           bad=$(find terkunci -type f ! -name '*.enc' ! -name kunci.json)
           if [ -n "$bad" ]; then echo "::error::Ada berkas tidak terenkripsi di terkunci/"; exit 1; fi
