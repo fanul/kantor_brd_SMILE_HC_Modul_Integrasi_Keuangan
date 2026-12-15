@@ -1,0 +1,155 @@
+# Cek komentar pembaca tiap jam dan garap yang layak dengan pakem proyek (.github/komentar-prompt.md).
+# Komentar = GitHub Issue berlabel "komentar". Yang digarap: penulis di .github/komentar-dipercaya.txt atau berlabel "garap".
+# Syarat sekali atur: secret repo BRD_SANDI (kata sandi BRD) dan ANTHROPIC_API_KEY.
+# Claude tidak pernah memegang BRD_SANDI maupun token GitHub: buka, kunci, commit, dan push dijalankan langkah biasa.
+# Push memakai GITHUB_TOKEN, yang tidak memicu workflow lain, jadi pemeriksaan "Data dan kode" diulang di sini
+# dan "Terbitkan situs" dipicu lewat workflow_dispatch.
+name: Garap komentar
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: garap-komentar
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  garap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Cari komentar yang boleh digarap
+        id: antrean
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/komentar_antrean.py .komentar/antrean.json
+
+      - name: Cek secret
+        id: rahasia
+        if: steps.antrean.outputs.ada == 'true'
+        env:
+          SANDI: ${{ secrets.BRD_SANDI }}
+          API: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$SANDI" ] || [ -z "$API" ]; then
+            echo "::error::Isi secret BRD_SANDI dan ANTHROPIC_API_KEY di Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.antrean.outputs.ada == 'true'
+        with:
+          node-version: 22
+
+      - name: Pasang Claude Code
+        if: steps.antrean.outputs.ada == 'true'
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Buka teks asli BRD
+        if: steps.antrean.outputs.ada == 'true'
+        env:
+          BRD_SANDI: ${{ secrets.BRD_SANDI }}
+        run: |
+          node scripts/kunci.mjs buka
+          cp -r sumber "$RUNNER_TEMP/sumber-awal"
+
+      - name: Garap komentar dengan Claude
+        if: steps.antrean.outputs.ada == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          claude -p "$(cat .github/komentar-prompt.md)" --permission-mode acceptEdits --max-turns 80 --max-budget-usd 5 \
+            --allowedTools "Read" "Edit" "Write" "Glob" "Grep" \
+            "Bash(python3 scripts/validate_data.py)" "Bash(python3 scripts/check_loc.py)"
+
+      # Skrip dan konfigurasi dikembalikan ke versi di main sebelum dijalankan lagi dengan sandi atau token.
+      - name: Buang perubahan di jalur terlindungi
+        if: always() && steps.antrean.outputs.ada == 'true'
+        run: |
+          git checkout HEAD -- scripts .github .claude
+          git clean -fdq -- scripts .github .claude
+
+      - name: Validasi data dan batas baris
+        if: steps.antrean.outputs.ada == 'true'
+        run: |
+          python3 scripts/validate_data.py
+          python3 scripts/check_loc.py
+
+      - name: Kunci ulang, simpan hanya yang berubah
+        if: steps.antrean.outputs.ada == 'true'
+        env:
+          BRD_SANDI: ${{ secrets.BRD_SANDI }}
+        run: |
+          node scripts/kunci.mjs kunci
+          awal="$RUNNER_TEMP/sumber-awal"
+          (cd sumber && find . -type f -not -path '*/.*') | while read -r f; do
+            if cmp -s "sumber/$f" "$awal/$f"; then git checkout -- "terkunci/${f#./}.enc"; fi
+          done
+          git checkout -- terkunci/kunci.json
+
+      - name: Periksa dan commit
+        id: commit
+        if: steps.antrean.outputs.ada == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- terkunci js css docs .trail/learnings README.md index.html
+          if git diff --cached --quiet; then echo "ada=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          bad=$(find terkunci -type f ! -name '*.enc' ! -name kunci.json)
+          if [ -n "$bad" ]; then echo "::error::Ada berkas tidak terenkripsi di terkunci/"; exit 1; fi
+          if git diff --cached -U0 -- . ':!terkunci' | grep -qE '^\+.*Rp ?[0-9]'; then
+            echo "::error::Ada nominal terbuka di berkas yang dilacak."; exit 1
+          fi
+          python3 scripts/check_loc.py
+          python3 scripts/komentar_hasil.py pesan > "$RUNNER_TEMP/pesan.txt"
+          git commit -q -F "$RUNNER_TEMP/pesan.txt"
+          echo "ada=true" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Dorong ke main
+        id: dorong
+        if: steps.commit.outputs.ada == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          for i in 1 2 3; do
+            git push "$url" HEAD:main && exit 0
+            git fetch --depth=50 "$url" main && git rebase FETCH_HEAD || { git rebase --abort; exit 1; }
+          done
+          exit 1
+
+      - name: Terbitkan situs
+        if: steps.dorong.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main
+
+      - name: Komentari dan tutup isu
+        if: steps.antrean.outputs.ada == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/komentar_hasil.py tutup "${{ steps.commit.outputs.sha || '-' }}"
+
+      - name: Tandai antrean bila gagal
+        if: failure() && steps.rahasia.outcome == 'success' && steps.dorong.outcome != 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/komentar_hasil.py gagal

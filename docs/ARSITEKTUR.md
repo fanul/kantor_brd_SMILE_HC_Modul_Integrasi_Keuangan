@@ -29,9 +29,10 @@ sumber/                 teks asli (TIDAK ikut git): halaman/<halaman>/NN-judul.h
                         dan data/ (halaman, kebutuhan, pertanyaan, mockdata, preview, backend JSON dan CSV tabel Perdir)
 terkunci/               hasil enkripsi sumber/ (*.enc) dan kunci.json (salt, jumlah putaran, tanda uji sandi)
 js/bagan/              penggambar bagan (parse, susun, rute, tata, gambar, kamera, panel)
-scripts/                check_loc.py, validate_data.py (membaca sumber/), kunci.mjs (kunci dan buka), komentar.py (baca komentar)
+scripts/                check_loc.py, validate_data.py (membaca sumber/), kunci.mjs (kunci dan buka), komentar.py (baca komentar), komentar_antrean.py dan komentar_hasil.py (workflow komentar)
 docs/ARSITEKTUR.md      dokumen ini
-.github/workflows/      cek.yml (Data dan kode), pages.yml (Terbitkan situs)
+.github/workflows/      cek.yml (Data dan kode), pages.yml (Terbitkan situs), komentar.yml (Garap komentar, tiap jam)
+.github/                komentar-prompt.md (pakem untuk Claude), komentar-dipercaya.txt (penulis yang komentarnya digarap otomatis)
 ```
 
 ## Alur kerja halaman
@@ -109,6 +110,8 @@ Konvensi yang dikenali: `figure.usecase` digambar ulang dengan PIL (`ekspor/usec
 ## Komentar pembaca
 
 `js/ui/komentar.js` menangkap klik kanan di area isi. Elemen terdekat dicari dari yang paling spesifik: kebutuhan (`.rq`), pertanyaan (`.pq`), bagian (`.sec`), lalu halaman. Id-nya menjadi rujukan `halaman/bagian`, misalnya `sppd/SPD-14`. Menu menawarkan tambah komentar (formulir lalu GitHub Issue baru di tab baru dengan label `komentar`) dan lihat komentar bagian itu (pencarian Issue). Shift + klik kanan tetap membuka menu bawaan browser. Alasan memakai Issue: situs statis tanpa server, dan komentar tetap terlacak, bisa ditutup, dan bisa dibaca mesin lewat `scripts/komentar.py`. Konsekuensinya komentar publik dan butuh akun GitHub. Teks yang diblok pembaca tidak pernah ikut otomatis, karena isinya hasil dekripsi.
+
+**Garap otomatis** (`.github/workflows/komentar.yml`, tiap jam pada menit 17 dan bisa dijalankan manual): `komentar_antrean.py` memilih Issue terbuka berlabel `komentar` yang penulisnya ada di `.github/komentar-dipercaya.txt` atau yang berlabel `garap` (hanya pemilik repo yang bisa memberi label, karena Issue publik bisa ditulis siapa saja dan isinya tidak boleh menjadi perintah). Bila antrean kosong, workflow selesai tanpa memanggil Claude. Bila ada: `kunci.mjs buka`, lalu Claude menyunting `sumber/` dengan aturan di `.github/komentar-prompt.md` (alat dibatasi ke baca, sunting, dan dua skrip pemeriksa; tanpa sandi dan tanpa token), `scripts/`, `.github/`, dan `.claude/` dikembalikan ke versi `main`, `validate_data.py` dan `check_loc.py` dijalankan, `kunci.mjs kunci` dengan hanya berkas yang isinya berubah dipertahankan, commit hanya dari `terkunci/`, `js/`, `css/`, `docs/`, `.trail/learnings/`, `README.md`, dan `index.html` (ditolak bila ada nominal terbuka), push ke `main`, lalu `pages.yml` dipicu lewat `workflow_dispatch` karena push dengan `GITHUB_TOKEN` tidak memicu workflow lain. Hasilnya ditulis ke `.komentar/hasil.json` dan `komentar_hasil.py` menutup Issue yang selesai. Komentar yang butuh keputusan diberi label `perlu-konfirmasi` dan satu pertanyaan, lalu dilewati sampai labelnya dicabut. Secret yang diperlukan: `BRD_SANDI` dan `ANTHROPIC_API_KEY`. `trail check` tidak dijalankan di sana karena CLI-nya tidak terpasang di runner.
 
 ## Enkripsi
 

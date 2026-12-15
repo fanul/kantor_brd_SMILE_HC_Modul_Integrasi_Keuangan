@@ -1,0 +1,4 @@
+# Login GitHub yang komentarnya digarap otomatis tiap jam (satu per baris).
+# Komentar dari akun lain baru digarap setelah pemilik repo memberinya label "garap".
+# Tambah login di sini hanya untuk orang yang memang boleh menyuruh perubahan masuk ke BRD.
+fanul

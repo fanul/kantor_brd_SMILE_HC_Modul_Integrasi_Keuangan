@@ -17,3 +17,6 @@ __pycache__/
 
 # Hasil ekspor Word berisi teks asli BRD: tidak boleh ikut ke repo
 /ekspor/
+
+# Antrean dan hasil kerja workflow "Garap komentar" (berisi teks komentar dan jejak sementara)
+/.komentar/

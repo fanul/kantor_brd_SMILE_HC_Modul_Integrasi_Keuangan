@@ -34,6 +34,8 @@ python3 scripts/komentar.py sppd/SPD-14   # satu bagian
 
 Tutup issue di GitHub setelah komentarnya ditindaklanjuti.
 
+Workflow **Garap komentar** memeriksa komentar tiap jam dan menggarapnya otomatis dengan pakem proyek, tetapi hanya untuk penulis yang tercatat di `.github/komentar-dipercaya.txt` atau komentar yang diberi label `garap` oleh pemilik repo. Yang butuh keputusan diberi label `perlu-konfirmasi` dan satu pertanyaan. Perlu secret repo `BRD_SANDI` dan `ANTHROPIC_API_KEY`. Detail ada di `docs/ARSITEKTUR.md`.
+
 ## Mengubah isi
 
 Teks asli tidak ikut git. Tarik dulu dari versi terenkripsi, sunting, lalu kunci lagi:
