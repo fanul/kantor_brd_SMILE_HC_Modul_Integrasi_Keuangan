@@ -1,5 +1,5 @@
 # Cek komentar pembaca tiap jam dan garap yang layak dengan pakem proyek (.github/komentar-prompt.md).
-# Komentar = GitHub Issue berlabel "komentar". Semua digarap, dalam dua tingkat: penulis di .github/komentar-dipercaya.txt atau
+# Komentar = GitHub Issue berjudul "[komentar] ..." (label tidak dipakai, Issue dari situs tidak berlabel). Semua digarap, dalam dua tingkat: penulis di .github/komentar-dipercaya.txt atau
 # berlabel "garap" boleh mengubah isi, tampilan, dan kode; penulis lain hanya mengubah teks di sumber/ (hanya terkunci/ yang
 # dikirim) dan dibalas dengan kalimat baku. Satu putaran satu tingkat, yang dipercaya didahulukan.
 # Yang sudah terpenuhi oleh teks sekarang ditutup dengan rujukan commit atau catatan learning yang terverifikasi.

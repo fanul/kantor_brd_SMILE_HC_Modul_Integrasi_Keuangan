@@ -28,7 +28,7 @@ MAKS, PANJANG = 10, 4000
 def ambil():
     out, page = [], 1
     while True:
-        url = f"https://api.github.com/repos/{REPO}/issues?state=open&labels=komentar&per_page=100&page={page}"
+        url = f"https://api.github.com/repos/{REPO}/issues?state=open&per_page=100&page={page}"
         req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": "brd-komentar",
                                                    "Authorization": "Bearer " + os.environ["GH_TOKEN"]})
         with urllib.request.urlopen(req) as r:

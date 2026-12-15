@@ -23,10 +23,12 @@ touches:
 - Satu putaran satu tingkat, yang dipercaya didahulukan, because satu putaran yang bercampur membuat batas commit tidak bisa ditegakkan per tingkat.
 - Status baru `sudah-dikerjakan` di `.github/komentar-prompt.md`: komentar yang sudah terpenuhi ditutup dengan rujukan commit dan catatan learning, because `scripts/komentar_hasil.py` memverifikasi dulu keduanya di repo sehingga isi balasan tidak bergantung pada klaim model.
 - Pertahanan yang tetap berlaku untuk semua tingkat: sandi tidak masuk ke proses Claude, alat Claude dibatasi, `scripts/` dan `.github/` dikembalikan sebelum kunci ulang, hanya berkas `.enc` yang bisa terkirim.
+- `ambil()` di `scripts/komentar_antrean.py` mengambil semua Issue terbuka tanpa filter label dan memilih lewat judul `[komentar] ...` di `parse`, because ke-16 Issue komentar yang ada tidak satu pun berlabel `komentar`, sehingga filter lama membuat antrean selalu kosong.
 
 ## Tried and ruled out
 - Tetap membatasi antrean ke penulis tepercaya: ditolak pemilik repo, because komentar yang sudah beres tetap terbuka dan tidak pernah ditutup.
 - Memberi `BRD_SANDI` ke proses Claude: tetap ditolak, because satu Issue yang berisi instruksi bisa membocorkan teks BRD ke repo publik.
+- Memberi label `komentar` ke Issue lama secara manual: ditolak, because Issue baru dari situs tetap tidak berlabel dan masalahnya muncul lagi.
 
 ## Risiko sisa
 - Komentar jahat yang menyuruh mengubah isi BRD lewat teks sumber tetap mungkin lolos ke commit terenkripsi, jadi pemilik perlu meninjau commit dari putaran otomatis.
