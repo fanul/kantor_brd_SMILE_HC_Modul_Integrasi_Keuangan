@@ -29,6 +29,7 @@ export function mountTour(app, tours, panel, stage) {
 
   async function moveTo(el) {
     reveal(el, area);
+    await app.jangkau?.(el);
     const a = area.getBoundingClientRect(), b = el.getBoundingClientRect();
     cur.hidden = false;
     cur.style.transitionDuration = reduced() ? "0s" : `${0.7 / speed}s`;
